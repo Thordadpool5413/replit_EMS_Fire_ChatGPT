@@ -1,5 +1,6 @@
 import {PublicProviderSearch} from './PublicProviderSearch';
 import type {AgencySourceRecordAssociation} from '../types';
+import type {PublicDirectoryProvider} from '../services/publicFieldwork';
 import { agencyIdentifierLabel, agencyScopeCounts, matchesAgencyScope, prioritizeMatchingAgency, savedDirectoryKind, savedDirectoryLabel } from '../utils/providerRecordTrust';
 import {WorkspaceHeading} from './design/WorkspaceIcon';
 import { agencySearchScore } from '../utils/agencySearch';
@@ -72,12 +73,17 @@ const fleetText = (agency: Agency) => {
 
 interface PredictiveLeadQueueProps {
   agencies: Agency[];
+  publicReadOnlyMode?: boolean;
+  onAddPublicProviderToDevice?: (provider: PublicDirectoryProvider) => void;
+  deviceProviderIds?: ReadonlySet<string>;
+  publicCatalogStatus?: 'loading' | 'ready' | 'error';
+  onRetryPublicCatalog?: () => void;
   directoryStatus?: { stateCode: string; status: 'loading' | 'ready' | 'unavailable' };
   onSelectAgency: (agency: Agency) => void;
   onPreviewAgency?: (agency: Agency) => void;
-  onToggleRoute: (agencyId: string) => void;
-  onToggleBookmark: (agencyId: string) => void;
-  onUpdateStage: (agencyId: string, stage: LeadStage) => void;
+  onToggleRoute?: (agencyId: string) => void;
+  onToggleBookmark?: (agencyId: string) => void;
+  onUpdateStage?: (agencyId: string, stage: LeadStage) => void;
   onOpenRfpGenerator?: (agency: Agency) => void;
   onOpenDataLineage?: (agency: Agency) => void;
   onAddAgency?: (agency: Agency) => void|Promise<void>;
@@ -109,6 +115,11 @@ import { MISSING_INPUT_COPY } from '../utils/missingInputCopy';
 
 export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
   agencies,
+  publicReadOnlyMode = false,
+  onAddPublicProviderToDevice,
+  deviceProviderIds,
+  publicCatalogStatus = 'ready',
+  onRetryPublicCatalog,
   directoryStatus,
   onSelectAgency,
   onPreviewAgency,
@@ -378,9 +389,9 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
   return (
     <div className="workspace-section-grid lead-queue-workspace" data-testid="workspace-lead-queue">
       
-      <WorkspaceHeading name="queue" title="Agency directory" description="Find the right agency. Understand the account. Plan your next move."/>
+      <WorkspaceHeading name="queue" title={publicReadOnlyMode ? "Public agency directory" : "Agency directory"} description={publicReadOnlyMode ? "Search the national public registry and the allowlisted provider directory." : "Find the right agency. Understand the account. Plan your next move."}/>
       {/* Summary first: what is in scope, before any control */}
-      <div className="mobile-opening-summary sm:hidden flex items-baseline justify-between gap-3 px-1" data-testid="agency-mobile-summary">
+      {!publicReadOnlyMode && <div className="mobile-opening-summary sm:hidden flex items-baseline justify-between gap-3 px-1" data-testid="agency-mobile-summary">
         <div className="min-w-0">
           <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
             {[selectedCity !== 'all' ? selectedCity : null, selectedCounty !== 'all' ? selectedCounty : null, selectedState !== 'all' ? selectedState : 'All states'].filter(Boolean).join(', ')}
@@ -392,15 +403,15 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
         <div className="text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap pi-data-number" data-testid="agency-summary-breakdown" title="EMS and fire scopes can overlap. Each agency appears once in the total.">
           EMS {summaryDisciplineCounts.ems.toLocaleString()} <span className="text-slate-400">/</span> Fire {summaryDisciplineCounts.fire.toLocaleString()}
         </div>
-      </div>
+      </div>}
 
-      {visibleDirectoryStatus === 'loading' && filteredAgencies.length > 0 && (
+      {!publicReadOnlyMode && visibleDirectoryStatus === 'loading' && filteredAgencies.length > 0 && (
         <div className="workspace-data-status pi-status-info" role="status" data-testid="agency-directory-loading">
           <strong>Loading agency records</strong>
           <span>The cached directory remains available while current records are checked.</span>
         </div>
       )}
-      {visibleDirectoryStatus === 'unavailable' && filteredAgencies.length > 0 && (
+      {!publicReadOnlyMode && visibleDirectoryStatus === 'unavailable' && filteredAgencies.length > 0 && (
         <div className="workspace-data-status pi-status-warning" role="alert" data-testid="agency-directory-unavailable">
           <strong>Current agency records are unavailable</strong>
           <span>Showing locally available directory records. Check your connection or retry before treating missing results as empty.</span>
@@ -479,7 +490,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                 }`}
               >
                 <span>All</span>
-                <span className="pi-data-number text-[11px] opacity-75">({geographicScopePool.length.toLocaleString()} saved)</span>
+                {!publicReadOnlyMode && <span className="pi-data-number text-[11px] opacity-75">({geographicScopePool.length.toLocaleString()} saved)</span>}
               </button>
               <button
                 type="button"
@@ -493,7 +504,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               >
                 <Siren className="w-3.5 h-3.5 shrink-0" />
                 <span>EMS</span>
-                <span className="pi-data-number text-[11px] opacity-80">({emsCount.toLocaleString()} saved)</span>
+                {!publicReadOnlyMode && <span className="pi-data-number text-[11px] opacity-80">({emsCount.toLocaleString()} saved)</span>}
               </button>
               <button
                 type="button"
@@ -507,7 +518,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               >
                 <Flame className="w-3.5 h-3.5 shrink-0" />
                 <span>Fire</span>
-                <span className="pi-data-number text-[11px] opacity-80">({fireCount.toLocaleString()} saved)</span>
+                {!publicReadOnlyMode && <span className="pi-data-number text-[11px] opacity-80">({fireCount.toLocaleString()} saved)</span>}
               </button>
             </div>
 
@@ -523,7 +534,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               aria-label="Filter by State"
               className="h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-800 dark:text-slate-200 font-semibold focus:outline-none focus:border-[#1E3A8A] cursor-pointer"
             >
-              <option value="all">All states and DC ({agencies.length.toLocaleString()} saved)</option>
+              <option value="all">{publicReadOnlyMode ? "All states and DC" : `All states and DC (${agencies.length.toLocaleString()} saved)`}</option>
               {all50StatesList.map((st) => (
                 <option key={st.code} value={st.code}>
                   {st.state} ({st.code})
@@ -534,7 +545,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
             </MobileFilterDisclosure>
 
             {/* Quick Segment Tabs */}
-            <div className="hidden lg:flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+            {!publicReadOnlyMode && <div className="hidden lg:flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
               {([
                 { id: 'all', label: 'All' },
                 { id: 'high_priority', label: 'Priority ≥80' },
@@ -557,14 +568,14 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                   {seg.label}
                 </button>
               ))}
-            </div>
+            </div>}
 
-            <div className="hidden sm:flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 shrink-0 pl-1">
+            {!publicReadOnlyMode && <div className="hidden sm:flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 shrink-0 pl-1">
               <span className="pi-data-number font-bold text-slate-900 dark:text-white">
                 {filteredAgencies.length.toLocaleString()}
               </span>
               <span>saved results</span>
-            </div>
+            </div>}
           </div>
 
           {/* Right: Sort + More Filters + View. On phones these follow the Filters & view toggle. */}
@@ -686,7 +697,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  All ({geographicScopePool.length.toLocaleString()} saved)
+                  {publicReadOnlyMode ? "All" : `All (${geographicScopePool.length.toLocaleString()} saved)`}
                 </button>
                 <button
                   onClick={() => { setSelectedCategory('ems'); setCurrentPage(1); }}
@@ -696,7 +707,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  EMS ({emsCount.toLocaleString()} saved)
+                  {publicReadOnlyMode ? "EMS" : `EMS (${emsCount.toLocaleString()} saved)`}
                 </button>
                 <button
                   onClick={() => { setSelectedCategory('fire'); setCurrentPage(1); }}
@@ -706,7 +717,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  Fire ({fireCount.toLocaleString()} saved)
+                  {publicReadOnlyMode ? "Fire" : `Fire (${fireCount.toLocaleString()} saved)`}
                 </button>
               </div>
 
@@ -874,7 +885,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                  <div className="space-y-2">
                    <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5 min-w-0">
-                      <button
+                      {onToggleBookmark && <button
                         onClick={(e) => {
                           e.stopPropagation();
                           onToggleBookmark(agency.id);
@@ -883,7 +894,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                         title="Save to Watchlist"
                       >
                         <Bookmark className={`w-4 h-4 ${agency.isBookmarked ? 'fill-amber-400 text-amber-500' : ''}`} />
-                      </button>
+                      </button>}
 
                       <div className="min-w-0">
                         {/* Clean Metadata Strip */}
@@ -1124,14 +1135,14 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Sales Stage Select */}
-                  <select
+                  {onUpdateStage && <select
                     value={agency.zollOpportunity.salesStage}
                     title={agency.zollOpportunity.salesStage}
                     onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
                     className="h-8 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:border-[#1E3A8A] cursor-pointer"
                   >
                     {stages.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
+                  </select>}
 
                   {/* Action Group */}
                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 justify-end">
@@ -1161,7 +1172,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                          >
                            Quick Preview
                          </button>
-                         <button
+                          {onToggleRoute && <button
                            type="button"
                            onClick={() => onToggleRoute(agency.id)}
                            className={`flex min-h-10 w-full items-center rounded-lg px-2.5 text-left text-xs font-medium cursor-pointer ${
@@ -1172,7 +1183,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                            title={agency.inDayRoute ? 'Remove from today\'s driving itinerary' : 'Add to today\'s driving itinerary'}
                          >
                            {agency.inDayRoute ? 'Remove from route' : 'Add to route'}
-                         </button>
+                          </button>}
                        </div>
                      </details>
                     <button
@@ -1286,8 +1297,8 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                             Target: <strong className="text-slate-700 dark:text-slate-200">{agency.zollOpportunity.primaryTargetProduct}</strong>
                           </div>
 
-                          {/* Instant Stage Progression Controls */}
-                          <div
+                          {/* Private stage controls are not rendered in public browsing. */}
+                          {onUpdateStage && <div
                             className="pt-1.5 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-1.5"
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -1311,7 +1322,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                                 <ArrowRight className="w-2.5 h-2.5" />
                               </button>
                             )}
-                          </div>
+                          </div>}
                         </div>
                       );
                     })}
@@ -1409,7 +1420,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       {/* Agency Name & Location */}
                       <td className="py-2.5 px-4">
                         <div className="flex items-start gap-2">
-                          <button
+                          {onToggleBookmark && <button
                             onClick={(e) => {
                               e.stopPropagation();
                               onToggleBookmark(agency.id);
@@ -1418,7 +1429,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                             title="Bookmark Lead"
                           >
                             <Bookmark className={`w-3.5 h-3.5 ${agency.isBookmarked ? 'fill-amber-400 text-amber-500' : ''}`} />
-                          </button>
+                          </button>}
                           <div>
                             <div className="font-semibold text-slate-900 dark:text-white group-hover:text-[#1E3A8A] dark:group-hover:text-blue-400 transition-colors">
                               {agency.name}
@@ -1496,13 +1507,13 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
 
                       {/* Stage Dropdown */}
                       <td className="py-2.5 px-3 hidden md:table-cell" onClick={(e) => e.stopPropagation()}>
-                        <select
+                        {onUpdateStage && <select
                           value={agency.zollOpportunity.salesStage}
                           onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
                           className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-900 dark:text-white focus:outline-none focus:border-[#1E3A8A] font-medium cursor-pointer"
                         >
                           {stages.map(s => <option key={s} value={s}>{s}</option>)}
-                        </select>
+                        </select>}
                       </td>
 
                       {/* Row Actions */}
@@ -1606,16 +1617,20 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
         onOpen={onSelectAgency}
         onCreate={onAddAgency}
         onDecide={onDecideSourceRecord}
+        onAddToDevice={onAddPublicProviderToDevice}
+        deviceProviderIds={deviceProviderIds}
+        catalogStatus={publicCatalogStatus}
+        onRetryCatalog={onRetryPublicCatalog}
       />
 
-      {filteredAgencies.length === 0 && visibleDirectoryStatus === 'loading' && (
+      {!publicReadOnlyMode && filteredAgencies.length === 0 && visibleDirectoryStatus === 'loading' && (
         <div className="workspace-data-status pi-status-info" role="status" data-testid="agency-directory-results-loading">
           <strong>Checking the requested agency records</strong>
           <span>Wait for the data check to finish before treating this as an empty result.</span>
         </div>
       )}
 
-      {filteredAgencies.length === 0 && visibleDirectoryStatus === 'unavailable' && (
+      {!publicReadOnlyMode && filteredAgencies.length === 0 && visibleDirectoryStatus === 'unavailable' && (
         <div className="workspace-data-status pi-status-warning" role="alert" data-testid="agency-directory-results-unavailable">
           <strong>Saved-account synchronization is unavailable</strong>
           <span>The public directory above does not depend on this connection. Your existing saved work is retained.</span>
@@ -1634,7 +1649,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
         </div>
       )}
 
-      {filteredAgencies.length === 0 && (!visibleDirectoryStatus || visibleDirectoryStatus === 'ready') && (
+      {!publicReadOnlyMode && filteredAgencies.length === 0 && (!visibleDirectoryStatus || visibleDirectoryStatus === 'ready') && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-12 text-center" data-testid="agency-directory-empty">
           <Layers className="w-7 h-7 text-slate-400 mx-auto mb-2" />
           <h3 className="text-slate-900 dark:text-white font-bold text-sm">

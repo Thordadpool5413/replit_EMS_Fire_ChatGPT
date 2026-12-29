@@ -40,10 +40,20 @@ test("saved agency records require explicit membership and writes require an edi
       id,
       name: "CI fixture only", agencyType: "Municipal EMS",
       stateCode: "FL",
+      registryIdentity: { sourceName: "USFA NFDR", identifier: "12345", stateCode: "FL", name: "CI fixture only" },
+      providerCategory: "EMS",
+      serviceClassification: { clinical: ["ALS"], transport: ["Transport"], observations: [{ original: "private source phrase" }] },
+      officialWebsite: "https://agency.example/path?internal=not-public",
+      address: "10 Example Street",
+      city: "Example City",
+      county: "Example County",
+      zipCode: "12345",
       keyContacts: [{ id: "ci-contact", name: "CI Contact", notes: "private contact note" }],
       fieldNotes: [{ id: "ci-note", notes: "private field note" }],
       followUpTasks: [{ id: "ci-task", notes: "private follow-up" }],
       sourceFacts: [{ id: "ci-source-fact", value: "private local source fact" }],
+      sourceRecordAssociations: [{ id: "ci-association", note: "private association" }],
+      internalLog: "private internal log",
     };
     const payload = { agency, expectedRevision: 0 };
     assert.equal((await request(root)).status, 200);
@@ -59,6 +69,28 @@ test("saved agency records require explicit membership and writes require an edi
     assert.equal((await request(root + "/batch-create", "agency-editor", "POST", { records: [{ ...agency, id: "fire-fl-12009-fake" }] })).status, 422);
     assert.equal((await request(root + "/" + id, "agency-editor", "PUT", payload, { Origin: "https://other.example", "Sec-Fetch-Site": "cross-site" })).status, 403);
     assert.equal((await request(root + "/" + id, "agency-editor", "PUT", payload, { Origin: base, "Sec-Fetch-Site": "same-origin" })).body.revision, 1);
+    const publicDirectory = await request("/public-agencies?stateCode=FL&q=fixture&limit=1");
+    assert.equal(publicDirectory.status, 200);
+    const publicFixture = publicDirectory.body.records.find((row: Record<string, unknown>) => row.name === "CI fixture only");
+    assert.ok(publicFixture);
+    assert.deepEqual(Object.keys(publicFixture).sort(), [
+      "address", "city", "county", "discipline", "name", "registryIdentifier",
+      "serviceClassification", "state", "website", "zip",
+    ]);
+    assert.deepEqual(publicFixture, {
+      registryIdentifier: "USFA NFDR:FL:12345",
+      name: "CI fixture only",
+      discipline: "EMS",
+      serviceClassification: "Clinical: ALS · Transport: Transport",
+      website: "https://agency.example/path",
+      address: "10 Example Street",
+      city: "Example City",
+      state: "FL",
+      county: "Example County",
+      zip: "12345",
+    });
+    assert.equal(JSON.stringify(publicDirectory.body).includes("private"), false);
+    assert.equal(JSON.stringify(publicDirectory.body).includes("internal"), false);
     assert.equal((await request(root + "/" + id)).status, 404);
     assert.deepEqual((await request(root)).body, { records: [], nextCursor: null });
     // Guard the private map and profile endpoints before a database lookup.

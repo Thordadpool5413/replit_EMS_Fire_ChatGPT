@@ -80,7 +80,7 @@ test('development can start before assembly, reject invalid editions, and apply 
     assert.equal(await requestDevelopmentDirectory(signal, expected), 'pending');
     assert.deepEqual(agencyScopeCounts([agency]), { all: 1, ems: 0, fire: 1 });
     resolve(index);
-    await Promise.resolve();
+    await response.done;
     await assert.rejects(requestDevelopmentDirectory(signal, 'different'), /revision/);
     assert.equal(await requestDevelopmentDirectory(signal, expected), 'ready');
     assert.deepEqual(agencyScopeCounts([agency]), { all: 1, ems: 1, fire: 1 });

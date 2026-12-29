@@ -4,7 +4,7 @@ type Note={submissionId:string;note:string;createdAt:string};
 type Notes={notes:Note[];more:boolean;canWrite:boolean};
 export function FacilityFieldNotes({agencyId,parentId,stationId}:{agencyId:string;parentId:string;stationId:string}){
  const {user}=useAuth();
- return user?<PrivateNotes key={user.id+':'+agencyId+':'+parentId+':'+stationId} agencyId={agencyId} parentId={parentId} stationId={stationId}/>:<p className="text-xs text-slate-500">Sign in to access private field notes.</p>;
+ return user?<PrivateNotes key={user.id+':'+agencyId+':'+parentId+':'+stationId} agencyId={agencyId} parentId={parentId} stationId={stationId}/>:null;
 }
 function PrivateNotes({agencyId,parentId,stationId}:{agencyId:string;parentId:string;stationId:string}){
  const [open,setOpen]=useState(false),[data,setData]=useState<Notes>(),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');

@@ -174,6 +174,14 @@ export function useAgencyRecords({
   }, [mergeSavedIdentityClaims]);
 
   useEffect(() => {
+    if (!workspaceId()) {
+      const loaded = allSanitizedAgencies.length;
+      setNationalDirectoryStatus({
+        status: loaded > 0 ? "ready" : "unavailable",
+        loaded,
+      });
+      return;
+    }
     const unsubscribe = nationalDirectory.subscribe((page, progress) => {
       mergeCloudAgencies(page);
       setNationalDirectoryStatus(progress);
@@ -186,7 +194,12 @@ export function useAgencyRecords({
       unsubscribe();
       window.removeEventListener("online", retry);
     };
-  }, [mergeCloudAgencies, nationalDirectory]);
+  }, [allSanitizedAgencies.length, mergeCloudAgencies, nationalDirectory]);
+
+  const retryNationalDirectory = useCallback(() => {
+    if (!workspaceId()) return Promise.resolve();
+    return nationalDirectory.retry();
+  }, [nationalDirectory]);
 
   const directoryStatus = globalState.toLowerCase() === "all"
     ? { stateCode: "all", status: nationalDirectoryStatus.status }
@@ -196,7 +209,7 @@ export function useAgencyRecords({
 
   useEffect(() => {
     const stateCode = globalState.trim().toUpperCase() || "ALL";
-    if (stateCode === "ALL") return;
+    if (stateCode === "ALL" || !workspaceId()) return;
     setDirectoryStatus({ stateCode, status: "loading" });
     let unsubscribe: (() => void) | undefined;
     try {
@@ -622,7 +635,7 @@ export function useAgencyRecords({
     quarantinedProviders: allSanitizedAgencies.filter(isLegacyProviderRecord),
     directoryStatus,
     nationalDirectoryStatus,
-    retryNationalDirectory: nationalDirectory.retry,
+    retryNationalDirectory,
     syncPendingChanges,
     isCloudConnected,
     isSyncing,

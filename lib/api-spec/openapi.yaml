@@ -105,6 +105,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /public-agencies:
+    get:
+      operationId: listPublicSavedAgencyIdentities
+      tags: [workspace-records]
+      summary: Search the allowlisted public identity fields of saved agencies
+      description: Anonymous read-only directory. Returns only registry identifier, organization name, discipline, service classification, business website, address, city, state, county, and ZIP. It never returns profile notes, source text, reviews, contacts, or internal identifiers. This endpoint has no write operations.
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 120
+        - in: query
+          name: stateCode
+          schema:
+            type: string
+            pattern: "^[A-Za-z]{2}$"
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100000
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: One page of allowlisted saved-provider identity fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSavedAgencyDirectoryPage"
+        "400":
+          description: Invalid public directory query
+        "503":
+          description: Saved-provider directory is temporarily unavailable
+  /public-agencies/profile:
+    get:
+      operationId: getPublicRetainedProviderFacts
+      tags: [workspace-records]
+      summary: Read the safe retained facts for one exact public provider identity
+      description: Anonymous read-only projection from the development agency-record source. It matches exact source family, native identifier, and state; duplicate matches are held. Only allowlisted business identity, reviewed aggregate metrics, categorized grant/equipment facts, a reviewed provider map point, and an open-follow-up count are returned. Private schemas, source narratives, notes, contacts, staff identities, and review history are never read by this route.
+      parameters:
+        - in: query
+          name: stateCode
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z]{2}$"
+        - in: query
+          name: sourceName
+          required: true
+          schema:
+            type: string
+            enum: [USFA NFDR, NPPES, NERIS, State EMS]
+        - in: query
+          name: identifier
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$"
+            maxLength: 120
+      responses:
+        "200":
+          description: Exact-match status and allowlisted provider facts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicRetainedProviderFacts"
+        "400":
+          description: Invalid exact provider identity query
+        "503":
+          description: Retained development facts are temporarily unavailable
   /agencies:
     get:
       operationId: listAgencyRecords
@@ -702,6 +780,178 @@ components:
         nextCursor:
           type: [string, "null"]
       required: [records, nextCursor]
+    PublicSavedAgencyDirectoryRow:
+      type: object
+      additionalProperties: false
+      properties:
+        registryIdentifier:
+          type: ["string", "null"]
+          maxLength: 180
+        name:
+          type: string
+          maxLength: 300
+        discipline:
+          type: ["string", "null"]
+          maxLength: 100
+        serviceClassification:
+          type: ["string", "null"]
+          maxLength: 160
+        website:
+          type: ["string", "null"]
+          format: uri
+          maxLength: 500
+        address:
+          type: ["string", "null"]
+          maxLength: 300
+        city:
+          type: ["string", "null"]
+          maxLength: 160
+        state:
+          type: ["string", "null"]
+          maxLength: 8
+        county:
+          type: ["string", "null"]
+          maxLength: 160
+        zip:
+          type: ["string", "null"]
+          maxLength: 16
+      required: [registryIdentifier, name, discipline, serviceClassification, website, address, city, state, county, zip]
+    PublicSavedAgencyDirectoryPage:
+      type: object
+      additionalProperties: false
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicSavedAgencyDirectoryRow"
+        nextOffset:
+          type: ["integer", "null"]
+      required: [records, nextOffset]
+    PublicRetainedMetric:
+      type: object
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+          maxLength: 100
+        value:
+          type: number
+          minimum: 0
+        unit:
+          type: string
+          enum: [count, claims, percent, minutes, USD, years, units]
+        reportingPeriod:
+          type: ["string", "null"]
+          maxLength: 20
+        geographicLevel:
+          type: string
+          enum: [agency]
+      required: [label, value, unit, reportingPeriod, geographicLevel]
+    PublicRetainedEquipmentFact:
+      type: object
+      additionalProperties: false
+      properties:
+        category:
+          type: string
+          enum: [apparatus, defibrillator, AED, mechanical CPR, transport ventilator, clinical software]
+        item:
+          type: ["string", "null"]
+          maxLength: 80
+        count:
+          type: ["number", "null"]
+          minimum: 0
+        ageYears:
+          type: ["number", "null"]
+          minimum: 0
+        replacementCycleYears:
+          type: ["number", "null"]
+          minimum: 0
+        reportingPeriod:
+          type: ["string", "null"]
+          maxLength: 20
+      required: [category, item, count, ageYears, replacementCycleYears, reportingPeriod]
+    PublicRetainedGrantFact:
+      type: object
+      additionalProperties: false
+      properties:
+        program:
+          type: string
+          enum: [AFG, SAFER]
+        fiscalYear:
+          type: integer
+          minimum: 1990
+          maximum: 2100
+        amount:
+          type: ["number", "null"]
+          minimum: 0
+        status:
+          type: string
+          enum: [awarded, active_spending, application_pending, eligible, award_recorded, not_reported]
+      required: [program, fiscalYear, amount, status]
+    PublicRetainedProviderLocation:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          enum: [provider]
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        city:
+          type: ["string", "null"]
+          maxLength: 160
+        state:
+          type: ["string", "null"]
+          maxLength: 8
+        county:
+          type: ["string", "null"]
+          maxLength: 160
+      required: [kind, latitude, longitude, city, state, county]
+    PublicRetainedProviderFacts:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum: [available, not_found, ambiguous]
+        provider:
+          anyOf:
+            - $ref: "#/components/schemas/PublicSavedAgencyDirectoryRow"
+            - type: "null"
+        operations:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedMetric"
+        clinical:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedMetric"
+        billing:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedMetric"
+        grants:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedGrantFact"
+        equipment:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedEquipmentFact"
+        location:
+          anyOf:
+            - $ref: "#/components/schemas/PublicRetainedProviderLocation"
+            - type: "null"
+        openFollowUpCount:
+          type: ["integer", "null"]
+          minimum: 0
+      required: [status, provider, operations, clinical, billing, grants, equipment, location, openFollowUpCount]
     AgencyRecordUpdate:
       type: object
       properties:

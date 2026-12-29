@@ -514,7 +514,7 @@ export function NationalAgencyImportPanel({
             </button>
           </footer>
           {accessLoading && <p className="nri-access-message" role="status" data-testid="status-import-access">Checking workspace access…</p>}
-          {!accessLoading && access !== 'editor' && <p className="nri-access-message" role="note" data-testid="notice-import-access">{access === 'viewer' ? 'Workspace access is view-only. An editor must create profiles.' : access === 'sign-in-required' ? 'Sign in to an editor workspace to create profiles.' : access === 'no-access' ? 'No editor access is available for this workspace.' : 'Workspace access could not be confirmed. Profile creation is unavailable.'}</p>}
+          {!accessLoading && access !== 'editor' && <p className="nri-access-message" role="note" data-testid="notice-import-access">{access === 'viewer' ? 'Workspace access is view-only. An editor must create profiles.' : access === 'sign-in-required' ? 'Editor access is not available in this session. Profile creation is unavailable.' : access === 'no-access' ? 'No editor access is available for this workspace.' : 'Workspace access could not be confirmed. Profile creation is unavailable.'}</p>}
           {!online && <p className="nri-access-message" role="note" data-testid="notice-import-offline">Connect to the workspace before creating profiles. Your review remains available.</p>}
           {!onImportProfiles && <p className="nri-access-message" role="note" data-testid="notice-import-callback-unavailable">Profile creation is not connected in this workspace.</p>}
           {writeProgress && (

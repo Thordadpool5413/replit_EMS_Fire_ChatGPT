@@ -44,13 +44,13 @@ interface AgencyQuickPreviewDrawerProps {
   weights?: PredictiveWeights;
   onClose: () => void;
   onOpenFullDossier: (agency: Agency) => void;
-  onUpdateStage: (agencyId: string, newStage: LeadStage) => void;
-  onToggleRoute: (agencyId: string) => void;
-  onToggleBookmark: (agencyId: string) => void;
+  onUpdateStage?: (agencyId: string, newStage: LeadStage) => void;
+  onToggleRoute?: (agencyId: string) => void;
+  onToggleBookmark?: (agencyId: string) => void;
   onAddFieldNote?: (agencyId: string, note: Omit<FieldNote, 'id'>) => void;
   onOpenRfpGenerator?: (agency: Agency) => void;
-  onSaveAgencySourceData: (agencyId: string, data: AgencySourceRecordData) => boolean;
-  onDecideAgencySourceRecord: (
+  onSaveAgencySourceData?: (agencyId: string, data: AgencySourceRecordData) => boolean;
+  onDecideAgencySourceRecord?: (
     agencyId: string,
     association: AgencySourceRecordAssociation,
   ) => void;
@@ -179,14 +179,14 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
+              {onToggleBookmark && <button
                 type="button"
                 onClick={() => onToggleBookmark(agency.id)}
                 className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-amber-500 transition-colors cursor-pointer"
                 title={agency.isBookmarked ? 'Remove Bookmark' : 'Bookmark Account'}
               >
                 <Bookmark className={`w-4 h-4 ${agency.isBookmarked ? 'fill-amber-400 text-amber-500' : ''}`} />
-              </button>
+              </button>}
 
               <button
                 type="button"
@@ -200,9 +200,9 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
             </div>
           </div>
 
-          {/* Inline Stage & Route Triage Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <select
+          {/* Private account triage controls appear only for authorized workspace members. */}
+          {(onUpdateStage || onToggleRoute) && <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            {onUpdateStage && <select
               value={agency.zollOpportunity.salesStage}
               onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
               className="h-8 flex-1 min-w-[160px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#1E3A8A] cursor-pointer"
@@ -212,9 +212,9 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
                   Workspace stage: {st}
                 </option>
               ))}
-            </select>
+            </select>}
 
-            <button
+            {onToggleRoute && <button
               type="button"
               onClick={() => onToggleRoute(agency.id)}
               className={`h-8 px-3 rounded-lg text-xs font-semibold border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
@@ -225,7 +225,7 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
             >
               <Navigation className="w-3.5 h-3.5" />
               <span>{agency.inDayRoute ? 'On Route' : '+ Route'}</span>
-            </button>
+            </button>}
 
             {onOpenRfpGenerator && (
               <button
@@ -237,7 +237,7 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
                 <span>Co-Op RFP</span>
               </button>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* Scrollable Drawer Body */}
@@ -344,7 +344,7 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
             )}
           </section>
 
-          {isFire && (
+          {isFire && onDecideAgencySourceRecord && (
             <FireRegistryLookup
               agencyName={agency.name}
               city={agency.city}
@@ -357,7 +357,7 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
               }
             />
           )}
-          {matchesAgencyScope(agency, 'ems') && (
+          {matchesAgencyScope(agency, 'ems') && onDecideAgencySourceRecord && (
             <EmsRegistryLookup
               agencyName={agency.name}
               city={agency.city}
@@ -369,10 +369,10 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
               }
             />
           )}
-          <AgencySourceRecordWorkspace
+          {onSaveAgencySourceData && <AgencySourceRecordWorkspace
             agency={agency}
             onSave={(data) => onSaveAgencySourceData(agency.id, data)}
-          />
+          />}
 
           {/* Quick Field Note Logger */}
           {onAddFieldNote && (

@@ -1,6 +1,7 @@
 import {loadDepartmentBrief} from './departmentBrief';
 import {loadClassifiedProviderCatalog,type DirectoryProvider} from './providerCatalog';
-import {officialIndex} from './supplementalPublicEvidence';
+import {retainedDepth} from './retainedDepth';
+import {officialIndex,loadSupplementalPublicEvidenceResult} from './supplementalPublicEvidence';
 import {serviceReviewNote} from './serviceReviewEvidence';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 import type {readSourceHistory} from './privateSourceHistory';
@@ -28,8 +29,8 @@ export function regionalComparison(ref:ProviderProfileRef,rows:DirectoryProvider
 
 export async function providerPanel(ref:ProviderProfileRef,h:History){
  const slug=slugOf(ref);
- const [catalog,brief,official]=await Promise.allSettled([
-   loadClassifiedProviderCatalog(ref.state),loadDepartmentBrief(ref),officialIndex(ref.state)
+ const [catalog,brief,official,additional]=await Promise.allSettled([
+   loadClassifiedProviderCatalog(ref.state),loadDepartmentBrief(ref),officialIndex(ref.state),loadSupplementalPublicEvidenceResult(ref)
  ] as const);
  const rows=catalog.status==='fulfilled'?catalog.value:[];
  const matches=rows.filter(r=>r.ref.state===ref.state&&slugOf(r.ref)===slug);
@@ -47,7 +48,11 @@ export async function providerPanel(ref:ProviderProfileRef,h:History){
  const candidates=h.candidates.status==='fulfilled'?h.candidates.value:[];
  const comparisons=catalog.status==='fulfilled'?regionalComparison(ref,rows,candidates.map(c=>c.key)):[];
  const detail=brief.status==='fulfilled'?brief.value:undefined;
- return {comparisons,service,review,issues,detail,record,credentialDate:ledger?.credentialObservedOn,enrollmentDate:ledger?.enrollmentExtractDate};
+ const extra=additional.status==='fulfilled'?additional.value:undefined;
+ if(!extra)issues.push('Historical sites and registration');
+ else for(const label of extra.unavailable)if(label!=='official')issues.push(label);
+ const depth=row?retainedDepth(ref,detail?.records??[],detail?.evidence,extra?.evidence):[];
+ return {comparisons,service,review,issues,detail,record,depth,credentialDate:ledger?.credentialObservedOn,enrollmentDate:ledger?.enrollmentExtractDate};
 }
 export type Panel=Awaited<ReturnType<typeof providerPanel>>;
 
@@ -101,6 +106,7 @@ export function sourceFields(p:Panel,h:History,core:Core[]){
    const group=values.get(key)??new Set<string>();
    group.add(String(value));values.set(key,group);
  };
+ for(const fact of p.depth??[])add(fact.key,[fact.value,fact.scope,fact.source.label,fact.source.date].join(' · '));
  for(const r of core){
    const key=r.field.toLowerCase()+'.value';
    if(r.conflict)blocked.add(key);
@@ -159,7 +165,7 @@ export function sourceFields(p:Panel,h:History,core:Core[]){
        if(m.value>0)add('vehicles.assignment','Reserve · '+m.value);
      }
    }
-   if(!m.reportingPeriod)continue;
+   if(!m.reportingPeriod||!Number.isSafeInteger(m.value)||m.value<0)continue;
    const year=/^(?:(?:CY|Calendar)\s*)?((?:19|20)\d{2})$/i.exec(m.reportingPeriod)?.[1];
    if(!year)continue;
    if(/^(?:annual )?ems calls$/i.test(m.label)){add('operations.calls',m.value);add('operations.year',year)}

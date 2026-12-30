@@ -5,7 +5,7 @@ import {historicSites,historicStationObservation} from '../../build/stationHisto
 import review from '../data/stationReviewDepth.json';
 import {heldSourceReview,reviewCsv,reviewSearch} from './heldSourceReview';
 import type {LedgerRecord} from './reconciliationRecord';
-import {stationReviewCategories,stationReviewDepth} from './stationReviewDepth';
+import {stationChecks,stationReviewCategories,stationReviewDepth} from './stationReviewDepth';
 
 // Use the retained source edition rather than duplicating street or phone data.
 const original = historicSites();
@@ -93,4 +93,64 @@ test('headquarters context preserves the account operator question in Discovery 
   assert.ok(result.detail.includes(review.summary));
   assert.ok(result.detail.includes(review.check));
   assert.equal(researchCandidateSummary(candidate).question,review.check);
+});
+
+test('the offline profile prompts reproduce the held rows without adding route assignments or measures',async () => {
+  const routes = new Set<string>();
+  const forms = new Set<string>();
+  let catalogs = 0;
+  for (const [id,stamp] of Object.entries(review)) {
+    const r = await row(id);
+    const o = r.stationObservation!;
+    const date = new Date(o.contactDateAsReported!).toISOString().slice(0,10);
+    const fdid = o.reportedFdid.trim() || stamp.split('|')[1];
+    const route = 'usfa:' + o.state + ':' + fdid;
+    const before = structuredClone(r);
+    const detail = stationReviewDepth(r)!;
+    assert.ok(detail);
+    const checks = stationChecks({source:'registry',state:o.state,id:route});
+    assert.equal(checks.length,1);
+    const [check] = checks;
+    assert.equal(check.topic,'Station review');
+    assert.ok(check.value.startsWith('Unresolved research · ' + id + ' · ' + o.name + ' · '));
+    assert.ok(check.value.includes(detail.summary));
+    assert.equal(check.question,detail.check);
+    assert.ok(check.question.includes(date) && check.value.includes(date));
+    assert.equal(check.source.date,o.archiveCollectionDate);
+    assert.equal(check.source.url,o.sourceUrl);
+    assert.equal(!!detail.lead,!o.reportedFdid.trim());
+    assert.ok(!('measurements' in check || 'routes' in check || 'score' in check));
+    assert.deepEqual(r,before);
+    if (detail.links) catalogs++;
+    if (detail.check.includes('both spellings')) forms.add(id);
+    routes.add(route);
+  }
+  assert.equal(routes.size,590);
+  assert.equal(catalogs,300);
+  assert.deepEqual(forms,new Set(['KY/29440','MN/24051','NY/34803','NY/35569','PA/36675','TN/19543','TN/29339']));
+});
+
+test('station comparisons stay scoped to the exact native USFA route and distinct catalog rows',async () => {
+  const ref = {source:'registry' as const,state:'AL',id:'usfa:AL:06112'};
+  const [check] = stationChecks(ref);
+  assert.match(check.value,/lists no FDID/);
+  assert.match(check.value,/NERIS FD01121444S000/);
+  assert.match(check.value,/physical address is unverified/);
+  assert.match(check.value,/station label also matches/);
+  assert.equal(heldSourceReview(await row('AL/20377'))?.count,0);
+  assert.deepEqual(stationChecks({...ref,state:'GA'}),[]);
+  assert.deepEqual(stationChecks({...ref,id:'usfa:AL:6112'}),[]);
+  assert.deepEqual(stationChecks({...ref,source:'neris',id:'FD01121444'}),[]);
+  assert.deepEqual(stationChecks({...ref,id:'nppes:1234567890'}),[]);
+  // Two NERIS rows at the address and an extra unit field, respectively.
+  for (const id of ['AL/19366','NC/44195']) assert.equal(stationReviewDepth(await row(id))?.links,undefined);
+  const both = await row('NC/45272');
+  const detail = stationReviewDepth(both)!;
+  assert.equal(detail.links?.length,2);
+  assert.match(reviewSearch(both),/USFA station row 790/);
+  assert.match(reviewSearch(both),/NERIS FD37047003S000/);
+  for (const link of detail.links!) assert.ok(reviewCsv([both]).includes(link));
+  assert.match(stationReviewDepth(await row('NY/35569'))!.summary,/punctuation/);
+  assert.match(stationReviewDepth(await row('NY/34803'))!.summary,/reverse the words/);
+  assert.match(stationReviewDepth(await row('TN/19543'))!.summary,/word spacing/);
 });

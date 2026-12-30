@@ -215,6 +215,7 @@ export function publicLine(raw:string|undefined){
  if(!raw||!/^[+()0-9. \-]+$/.test(raw))return;
  const n=raw.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
  if(/^[2-9]\d{2}[2-9]\d{6}$/.test(n)&&!/(\d)\1{6}$/.test(n))return n;
+ return undefined;
 }
 export class OperatorIndex {
  readonly phones=new Map<string, number>();

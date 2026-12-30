@@ -430,3 +430,11 @@ Native NERIS headcounts and dated NFIRS report counts remain agency observations
 Source review for the existing 75,057 records has 1,959 additional explanations and follow-up questions. Existing candidate profiles show scoped review context. Missing-ID leads stay in source review. No candidate became a provider fact. Historical open records remain unassigned and do not count toward a purchase opportunity.
 
 The provider conversation retains its specific operating-agency question and request for a dated roster. The new headquarters explanation and follow-up are supplemental context only. Source review continues to show the additional check directly.
+
+### Phase 17 · Provider details remain partial
+
+- Station review now shows the archive contact date, available catalog comparison and requested document on the profile and in source review. The 97 missing-ID leads and 493 operator conflicts stay outside the confirmed station, site and operator fields. The existing Discovery question takes precedence.
+- The checklist credits the reported headquarters role only from an explicit roster or registry source. A listed headquarters cannot establish a service area, deployed unit or staffed station. Department type and named fire capabilities are independent of EMS authorization.
+- The clinical view preserves provider cohorts, zero values and calendar month precision. Medical direction shows the reported role and observation date. Call preparation favors a director over a deputy. Three Missouri credentials have competing provider routes. Uncorroborated director and oversight fields are disputed.
+- The equipment view distinguishes historical model, manufacturer, dated owner and purchase year from current possession. Payment alone cannot establish delivery. A proposal, contract ceiling, trade-in provision or warranty date cannot establish replacement timing.
+- Public and saved-account views use the same retained observations. Review questions have no effect on coverage or assignments. Field verification, credential review, live procurement evidence and current installation dates remain open.

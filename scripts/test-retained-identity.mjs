@@ -273,3 +273,16 @@ test('calendar years resolve to dates while invalid ranges stay unscored',()=>{
  assert.deepEqual([...get().values.get('outcome.end')],['2025-12-31']);
  q.reportingPeriod='2025-02-30 to 2025-03-31';assert.ok(!get().source.has('outcome.start'));
 });
+
+test('an unresolved credential cannot establish a director, scope or term on a provider',()=>{
+ const disputed={id:'held',role:'Medical Director',scope:'Service A',person:{name:'Roster A'},reportedEffectiveOn:'2026-01-01'};
+ const p={heldRoles:['held'],detail:{evidence:{medicalOversight:[disputed]}}};
+ const h={registry:{status:'rejected'}};
+ const stale=sourceFields(p,h,[]);
+ assert.equal(stale.source.size,0);
+ assert.deepEqual([...stale.blocked],['medical.director','medical.authority','medical.effective']);
+ p.detail.evidence.medicalOversight.push({...disputed,id:'verified',person:{name:'Other director'},reportedEffectiveOn:undefined});
+ const both=sourceFields(p,h,[]);
+ assert.deepEqual([...both.values.get('medical.director')],['Other director']);
+ assert.deepEqual([...both.blocked],['medical.effective']);
+});

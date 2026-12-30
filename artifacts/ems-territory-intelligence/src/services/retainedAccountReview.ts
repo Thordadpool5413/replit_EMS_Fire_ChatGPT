@@ -1,4 +1,5 @@
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
+import {oversightByRole,heldOversightCredential} from './oversightReview';
 import type {DirectoryProvider} from './providerCatalog';
 import type {loadDepartmentBrief} from './departmentBrief';
 import type {SupplementalEvidence} from './supplementalPublicEvidence';
@@ -170,8 +171,8 @@ export function retainedAccountReview(ref:ProviderProfileRef,b:CallBrief,input:C
    a.status,a.fundingStatus,a.awardedOn??a.awardCycle??(a.fiscalYear?'FY '+a.fiscalYear:''),
    a.amount!=null&&cash(a.amount),a.amountBasis||a.basis),a.source);
  }
- for(const a of b.evidence?.medicalOversight??[])add('oversight','Medical oversight',
-  line(a.person.name,a.role,a.scope,'Observed '+a.observedOn),a.source);
+ for(const a of oversightByRole(b.evidence?.medicalOversight))add('oversight','Medical oversight',
+  line(heldOversightCredential(a)&&'Service identity disputed',a.person.name,a.role,a.scope,'Observed '+a.observedOn),a.source);
  for(const e of x?.enrollments??[])add('enrollment','Medicare enrollment',
   line(e.organization,'NPI '+e.npi,e.enrollmentId,e.enrollmentState,e.multipleNpi&&'Multiple NPIs reported'),
   {label:'CMS enrollment',date:e.extractDate,url:e.sourceUrl});

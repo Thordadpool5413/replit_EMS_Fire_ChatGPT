@@ -1,3 +1,4 @@
+import {heldOversightCredential,oversightByRole} from '../../services/oversightReview';
 import {FederalAwardDetailsFields} from '../FederalAwardEvidence';
 import { departmentAliases } from '../../services/departmentIdentity';
 import React, { useState } from 'react';
@@ -45,8 +46,8 @@ export function ProviderPeople({ evidence }: { evidence?: ProviderEvidence }) {
     {!!evidence?.medicalOversight?.length && <div>
       <h3>Medical direction</h3>
       <ul className="pr-source-grid">
-        {evidence.medicalOversight.map(row => <li className="pr-source-tile" key={row.id}>
-          <h4>{row.person.name}</h4>
+        {oversightByRole(evidence.medicalOversight).map(row => <li className="pr-source-tile" key={row.id}>
+          <h4>{heldOversightCredential(row)&&'Service identity disputed · '}{row.person.name}</h4>
           <p>{row.role} · {row.scope}</p>
           <p className="pr-muted">Physician license {row.person.license}</p>
           {row.reportedEffectiveOn && <p className="pr-muted">Registry relationship effective {row.reportedEffectiveOn}</p>}

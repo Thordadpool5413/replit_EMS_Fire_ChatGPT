@@ -89,3 +89,12 @@ test('retained organization directory fields reach operating and billing source 
  }
  assert.equal(Object.keys(result.counts.unmapped).length,0);
 });
+
+test('dated document roles deliver six scoped fields, withholding unknown metadata',()=>{
+ const source={label:'Annual report',date:'FY2025',url:'https://example.org/annual',unregistered:'private'};
+ const projected=projectPublicFields({documents:[{key:'leadership.role',value:'Fire Chief',scope:'Roster entry',source}]} as unknown as PublicBrief);
+ const fields=projected.groups.find(g=>g.id==='document-roles')?.rows[0];
+ assert.deepEqual(fields?.map(v=>v.field).sort(),['key','scope','source.date','source.label','source.url','value']);
+ assert.equal(projected.counts.unmapped['document-roles:source.unregistered'],1);
+ assert.ok(!JSON.stringify(projected.groups).includes('private'));
+});

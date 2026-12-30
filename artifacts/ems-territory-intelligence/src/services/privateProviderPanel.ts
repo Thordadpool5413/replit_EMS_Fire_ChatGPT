@@ -1,3 +1,4 @@
+import {operationalDepth} from './operationalDepth';
 import {loadDepartmentBrief} from './departmentBrief';
 import {loadClassifiedProviderCatalog,type DirectoryProvider} from './providerCatalog';
 import {retainedDepth} from './retainedDepth';
@@ -52,6 +53,7 @@ export async function providerPanel(ref:ProviderProfileRef,h:History){
  if(!extra)issues.push('Historical sites and registration');
  else for(const label of extra.unavailable)if(label!=='official')issues.push(label);
  const depth=row?retainedDepth(ref,detail?.records??[],detail?.evidence,extra?.evidence):[];
+ if(row&&detail)depth.push(...detail.documents,...operationalDepth(ref,detail.nerisDepartmentNative,detail.publicActivity));
  return {comparisons,service,review,issues,detail,record,depth,credentialDate:ledger?.credentialObservedOn,enrollmentDate:ledger?.enrollmentExtractDate};
 }
 export type Panel=Awaited<ReturnType<typeof providerPanel>>;

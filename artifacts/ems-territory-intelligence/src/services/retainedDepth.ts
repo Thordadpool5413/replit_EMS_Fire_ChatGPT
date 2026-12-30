@@ -139,6 +139,22 @@ export function retainedDepth(ref:ProviderProfileRef,records:PublicProviderProfi
  }
  for(const l of providerAuthorityLinks(e)){
   if(l.state!==ref.state||!keys.has(l.providerKey)||l.scope!=='historical-project')continue;
+  // File 25-683 expressly names the authorized signer and maximum for
+  // this one agreement. An ordinary approved package is insufficient.
+  if(l.role==='authorized-executing-role'&&key==='FDID:CA:07090'&&l.providerKey===key&&
+     l.projectId==='contra-costa-board-25-683'&&l.source.date==='2025-02-25'){
+   const rows=e.procurement?.filter(p=>p.transactionId===l.projectId&&p.evidenceId===l.recordId)??[];
+   const p=rows[0];
+   if(rows.length===1&&p.status==='Approved'&&p.amountBasis==='Authorization'&&p.amount===100900&&
+      p.eventDate===l.source.date&&p.source.url===l.source.url&&p.supplier==='Stryker Sales, LLC'&&
+      p.details?.includes('authorized the fire chief to execute a maintenance agreement of up to $100,900')){
+    const limit='File 25-683 · fire chief authorized to sign one LIFEPAK maintenance agreement. No standing limit, execution or payment established.';
+    add('purchasing.role',l.name+' · authorized signer',limit,l.source);
+    add('purchasing.scope','Stryker Sales, LLC · monitor service only',limit,l.source);
+    add('purchasing.limitAmount','Up to $100,900',limit,l.source);
+    add('purchasing.currency','USD',limit,l.source);
+   }
+  }
   const scope='Historical project '+l.recordId+' · no standing delegation established';
   if(l.role==='approving-body'||l.role==='contracting-office'){
    add('purchasing.leader',l.name,scope,l.source);

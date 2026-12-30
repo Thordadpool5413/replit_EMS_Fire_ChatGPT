@@ -1,3 +1,4 @@
+import {hash} from 'node:crypto';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {mergeDiscoverySourceContext} from '../src/services/discoverySourceContextCore';
@@ -6,8 +7,11 @@ import {tpsPreparation} from '../src/services/tpsPreparation';
 import {accountProductFamilies,productAccountPlans} from '../src/services/productAccountQualification';
 import assert from 'node:assert/strict';
 import {collectProductAccountEvidence,productWorkflowQuestions} from '../src/services/productAccountQualification';
-import {makeContext,assertProjectionDelivery,sourceContextSummary,canonicalFields,sha256,type SourceContext,type Projection,type ProviderRef,routeKey} from '../src/services/providerSourceContextCore';
+import {makeContext,assertProjectionDelivery,sourceContextSummary,canonicalFields,type SourceContext,type Projection,type ProviderRef,routeKey} from '../src/services/providerSourceContextCore';
 import {addFunctionalCounts,functionalDestinationCounts,type FunctionalDestinationCounts} from '../src/services/functionalSourceDestinations';
+// Use the built-in Node implementation for catalog generation. Browser IDs use
+// the portable implementation and must produce identical UTF-8 hex digests.
+export const catalogSha256=(text:string)=>hash('sha256',text,'hex');
 export type DeliverySummary=ReturnType<typeof sourceContextSummary>;
 const physicianGroups=new Set(['physician-annual','physician-procedures','physician-measures','physician-scores']);
 type Counts=DeliverySummary&{profiles:number};
@@ -49,7 +53,7 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
   if(o.groupId!=='operating-contacts'&&o.groupId!=='billing-contacts')continue;
   const key=o.fields.find(f=>f.field==='key')?.value;
   assert.ok(typeof key==='string'&&o.identityBasis==='native'&&o.source.url,'Contact source locator or identity unavailable');
-  (contactObservations[o.groupId]??=[]).push({key,sourceUrl:o.source.url,scope:o.scope,sourceRecordId:o.sourceRecordId,revisionId:o.revisionId,associationId:o.associationId,observationId:o.observationId,fieldCount:o.fields.length,fieldsDigest:sha256(JSON.stringify(canonicalFields(o.fields)))});
+  (contactObservations[o.groupId]??=[]).push({key,sourceUrl:o.source.url,scope:o.scope,sourceRecordId:o.sourceRecordId,revisionId:o.revisionId,associationId:o.associationId,observationId:o.observationId,fieldCount:o.fields.length,fieldsDigest:catalogSha256(JSON.stringify(canonicalFields(o.fields)))});
  }
  for(const rows of Object.values(contactObservations)){
   assert.equal(new Set(rows.map(r=>r.key)).size,rows.length,'Duplicate retained contact observation');
@@ -99,7 +103,7 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
  // For documentary portfolio delivery, bind each original funding/procurement
  // record to its canonical registered field row before the separate report
  // projection. This receipt contains only typed digests, not duplicate values.
- const documentaryPurchasingSourceDigests=c.groups.some(g=>g.id==='equipment-document-references'&&g.rows.length)?Object.fromEntries(c.groups.filter(g=>g.id==='funding'||g.id==='procurement').map(g=>[g.id,g.rows.map(row=>sha256(JSON.stringify(canonicalFields(row))))])):undefined;
+ const documentaryPurchasingSourceDigests=c.groups.some(g=>g.id==='equipment-document-references'&&g.rows.length)?Object.fromEntries(c.groups.filter(g=>g.id==='funding'||g.id==='procurement').map(g=>[g.id,g.rows.map(row=>catalogSha256(JSON.stringify(canonicalFields(row))))])):undefined;
  // Record the original projected operational values only for independently
  // reconciled public native department and incident families.
  const operationalNative:Record<string,Record<string,string|number|boolean>[]>={};
@@ -117,7 +121,7 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
  const functionalDestinations=functionalDestinationCounts(c.groups);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[0],0),counts.projectionRows);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[1],0),counts.registeredFields);
- return {counts,functionalDestinations,...(Object.keys(operationalNative).length?{operationalNative}:{}),...(documentaryPurchasingSourceDigests?{documentaryPurchasingSourceDigests}:{}),...(usfaOperations.length?{usfaOperations}:{}),...(Object.keys(clinicianResearch).length?{clinicianResearch}:{}),...(Object.keys(workflowResearch).length?{workflowResearch}:{}),...(medicaidObservations.length?{medicaidObservations}:{}),...(Object.keys(contactObservations).length?{contactObservations}:{}),...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
+ return {counts,functionalDestinations,...(Object.keys(operationalNative).length?{operationalNative}:{}),...(documentaryPurchasingSourceDigests?{documentaryPurchasingSourceDigests}:{}),...(usfaOperations.length?{usfaOperations}:{}),...(Object.keys(clinicianResearch).length?{clinicianResearch}:{}),...(Object.keys(workflowResearch).length?{workflowResearch}:{}),...(medicaidObservations.length?{medicaidObservations}:{}),...(Object.keys(contactObservations).length?{contactObservations}:{}),...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:catalogSha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
 }
 export type DeliveryReceipt=ReturnType<typeof receipt>;
 export class SourceDeliveryCatalog{
@@ -175,7 +179,7 @@ export class SourceDeliveryCatalog{
  start(state:string){assert.ok(!this.states[state]);this.state=state;this.states[state]=zero();this.functionalStates[state]={};this.functionalCounties={};this.providers={};this.counties={};}
  add(ref:ProviderRef,counties:string[],projection:Projection,unavailable:string[]=[],inspect?:(context:SourceContext)=>void){
   assert.equal(ref.state,this.state);const route=ref.source+'/'+ref.id;assert.ok(!Object.hasOwn(this.providers,route));
-  const c=makeContext(ref,'?'+new URLSearchParams({profile:routeKey(ref)}).toString(),[projection],unavailable),r=receipt(c,projection,this.family==='supplemental');
+  const c=makeContext(ref,'?'+new URLSearchParams({profile:routeKey(ref)}).toString(),[projection],unavailable,catalogSha256),r=receipt(c,projection,this.family==='supplemental');
   inspect?.(c);
   this.providers[route]=r;accumulate(this.national,r.counts);accumulate(this.states[this.state],r.counts);
   addFunctionalCounts(this.functionalNational,r.functionalDestinations);addFunctionalCounts(this.functionalStates[this.state],r.functionalDestinations);

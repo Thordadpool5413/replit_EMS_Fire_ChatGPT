@@ -12,7 +12,7 @@ const nfirs='https://www.arcgis.com/home/item.html?id=ae24acbfd250480b9ae3637721
 
 // Inputs come from the edition-checked directory loader and native NFIRS pair,
 // never from an alias suggestion, service classifier or modeled metric.
-export function operationalDepth(ref:ProviderProfileRef, native:NerisNativeDepartmentObservation[]=[],activity:DepartmentMetric[]=[]){
+export function operationalDepth(ref:ProviderProfileRef, native:NerisNativeDepartmentObservation[]=[],activity:DepartmentMetric[]=[],medicalConflict=false){
  const state=ref.state,key=profileSourceKey(ref);
  const confirmed=new Set([key,...departmentAliases(state,key)]);
  const result:DepthFact[]=[];
@@ -25,6 +25,14 @@ export function operationalDepth(ref:ProviderProfileRef, native:NerisNativeDepar
     source.label!=='NERIS department directory · '+id)continue;
   const date=new Date(row.exportDateReported?(row.exportDate??NaN):row.retrievedAt);
   if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==source.date)continue;
+  // A named fire or rescue capability is independent of an EMS designation.
+  // Only exact or confirmed department keys qualify. Keep the EMS classifier unchanged.
+  const fire=row.capabilities?.fire_services?.split(',').map(v=>v.trim()).filter(v=>
+   ['STRUCTURAL FIREFIGHTING','WILDLAND FIREFIGHTING','HIGHRISE FIREFIGHTING','VEHICLE RESCUE','TRENCH RESCUE',
+    'WATERCRAFT RESCUE','ROPE RESCUE','COLLAPSE RESCUE','ICE RESCUE','MACHINERY RESCUE'].includes(v));
+  if(!medicalConflict&&fire?.length)result.push({
+   key:'operations.service',value:[...new Set(fire)].join(', '),
+   scope:nativeKey+' · Reported fire and rescue capabilities only. Verify EMS authorization separately.',source});
   const fields=personnel.filter(f=>counts[f]!=null);
   // A row of directory defaults cannot establish staffing. Keep explicitly
   // reported zeros alongside positive categories, never fill omitted counts.

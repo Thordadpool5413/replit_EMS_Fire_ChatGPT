@@ -1564,7 +1564,8 @@
         "medical-oversight",
         "operating-contacts",
         "billing-contacts",
-        "fact-people"
+        "fact-people",
+        "document-roles"
       ]
     },
     "claims": {
@@ -3309,6 +3310,20 @@
         "route": "Canonical public or saved provider Sources/Evidence",
         "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
         "filterKind": "service"
+      },
+      {
+        "id": "document-roles",
+        "category": "people",
+        "root": "documents",
+        "subject": "Dated roster roles, reported operating assignments and purchasing responsibilities",
+        "fields": ["key", "value", "scope", "source.label", "source.date", "source.url"],
+        "storage": "loadDepartmentBrief.documents",
+        "transform": "Keep each document value with the field, scope, date and source. Preserve historical role boundaries.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts and scripts/data/validate_field_lineage.py"
       },
       {
         "id": "fact-people",
@@ -5241,7 +5256,8 @@
           "medical-oversight",
           "operating-contacts",
           "billing-contacts",
-          "fact-people"
+          "fact-people",
+          "document-roles"
         ]
       },
       {
@@ -5415,9 +5431,16 @@
     ]
   },
   "publicProviderDelivery": {
+    "providerChecks": {
+      "directoryDepth.ts": ["organization.relationship", "operations.staffing"],
+      "clinicalDepth.ts": ["outcome.start", "outcome.end", "outcome.unit"],
+      "equipmentDepth.ts": ["fleet.equipment", "fleet.manufacturer", "fleet.model", "fleet.owner", "fleet.purchased"],
+      "display": "ProviderEvidenceSummary and PrivateProviderPanel share dated questions. Named fire capabilities, reported headquarters roles, exact calendar months and historical transactions retain their source scope.",
+      "review": "stationReviewDepth.ts keeps station comparisons outside scoring. Conflicting Missouri service identities withhold uncorroborated direction and scope. Device orders do not prove delivery or a replacement date."
+    },
     "reviewEvidence": {
       "retainedDepth.ts": ["purchasing.role", "purchasing.scope", "purchasing.limitAmount", "purchasing.currency"],
-      "operationalDepth.ts": ["operations.staffing", "operations.year"],
+      "operationalDepth.ts": ["operations.staffing", "operations.year", "operations.service"],
       "documentDepth.ts": ["leadership.leader", "leadership.role", "leadership.contact", "leadership.authority", "leadership.effective", "leadership.through", "operations.area", "operator.operator", "operator.site", "purchasing.contact", "purchasing.scope"],
       "display": "PrivateProviderPanel shows dated department counts, incident reporting years, roster roles report-specific staff assignments and the one-agreement execution ceiling in file 25-683. Crew size, annual calls and standing spending limits require separate evidence.",
       "sourceOnly": "awardReviewDepth.ts and stationReviewDepth.ts supply HeldSourceReview, CSV and existing profile review questions. Obligation changes, headquarters leads and operating-name conflicts have no effect on assignment or coverage."

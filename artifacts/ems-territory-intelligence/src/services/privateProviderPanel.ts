@@ -1,3 +1,8 @@
+import {heldOversightCredential} from './oversightReview';
+import {directoryDepth,type VerificationCheck} from './directoryDepth';
+import {clinicalChecks,clinicalDepth} from './clinicalDepth';
+import {equipmentChecks,equipmentDepth} from './equipmentDepth';
+import {stationChecks} from './stationReviewDepth';
 import {operationalDepth} from './operationalDepth';
 import {loadDepartmentBrief} from './departmentBrief';
 import {loadClassifiedProviderCatalog,type DirectoryProvider} from './providerCatalog';
@@ -53,8 +58,15 @@ export async function providerPanel(ref:ProviderProfileRef,h:History){
  if(!extra)issues.push('Historical sites and registration');
  else for(const label of extra.unavailable)if(label!=='official')issues.push(label);
  const depth=row?retainedDepth(ref,detail?.records??[],detail?.evidence,extra?.evidence):[];
- if(row&&detail)depth.push(...detail.documents,...operationalDepth(ref,detail.nerisDepartmentNative,detail.publicActivity));
- return {comparisons,service,review,issues,detail,record,depth,credentialDate:ledger?.credentialObservedOn,enrollmentDate:ledger?.enrollmentExtractDate};
+ const checks:VerificationCheck[]=row?stationChecks(ref):[];
+ if(row&&detail){
+  const directory=directoryDepth(ref,detail.records,detail.ops);
+  depth.push(...detail.documents,...operationalDepth(ref,detail.nerisDepartmentNative,detail.publicActivity,service?.conflictingMedicalScope),
+   ...directory.facts,...clinicalDepth(ref,detail.records,detail.evidence),...equipmentDepth(ref,detail.records,detail.evidence));
+  checks.push(...clinicalChecks(ref,detail.evidence),...equipmentChecks(ref,detail.evidence),...directory.checks);
+ }
+ const heldRoles=detail?.evidence?.medicalOversight?.filter(heldOversightCredential).map(m=>m.id)??[];
+ return {comparisons,service,review,issues,detail,record,depth,checks,heldRoles,credentialDate:ledger?.credentialObservedOn,enrollmentDate:ledger?.enrollmentExtractDate};
 }
 export type Panel=Awaited<ReturnType<typeof providerPanel>>;
 
@@ -173,10 +185,18 @@ export function sourceFields(p:Panel,h:History,core:Core[]){
    if(/^(?:annual )?ems calls$/i.test(m.label)){add('operations.calls',m.value);add('operations.year',year)}
    if(/^(?:annual )?(?:ems |ambulance )?transports$/i.test(m.label)){add('operations.transports',m.value);add('operations.year',year)}
  }
+ const disputedRoles=new Set<string>();
  for(const m of e?.medicalOversight??[]){
    if(!/medical director/i.test(m.role))continue;
+   if(p.heldRoles?.includes(m.id)){
+     disputedRoles.add('medical.director');disputedRoles.add('medical.authority');
+     if(present(m.reportedEffectiveOn))disputedRoles.add('medical.effective');
+     continue;
+   }
    add('medical.director',m.person.name);add('medical.authority',m.scope);add('medical.effective',m.reportedEffectiveOn);
  }
+ // A competing credential cannot erase an independent, undisputed appointment.
+ for(const key of disputedRoles)if(!source.has(key))blocked.add(key);
  for(const a of e?.funding??[]){
    if(a.supersededBy?.length||a.status!=='Awarded')continue;
    add('grant.purpose',a.title);

@@ -43,3 +43,13 @@ test('the NFIRS reporting year requires the original matched pair and supplies n
   [{...a,value:0,nativeOperationalSource:{...n,primaryReports:0}},b]])
   assert.deepEqual(operationalDepth(route,[],bad),[]);
 });
+
+test('only explicit rescue and firefighting services count, with no clinical or transport inference',()=>{
+ const value={...native,counts:{},capabilities:{fire_services:'UNKNOWN, NO RESCUE, VEHICLE RESCUE, STRUCTURAL FIREFIGHTING, VEHICLE RESCUE'}};
+ const facts=operationalDepth(ref,[value]);
+ assert.deepEqual(facts.map(f=>[f.key,f.value]),[['operations.service','VEHICLE RESCUE, STRUCTURAL FIREFIGHTING']]);
+ assert.deepEqual(operationalDepth(ref,[value],[],true),[]);
+ assert.deepEqual(operationalDepth(ref,[{...value,capabilities:{fire_services:'NO MEDICAL, NO FIRE SERVICE'}}]),[]);
+ assert.deepEqual(operationalDepth(ref,[value,value]),[]);
+ assert.deepEqual(operationalDepth({...ref,state:'OR'},[value]),[]);
+});

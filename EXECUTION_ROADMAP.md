@@ -466,3 +466,9 @@ Across 45,581 routes, 23,008 gained at least one source field. Of these, 18,643 
 ### Phase 16 · Preserve the operating-agency question
 
 The GitHub department workflow audit on PR 600 caught a lost Discovery question on the Alabama 05203 profile. Restore the route-specific question for Discovery and coaching, with the additional headquarters check in source context. Verify this correction independently before Replit synchronization.
+
+### Phase 17 · Field verification and provider evidence
+
+Start with 123 unconfirmed station records within the 7,575 providers unchanged in Phases 15 and 16. Compare historical names and dates against the retained USFA and NERIS station catalogs. Keep open questions separate from the operator ledger. Check the other 7,452 profiles against their own source records and rerun the same projections across all 45,581 provider routes.
+
+Carry dated evidence into the registry and saved-account views. Keep service disputes visible, retain explicit clinical periods and distinguish purchases from delivery and replacement. The next checkpoint requires dated operator records, provider-specific outcomes and inventory evidence where these sources stop.

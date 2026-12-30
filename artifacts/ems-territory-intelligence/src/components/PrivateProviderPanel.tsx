@@ -1,4 +1,22 @@
+import {oversightByRole} from '../services/oversightReview';
 import {fieldCoverage,sourceFields,type History,type Register,type ReviewRow,type Panel,type Core} from '../services/privateProviderPanel';
+
+export function ProviderChecks({panel:p}:{panel:Panel}){
+ return !!p.checks?.length&&<section data-testid="provider-verification" className="prf-checks rounded-lg border border-slate-200 bg-white p-3">
+   <h4 className="font-bold">What to confirm with this provider</h4>
+   <p className="text-sm text-slate-600">Check the date and scope with the agency. Questions don’t count toward coverage.</p>
+   {p.checks.map((c,i)=><details key={i} open={i===0} className="mt-2 border-t pt-2">
+    <summary className="cursor-pointer font-semibold">{c.topic} · {c.topic==='Station review'?'Unconfirmed':c.source.date}
+     {c.topic==='Equipment'&&c.value.includes(' · ')&&' · '+c.value.split(' · ')[0]}
+     {c.topic==='Clinical outcome'&&' · '+c.value.split(' · ')[1]}
+     {c.topic==='Medical oversight'&&' · '+c.value.split(' · ')[0]}
+    </summary>
+    <p className="my-2 border-l-4 border-teal-700 pl-2 font-medium">{c.question}</p>
+    <p className="mt-1">{c.value}</p>
+    <a className="text-sm underline" href={c.source.url} target="_blank" rel="noopener noreferrer">{c.source.label} · {c.source.date}</a>
+   </details>)}
+  </section>;
+}
 
 export type Context={register:Register;core:Core[];reviews:ReviewRow[]|null};
 export function PrivateProviderPanel({panel:p,history:h,context,publicOnly=false}:{panel:Panel;history:History;context:Context;publicOnly?:boolean}){
@@ -7,9 +25,11 @@ export function PrivateProviderPanel({panel:p,history:h,context,publicOnly=false
  const s=p.service,follow=p.review?.followUp;
  const evidence=p.detail?.evidence;
  const percent=(n:number)=>score.total?Math.round(1000*n/score.total)/10+'%':'Unknown';
- const reports=p.detail?.facts.filter(f=>['license','quality','people','operations','equipment','procurement','claims'].includes(f.kind))??[];
+ const heldNames=new Set(evidence?.medicalOversight?.filter(r=>p.heldRoles?.includes(r.id)).map(r=>r.person.name));
+ const reports=p.detail?.facts.filter(f=>!(f.kind==='people'&&heldNames.has(f.value))&&['license','quality','people','operations','equipment','procurement','claims'].includes(f.kind))??[];
  const missing=[...p.issues,...Object.entries(h).filter(([,v])=>typeof v==='object'&&v?.status==='rejected').map(([k])=>k)];
  return <div className="space-y-3 break-words">
+  {!publicOnly&&<ProviderChecks panel={p}/>}
   <section className="rounded-lg bg-teal-50 p-3">
    <h4 className="font-bold">Field coverage · {score.supported} of {score.total} ({percent(score.supported)})</h4>
    <p>{publicOnly?'Source documentation only':score.confirmed===null?'TM history unavailable':score.confirmed+' TM confirmed ('+percent(score.confirmed)+')'} · {score.disputed} disputed fields</p>
@@ -19,14 +39,14 @@ export function PrivateProviderPanel({panel:p,history:h,context,publicOnly=false
     <summary className="cursor-pointer font-semibold">Dated sources and what they cover ({p.depth.length})</summary>
     <p>Historical sites and awards can guide a conversation. Verify current station assignments, staffing and purchasing authority with the agency. Each field counts once.</p>
     {p.depth.map((d,i)=><article key={i} className="py-2 border-t break-words">
-     <strong>{context.register.topics[d.key.split('.')[0]]} · {d.key==='operations.staffing'?'Department staffing':d.key==='purchasing.leader'?'Decision body':context.register.labels[d.key.split('.')[1]]}</strong>
+     <strong>{context.register.topics[d.key.split('.')[0]]} · {d.key==='operations.service'?'Reported fire capabilities':d.key==='operations.staffing'?'Department staffing':d.key==='purchasing.leader'?'Decision body':context.register.labels[d.key.split('.')[1]]}</strong>
      <p>{d.value} · {d.scope}</p>
      <a className="underline text-sm" target="_blank" rel="noopener noreferrer" href={d.source.url}>{d.source.label} · {d.source.date}</a>
     </article>)}
    </details>}
    <details><summary className="cursor-pointer font-semibold">Review fields and gaps</summary>
     {score.groups.map(g=><details key={g.topic}><summary className="cursor-pointer">{g.title} · {g.fields.filter(f=>f.status==='Gap').length} gaps</summary>
-     {g.fields.map(f=><p key={f.key}>{f.key==='operations.staffing'?'Department staffing':f.key==='purchasing.leader'?'Decision body or lead':f.label} · {f.status}{f.separateDispute?' · A separate report is disputed':''}
+     {g.fields.map(f=><p key={f.key}>{f.key==='operations.service'?'Service designation or reported fire capability':f.key==='fleet.purchased'?'Purchase date or year':f.key==='operations.staffing'?'Department staffing':f.key==='purchasing.leader'?'Decision body or lead':f.label} · {f.status}{f.separateDispute?' · A separate report is disputed':''}
       {f.status==='Source reported'&&<span className="block text-xs">{[...(values.get(f.key)??[])].join(' · ')}</span>}</p>)}</details>)}
    </details>
   </section>
@@ -58,8 +78,8 @@ export function PrivateProviderPanel({panel:p,history:h,context,publicOnly=false
    </article>)}
   </details>
   <details><summary className="cursor-pointer font-bold">Medical oversight ({evidence?.medicalOversight?.length??0})</summary>
-   {evidence?.medicalOversight?.map(m=><article key={m.id} className="border-t py-2">
-    <strong>{m.role} · {m.person.name}</strong><p>{m.person.license} {m.person.npi&&' · Physician NPI '+m.person.npi}</p>
+   {oversightByRole(evidence?.medicalOversight).map(m=><article key={m.id} className="border-t py-2">
+    <strong>{p.heldRoles?.includes(m.id)&&'Service identity disputed · '}{m.role} · {m.person.name}</strong><p>{m.person.license} {m.person.npi&&' · Physician NPI '+m.person.npi}</p>
     <p>{m.scope}</p><p>{m.source.label} · {m.source.date} · Observed {m.observedOn} {m.reportedEffectiveOn&&' · Effective '+m.reportedEffectiveOn}</p>
     {m.corroboration.map((c,i)=><p key={i}>{c.label} · {c.date}</p>)}
    </article>)}

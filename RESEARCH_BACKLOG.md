@@ -421,3 +421,11 @@ Of 7,575 without a gain across either of the last two rounds, 3,209 are USFA, 2,
 The two queues are a subset of 100,771 nationwide pending source records. The remaining 25,714 consist of 9,554 archived contacts, 4,886 official enrollments, 4,754 organization billing records, 2,986 NFIRS and 16 NERIS incident groups, 1,404 public assistance records, 741 other funding records, 458 practices, 306 Washington rates, 252 geography cases, 184 credentials, 134 state EMS funding records and 39 Washington contractors. These counts describe records, not distinct providers.
 
 The station review question correction adds no identities. Keep all 493 matching headquarters with unresolved operating names in the operator queue, even when a profile already has a specific follow-up question.
+
+### Phase 17 · Evidence still required
+
+- Of the 123 priority station records, 104 have operator-name conflicts and 19 have no historical department ID. Check the roster in effect on the archived contact date and any transfer or shared-service agreement. There are 57 additional station catalog comparisons, including 25 normalized station label agreements. Of the 57, 49 have only a NERIS text comparison with nine postal digits. Another 66 cases lack an eligible second station comparison. No historical operator was assigned.
+- Reconcile Missouri ground credentials 189014, 189065 and 189201 with the issuing roster. Confirm each agency separately from the physician record before using its director or scope. Confirm business contacts and appointment terms with current rosters.
+- Seek provider-level numerators, denominators, applicable periods and explicit age bands. No pediatric split can be recovered from the available aggregate cohorts.
+- Check receiving records, device serials and dated asset lists for paid invoices. Require a signed replacement schedule and a named device for any replacement date. Verify equipment at response bases separately from a headquarters or mailing address.
+- All 40,262 unresolved grants and 34,795 historical stations remain on hold. The 75,057 records are part of the 100,771 pending source rows. No new acquisitions or provider links were used.

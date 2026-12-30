@@ -1,3 +1,4 @@
+import {heldOversightCredential,oversightByRole} from '../services/oversightReview';
 import React,{useMemo,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import type {DepartmentMetric,ProviderEvidence} from '../data/providerProfileEvidence';
@@ -24,8 +25,8 @@ export function ClinicalEvidenceProfile({entry}:{entry:ClinicalGeographyProfile}
  return <article className="pr-source-tile">
   <h4><a href={providerProfileHref(entry.ref)+'#quality'}>{entry.name}</a></h4>
   <p>{entry.ref.state} · {entry.counties.length?'Directory county associations: '+entry.counties.join(', '):'County association unresolved'}</p>
-  {entry.roles.map(role=><div key={role.id}>
-    <strong>{role.person.name} · {role.role}</strong>
+  {oversightByRole(entry.roles).map(role=><div key={role.id}>
+    <strong>{heldOversightCredential(role)&&'Service identity disputed · '}{role.person.name} · {role.role}</strong>
     <p>{role.scope}</p><p>License: {role.person.license} · NPI: {role.person.npi??'Not independently resolved'}</p>
     <p>Source observed: {role.observedOn}{role.reportedEffectiveOn&&' · Reported effective '+role.reportedEffectiveOn}</p>
     <ProviderSourceLink source={role.source}/>

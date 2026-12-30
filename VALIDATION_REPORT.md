@@ -776,3 +776,27 @@ GitHub verification and deployed application checks remain separate release step
 ### Phase 16 · Follow-up to PR 600
 
 GitHub run 52679921921 failed its department workflow assertion on AL/registry/usfa:AL:05203. The new headquarters check took priority over the route-specific operator question in Discovery and coaching. Restored the original question and kept the headquarters check alongside the source summary. Added a regression using a real held Alabama row that checks both question paths and the retained explanation. All 17 focused candidate, station and depth tests passed. No source data, coverage math, mappings or permission changes were needed for this correction. PR 600 merged while CI was still running. Its revision was withheld from the Replit deployment.
+
+### Phase 17 · December 30, 2026 · Provider evidence
+
+The source-only replay compared 91 fields across the same 45,581 canonical routes as Phase 16. It used only retained editions, with no new acquisitions, TM confirmations, edits to source identities or database migrations. Development had 34,533 agency records. The production read replica had 34,530. Neither environment supplied new field history or equipment observations.
+
+| Cohort | Profiles | Gained a field | Only a headquarters role | No new field |
+| --- | ---: | ---: | ---: | ---: |
+| No gains in Phases 15 and 16 | 7,575 | 5,461 | 4,876 | 2,114 |
+| Priority station subset | 123 | 123 | 117 | 0 |
+| All providers | 45,581 | 29,262 | 26,634 | 16,319 |
+
+The 123 have independent agency headquarters evidence and six also gained a reported fire capability. All 123 historical operators remain unresolved. The 7,575 now each have at least one scoped question. Of the 2,114 with no new field, 1,042 are state EMS listings (730 Ohio, 297 Massachusetts and 15 Florida), 485 USFA, 368 NERIS, 210 location-only and nine regional.
+
+There were 31,485 previously empty fields supported by the new projections. Reported headquarters roles account for 28,803, named fire capabilities for 2,081 and staffing models for 541. Historical equipment accounted for 57 fields on 21 profiles. Exact clinical months and count units accounted for three fields on two profiles. These last two groups overlap and reach 22 providers in all. The Nowthen AED payment is the only additional equipment observation in the priority cohort. It cannot establish current installation.
+
+Six previously reported fields became disputed on three Missouri routes. One of those providers also gained a headquarters role. The net change is 31,479 entries, with 29,261 profiles showing a positive net change. Of 4,147,871 possible entries, 329,376 are reported (7.94%), 278 disputed and 3,818,217 empty. The median is seven fields per profile. Eleven fields still lack automatic mappings, and three mapped fields still have no eligible entries. A historical observation does not certify current operations.
+
+Source checks cover 1,236 medical roles including the three disputed credentials, 38 observations of provider outcomes and 106 equipment or service questions. There are still no supported age bands, signed asset replacement dates or unit prices among the new records. Station checks cover 590 held records with no relationship or score changes.
+
+The initial clean catalog rebuild exposed 354 Florida document observations missing from the delivery contract. Registered each value, key, scope and source label, date and URL for both public and saved views. The only mixed-case FDID in the directory retained its exact source spelling while matching the normalized registry key. Washington and Florida were replayed after correction. Only the West Mason route changed. Type checking, the API build, 115 field and workspace checks and 1,453 unit tests passed locally.
+
+The rebuilt public catalog registered 13,564,407 values across 1,528 fields with zero unregistered values. The 354 document rows covered 164 Florida profiles. The four changed catalog files were the Florida and national field and public delivery reports. All other files matched the prior edition. Field lineage, independent source delivery, ten delivery tests, the 590 station checks and the 75,057 open-row reconciliation passed. This confirms delivery of retained observations, not independent verification of every underlying claim.
+
+The local department workflow check exercised 45,581 routes and 182,324 product plans against the previous source edition. The fresh production build passed ten targeted provider checks at 390 and 1,366 pixels, grant and station filter and export tests, the mobile field test, 60 responsive topic checks and 234 rendered evidence checks with no attempted writes. The offline worklist passed browser tests at 320, 390 and 1,366 pixels. The repository checks on the final revision and live deployment remain separate gates.

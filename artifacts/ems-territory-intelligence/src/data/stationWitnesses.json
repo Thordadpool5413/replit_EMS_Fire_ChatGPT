@@ -1,0 +1,5356 @@
+{
+ "collected": "2026-11-26",
+ "records": {
+  "AL/19366": {
+   "stamp": "smkiss",
+   "fdid": "04410",
+   "name": "SEGERS FIRE AND RESCUE",
+   "contact": "2008-08-04"
+  },
+  "AL/19442": {
+   "stamp": "1wtlysa",
+   "fdid": "05009",
+   "name": "FOUR-COMMUNITY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-30"
+  },
+  "AL/19663": {
+   "stamp": "pqa55t",
+   "fdid": "05203",
+   "name": "BETHEL-GUM POND VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-08-07",
+   "neris": {
+    "id": "FD01103243S000",
+    "oid": 54866,
+    "text": true,
+    "same": true
+   }
+  },
+  "AL/20028": {
+   "stamp": "1n9lqbx",
+   "fdid": "00145",
+   "name": "HUEYTOWN FIRE AND RESCUE STATION 3",
+   "contact": "2008-08-06"
+  },
+  "AL/20377": {
+   "stamp": "1q7uz0q|06112",
+   "fdid": "06112",
+   "name": "STEMLEY VOLUNTEER FIRE DEPARTMENT STATION 1",
+   "contact": "2008-08-06",
+   "neris": {
+    "id": "FD01121444S000",
+    "oid": 20347,
+    "text": true,
+    "same": true
+   }
+  },
+  "AL/20770": {
+   "stamp": "14l2ecb",
+   "fdid": "00516",
+   "name": "MARLOW FISH RIVER VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-16",
+   "neris": {
+    "id": "FD01003136S000",
+    "oid": 36398,
+    "text": true,
+    "same": false
+   }
+  },
+  "AL/41758": {
+   "stamp": "1iuuieh|03104",
+   "fdid": "03104",
+   "name": "GLENCOE FIRE DEPARTMENT",
+   "contact": "2008-07-28"
+  },
+  "AR/16822": {
+   "stamp": "m4vhe2",
+   "fdid": "60000",
+   "name": "ARCH STREET VOLUNTEER FIRE DEPARTMENT STATION 1",
+   "contact": "2006-04-26"
+  },
+  "AR/17118": {
+   "stamp": "prnd0n",
+   "fdid": "01004",
+   "name": "ALCORN FIRE STATION",
+   "contact": "2006-04-26",
+   "neris": {
+    "id": "FD05001566S000",
+    "oid": 38329,
+    "text": true,
+    "same": false
+   }
+  },
+  "AR/21262": {
+   "stamp": "1devbek",
+   "fdid": "04009",
+   "name": "AVOCA FIRE STATION",
+   "contact": "2006-03-21",
+   "neris": {
+    "id": "FD05007868S000",
+    "oid": 55046,
+    "text": false,
+    "same": false
+   }
+  },
+  "AZ/6960": {
+   "stamp": "8n40ge",
+   "fdid": "14102",
+   "name": "COTTONWOOD FIRE DEPARTMENT",
+   "contact": "2008-07-18",
+   "neris": {
+    "id": "FD04025501S001",
+    "oid": 28505,
+    "text": true,
+    "same": false
+   }
+  },
+  "AZ/7007": {
+   "stamp": "195jbf8|04072",
+   "fdid": "04072",
+   "name": "GLOBE FIRE DEPARTMENT",
+   "contact": "2008-07-14"
+  },
+  "CA/599": {
+   "stamp": "fxm0ta",
+   "fdid": "23011",
+   "name": "BROOKTRAILS FIRE DEPARTMENT",
+   "contact": "2008-07-23",
+   "neris": {
+    "id": "FD06045695S000",
+    "oid": 54891,
+    "text": true,
+    "same": false
+   }
+  },
+  "CA/641": {
+   "stamp": "18o3e18",
+   "fdid": "27150",
+   "name": "MONTEREY PENNINSULA AIRPORT FIRE DEPARTMENT",
+   "contact": "2008-06-27"
+  },
+  "CA/793": {
+   "stamp": "1cngzyb",
+   "fdid": "27013",
+   "name": "NORTH TREE FIRE INTERNATIONAL STATION 20 - MAIN OPERATIONS",
+   "contact": "2008-07-22",
+   "usfa": {
+    "row": 5137,
+    "same": false
+   }
+  },
+  "CA/841": {
+   "stamp": "ypwxu0",
+   "fdid": "57040",
+   "name": "DUNNIGAN RURAL FIRE PROTECTION DISTRICT",
+   "contact": "2008-07-24",
+   "neris": {
+    "id": "FD06113158S000",
+    "oid": 49650,
+    "text": false,
+    "same": false
+   }
+  },
+  "CA/850": {
+   "stamp": "v4slsz",
+   "fdid": "06020",
+   "name": "SACRAMENTO RIVER FIRE PROTECTION DISTRICT - COLUSA STATION",
+   "contact": "2008-06-27",
+   "neris": {
+    "id": "FD06011447S000",
+    "oid": 65232,
+    "text": true,
+    "same": true
+   }
+  },
+  "CA/1001": {
+   "stamp": "ma4nlq",
+   "fdid": "44045",
+   "name": "CALIFORNIA DEPARTMENT OF FORESTRY AND FIRE PROTECTION - PAJARO VALLEY",
+   "contact": "2008-07-02"
+  },
+  "CA/1260": {
+   "stamp": "13j8l9d",
+   "fdid": "11565",
+   "name": "MENDOCINO NATIONAL FOREST FIRE SERVICE - UNITED STATES DEPARTMENT OF AGRICULTURE",
+   "contact": "2007-02-07"
+  },
+  "CA/1727": {
+   "stamp": "pbqrnc",
+   "fdid": "47038",
+   "name": "HAMMOND RANCH FIRE COMPANY",
+   "contact": "2008-07-08"
+  },
+  "CA/2753": {
+   "stamp": "cv3z3m",
+   "fdid": "31060",
+   "name": "PLACER COUNTY FIRE DEPARTMENT STATION 84 / PLACER HILLS FIRE DEPARTMENT STATION 1",
+   "contact": "2008-07-25",
+   "neris": {
+    "id": "FD06061204S003",
+    "oid": 50396,
+    "text": true,
+    "same": false
+   }
+  },
+  "CA/2762": {
+   "stamp": "dgebg1",
+   "fdid": "31066",
+   "name": "PLACER COUNTY FIRE DEPARTMENT STATION 41 / NEWCASTLE FIRE PROTECTION DISTRICT",
+   "contact": "2008-07-28"
+  },
+  "CA/2937": {
+   "stamp": "320l19",
+   "fdid": "31150",
+   "name": "PLACER COUNTY FIRE DEPARTMENT STATION 17 / SOUTH PLACER FIRE DEPARTMENT STATION 1",
+   "contact": "2008-07-25",
+   "neris": {
+    "id": "FD06061643S011",
+    "oid": 40800,
+    "text": true,
+    "same": false
+   },
+   "usfa": {
+    "row": 6652,
+    "same": false
+   }
+  },
+  "CA/2944": {
+   "stamp": "dhw1n1",
+   "fdid": "55030",
+   "name": "TUOLUMNE CITY FIRE PROTECTION DISTRICT 73",
+   "contact": "2008-07-16",
+   "neris": {
+    "id": "FD06109178S000",
+    "oid": 9109,
+    "text": true,
+    "same": true
+   }
+  },
+  "CA/2954": {
+   "stamp": "1contg3",
+   "fdid": "31075",
+   "name": "PLACER COUNTY FIRE DEPARTMENT STATION 38 / PENRYN FIRE PROTECTION DISTRICT",
+   "contact": "2008-07-25"
+  },
+  "CA/2965": {
+   "stamp": "u0p4z",
+   "fdid": "09050",
+   "name": "CALIFORNIA DEPARTMENT OF FORESTRY AND FIRE PROTECTION - CAMERON PARK STATION 89",
+   "contact": "2008-07-07",
+   "neris": {
+    "id": "FD06017243S000",
+    "oid": 35057,
+    "text": true,
+    "same": false
+   }
+  },
+  "CA/3008": {
+   "stamp": "1i6m7w3",
+   "fdid": "39010",
+   "name": "LIBERTY RURAL FIRE PROTECTION DISTRICT",
+   "contact": "2008-07-01"
+  },
+  "CA/3325": {
+   "stamp": "1x380mb",
+   "fdid": "55035",
+   "name": "TWAIN HARTE COMMUNITY SERVICES DISTRICT - FIRE AND RESCUE DIVISION",
+   "contact": "2007-02-16"
+  },
+  "CA/3484": {
+   "stamp": "1h1l2du",
+   "fdid": "33016",
+   "name": "RIVERSIDE COUNTY FIRE DEPARTMENT STATION 21 - CALIMESA",
+   "contact": "2007-02-14"
+  },
+  "CA/3559": {
+   "stamp": "eq873z",
+   "fdid": "36199",
+   "name": "SAN MANUEL FIRE DEPARTMENT",
+   "contact": "2008-07-01",
+   "neris": {
+    "id": "FD06071545S000",
+    "oid": 50761,
+    "text": true,
+    "same": true
+   }
+  },
+  "CA/3789": {
+   "stamp": "1qrmz1u",
+   "fdid": "19165",
+   "name": "SAN GABRIEL FIRE DEPARTMENT STATION 1 - HEADQUARTERS",
+   "contact": "2008-08-11"
+  },
+  "CA/3923": {
+   "stamp": "mb9bt1",
+   "fdid": "33005",
+   "name": "RIVERSIDE COUNTY FIRE DEPARTMENT STATION 89 - BANNING",
+   "contact": "2008-06-30",
+   "neris": {
+    "id": "FD06065269S000",
+    "oid": 27446,
+    "text": true,
+    "same": false
+   }
+  },
+  "CA/7095": {
+   "stamp": "14brsug",
+   "fdid": "33020",
+   "name": "RIVERSIDE COUNTY FIRE DEPARTMENT STATION 79 - COACHELLA",
+   "contact": "2008-07-09"
+  },
+  "CO/8701": {
+   "stamp": "hgif6c",
+   "fdid": "11320",
+   "name": "NORWOOD-REDVALE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-03-25"
+  },
+  "CO/8958": {
+   "stamp": "q14gkk",
+   "fdid": "06925",
+   "name": "ESTES PARK VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-03-24"
+  },
+  "CO/9068": {
+   "stamp": "1uf74y",
+   "fdid": "06945",
+   "name": "LOVELAND FIRE AND RESCUE DEPARTMENT STATION 1",
+   "contact": "2008-05-12",
+   "neris": {
+    "id": "FD08069183S010",
+    "oid": 21372,
+    "text": true,
+    "same": false
+   }
+  },
+  "CO/9280": {
+   "stamp": "qjmzgx",
+   "fdid": "10158",
+   "name": "ROCKY MOUNTAIN STEEL MILLS PLANT PROTECTION DEPARTMENT",
+   "contact": "2008-03-21"
+  },
+  "CO/9399": {
+   "stamp": "tgr3g7",
+   "fdid": "09930",
+   "name": "LAMAR FIRE AND AMBULANCE SERVICE",
+   "contact": "2008-05-12"
+  },
+  "CO/9444": {
+   "stamp": "kdpg16",
+   "fdid": "08745",
+   "name": "WIGGINS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-09",
+   "neris": {
+    "id": "FD08087112S000",
+    "oid": 40455,
+    "text": false,
+    "same": false
+   }
+  },
+  "CO/9617": {
+   "stamp": "qbxxrs",
+   "fdid": "11905",
+   "name": "CRIPPLE CREEK EMERGENCY SERVICES",
+   "contact": "2008-03-26"
+  },
+  "CO/9669": {
+   "stamp": "qw50l3",
+   "fdid": "12530",
+   "name": "YUMA RURAL FIRE PROTECTION DISTRICT / WAGES VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-03-27",
+   "neris": {
+    "id": "FD08125073S000",
+    "oid": 56011,
+    "text": false,
+    "same": false
+   }
+  },
+  "FL/14341": {
+   "stamp": "b2uw3m",
+   "fdid": "38022",
+   "name": "OCEAN REEF PUBLIC SAFETY DEPARTMENT",
+   "contact": "2008-05-09"
+  },
+  "FL/20619": {
+   "stamp": "ijdw16",
+   "fdid": "33051",
+   "name": "MUNSON VOLUNTEER FIRE DEPARTMENT DISTRICT 19 STATION 1",
+   "contact": "2008-05-12",
+   "neris": {
+    "id": "FD12113598S002",
+    "oid": 16848,
+    "text": true,
+    "same": false
+   }
+  },
+  "FL/20991": {
+   "stamp": "1dba1e6|43062",
+   "fdid": "43062",
+   "name": "EAST NICEVILLE FIRE DISTRICT",
+   "contact": "2008-05-09",
+   "neris": {
+    "id": "FD12091981S000",
+    "oid": 37790,
+    "text": true,
+    "same": true
+   }
+  },
+  "FL/21020": {
+   "stamp": "mnvr4i",
+   "fdid": "43102",
+   "name": "NORTH BAY FIRE DISTRICT",
+   "contact": "2008-05-09"
+  },
+  "FL/39326": {
+   "stamp": "15w9czl",
+   "fdid": "04081",
+   "name": "EAST LAKE FIRE TARPON SPECIAL FIRE CONTROL DISTRICT STATION 57",
+   "contact": "2008-01-04",
+   "neris": {
+    "id": "FD12103089S003",
+    "oid": 42027,
+    "text": true,
+    "same": false
+   }
+  },
+  "FL/40174": {
+   "stamp": "1wzbodr|18122",
+   "fdid": "18122",
+   "name": "MATLACHA-PINE ISLAND FIRE CONTROL DISTRICT STATION 1",
+   "contact": "2007-05-23",
+   "usfa": {
+    "row": 4319,
+    "same": false
+   }
+  },
+  "FL/40257": {
+   "stamp": "e1swgu",
+   "fdid": "41015",
+   "name": "NASSAU OAK VOLUNTEER FIRE DEPARTMENT STATION 11",
+   "contact": "2007-05-24"
+  },
+  "FL/40263": {
+   "stamp": "gx00dq",
+   "fdid": "18032",
+   "name": "ALVA FIRE DEPARTMENT",
+   "contact": "2008-05-12"
+  },
+  "FL/40265": {
+   "stamp": "w36w5t",
+   "fdid": "18112",
+   "name": "FORT MYERS SHORES FIRE DEPARTMENT",
+   "contact": "2008-05-12"
+  },
+  "FL/40295": {
+   "stamp": "1v1gwxl",
+   "fdid": "15041",
+   "name": "TRAILER ESTATES FIRE DEPARTMENT",
+   "contact": "2007-05-29"
+  },
+  "FL/45824": {
+   "stamp": "1cbrly8|19112",
+   "fdid": "19112",
+   "name": "MELBOURNE BEACH VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-09",
+   "neris": {
+    "id": "FD12009062S000",
+    "oid": 61287,
+    "text": true,
+    "same": false
+   }
+  },
+  "FL/46025": {
+   "stamp": "hyh8jp",
+   "fdid": "19011",
+   "name": "CAPE CANAVERAL VOLUNTEER FIRE DEPARTMENT STATION 52",
+   "contact": "2007-05-23",
+   "neris": {
+    "id": "FD12009952S001",
+    "oid": 45544,
+    "text": true,
+    "same": true
+   },
+   "usfa": {
+    "row": 913,
+    "same": false
+   }
+  },
+  "GA/40656": {
+   "stamp": "iy9oob|01802",
+   "fdid": "01802",
+   "name": "CITY OF JACKSON FIRE DEPARTMENT",
+   "contact": "2007-08-17",
+   "neris": {
+    "id": "FD13035765S003",
+    "oid": 63223,
+    "text": true,
+    "same": false
+   }
+  },
+  "GA/40904": {
+   "stamp": "1o48izl|15902",
+   "fdid": "15902",
+   "name": "SYLVESTER FIRE DEPARTMENT",
+   "contact": "2007-08-28",
+   "neris": {
+    "id": "FD13321651S000",
+    "oid": 46338,
+    "text": true,
+    "same": true
+   }
+  },
+  "GA/41220": {
+   "stamp": "ldunbw",
+   "fdid": "07604",
+   "name": "PERRY FIRE DEPARTMENT",
+   "contact": "2007-08-24",
+   "neris": {
+    "id": "FD13153444S000",
+    "oid": 30280,
+    "text": true,
+    "same": false
+   }
+  },
+  "GA/41451": {
+   "stamp": "126ounh",
+   "fdid": "03303",
+   "name": "AUSTELL CITY FIRE AND EMERGENCY MEDICAL SERVICES STATION 2",
+   "contact": "2007-08-22",
+   "neris": {
+    "id": "FD13067566S001",
+    "oid": 19808,
+    "text": true,
+    "same": false
+   }
+  },
+  "IA/10212": {
+   "stamp": "1dlypj1",
+   "fdid": "60004",
+   "name": "INWOOD FIRE AND RESCUE",
+   "contact": "2008-05-19"
+  },
+  "IA/10221": {
+   "stamp": "1busu0y",
+   "fdid": "97002",
+   "name": "BRONSON COMMUNITY AMBULANCE",
+   "contact": "2007-05-01"
+  },
+  "IA/10532": {
+   "stamp": "h12gv6",
+   "fdid": "97007",
+   "name": "LAWTON FIRE AND RESCUE",
+   "contact": "2007-04-27"
+  },
+  "IA/21862": {
+   "stamp": "191mlr2",
+   "fdid": "73004",
+   "name": "CLARINDA TREATMENT COMPLEX FIRE DEPARTMENT",
+   "contact": "2008-05-22"
+  },
+  "IA/22105": {
+   "stamp": "34h0aj",
+   "fdid": "88007",
+   "name": "LORIMOR EMERGENCY MEDICAL TRAINED FIRST RESPONDERS / LORIMOR FIRE DEPARTMENT",
+   "contact": "2008-05-21",
+   "neris": {
+    "id": "FD19175570S000",
+    "oid": 49205,
+    "text": true,
+    "same": false
+   }
+  },
+  "IA/22604": {
+   "stamp": "1ozfzp3",
+   "fdid": "44006",
+   "name": "NEW LONDON CITY FIRE STATION",
+   "contact": "2007-02-01",
+   "neris": {
+    "id": "FD19087999S001",
+    "oid": 25314,
+    "text": true,
+    "same": false
+   }
+  },
+  "IA/23243": {
+   "stamp": "1hgou3h",
+   "fdid": "52004",
+   "name": "LONE TREE VOLUNTEER FIRE AND RESCUE/VOLUNTEER FIRST RESPONDERS",
+   "contact": "2007-04-27"
+  },
+  "IA/23298": {
+   "stamp": "1cfdemo|31022",
+   "fdid": "31022",
+   "name": "WORTHINGTON COMMUNITY FIRE DEPARTMENT",
+   "contact": "2007-05-03"
+  },
+  "IA/23321": {
+   "stamp": "nx9g0k",
+   "fdid": "06001",
+   "name": "ATKINS FIRE AND FIRST RESPONDERS",
+   "contact": "2007-01-31"
+  },
+  "IA/23422": {
+   "stamp": "1au1uky|14003",
+   "fdid": "14003",
+   "name": "CITY OF CARROLL FIRE DEPARTMENT",
+   "contact": "2008-05-21",
+   "neris": {
+    "id": "FD19027446S001",
+    "oid": 38009,
+    "text": true,
+    "same": false
+   }
+  },
+  "IA/23660": {
+   "stamp": "130wimx",
+   "fdid": "47003",
+   "name": "GALVA FIRST RESPONDERS",
+   "contact": "2007-05-02"
+  },
+  "IA/24333": {
+   "stamp": "hwenin",
+   "fdid": "91009",
+   "name": "VIRGINIA TOWNSHIP FIRE AND RESCUE DEPARTMENT",
+   "contact": "2008-05-22"
+  },
+  "IA/24458": {
+   "stamp": "gdtuad",
+   "fdid": "39005",
+   "name": "JAMAICA FIRE DEPARTMENT RESPONDERS",
+   "contact": "2007-05-07"
+  },
+  "IA/24466": {
+   "stamp": "pecgfx",
+   "fdid": "65007",
+   "name": "OAK TOWNSHIP FIRE DEPARTMENT MINEOLA STATION",
+   "contact": "2007-04-12"
+  },
+  "IA/24484": {
+   "stamp": "1eur3qz|57014",
+   "fdid": "57014",
+   "name": "PALO FIRE DEPARTMENT",
+   "contact": "2007-02-07"
+  },
+  "IA/24511": {
+   "stamp": "ok02pi|78011",
+   "fdid": "78011",
+   "name": "NEOLA VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-02-05"
+  },
+  "IA/24602": {
+   "stamp": "10b6xpw",
+   "fdid": "86011",
+   "name": "TRAER FIRE DEPARTMENT",
+   "contact": "2007-02-06",
+   "neris": {
+    "id": "FD19171549S000",
+    "oid": 41361,
+    "text": true,
+    "same": true
+   }
+  },
+  "IA/24741": {
+   "stamp": "ye1jxn",
+   "fdid": "49006",
+   "name": "LA MOTTE FIRE AND RESCUE",
+   "contact": "2007-05-02"
+  },
+  "IA/24827": {
+   "stamp": "i9o5m0",
+   "fdid": "49008",
+   "name": "MILES VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-21"
+  },
+  "ID/2471": {
+   "stamp": "13g2180",
+   "fdid": "27211",
+   "name": "CALDWELL FIRE AND RESCUE STATION 1 - REGION 3 HAZMAT TEAM",
+   "contact": "2008-07-23",
+   "neris": {
+    "id": "FD16027318S001",
+    "oid": 9700,
+    "text": true,
+    "same": false
+   }
+  },
+  "ID/2485": {
+   "stamp": "10g79fx",
+   "fdid": "01342",
+   "name": "STAR JOINT FIRE PROTECTION DISTRICT",
+   "contact": "2008-07-22"
+  },
+  "IL/24697": {
+   "stamp": "1dmy81q|LB344",
+   "fdid": "LB344",
+   "name": "TONICA VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-19",
+   "neris": {
+    "id": "FD17099447S000",
+    "oid": 27359,
+    "text": true,
+    "same": true
+   }
+  },
+  "IL/24840": {
+   "stamp": "pc3k1a",
+   "fdid": "BB133",
+   "name": "NORTH BOONE FIRE PROTECTION DISTRICT",
+   "contact": "2008-01-04"
+  },
+  "IL/24842": {
+   "stamp": "1jg8llz",
+   "fdid": "BD283",
+   "name": "TISKILWA FIRE PROTECTION DISTRICT STATION 1/TISKILWA AMBULANCE SERVICE",
+   "contact": "2007-12-17",
+   "neris": {
+    "id": "FD17011900S000",
+    "oid": 51540,
+    "text": true,
+    "same": false
+   }
+  },
+  "IL/25034": {
+   "stamp": "14wlgp5",
+   "fdid": "KC138",
+   "name": "LITTLE ROCK FOX FIRE DEPARTMENT STATION 1 - PLANO",
+   "contact": "2007-12-20",
+   "neris": {
+    "id": "FD17093644S001",
+    "oid": 23273,
+    "text": true,
+    "same": true
+   }
+  },
+  "IL/25046": {
+   "stamp": "1f6a9ug",
+   "fdid": "OA112",
+   "name": "BYRON FIRE DEPARTMENT AND AMBULANCE",
+   "contact": "2007-12-20"
+  },
+  "IL/25757": {
+   "stamp": "1kds54n",
+   "fdid": "KA293",
+   "name": "NORTH AURORA - COUNTRYSIDE FIRE PROTECTION DISTRICT STATION 1",
+   "contact": "2007-12-19"
+  },
+  "IL/25788": {
+   "stamp": "166hs62",
+   "fdid": "GC144",
+   "name": "MAZON COMMUNITY FIRE DEPARTMENT",
+   "contact": "2008-05-08"
+  },
+  "IL/26588": {
+   "stamp": "c602qq|CS572",
+   "fdid": "CS572",
+   "name": "LYONS FIRE DEPARTMENT",
+   "contact": "2008-05-08",
+   "neris": {
+    "id": "FD17031627S000",
+    "oid": 64916,
+    "text": true,
+    "same": true
+   }
+  },
+  "IL/26600": {
+   "stamp": "c5rb82|KA162",
+   "fdid": "KA162",
+   "name": "CARPENTERSVILLE FIRE DEPARTMENT STATION 1",
+   "contact": "2007-12-19",
+   "neris": {
+    "id": "FD17089796S004",
+    "oid": 12494,
+    "text": true,
+    "same": false
+   }
+  },
+  "IL/26800": {
+   "stamp": "lve9pq",
+   "fdid": "LA228",
+   "name": "KNOLLWOOD FIRE DEPARTMENT",
+   "contact": "2006-06-28"
+  },
+  "IL/26825": {
+   "stamp": "15bn7ml|KA343",
+   "fdid": "KA343",
+   "name": "SUGAR GROVE FIRE PROTECTION DISTRICT",
+   "contact": "2007-12-19"
+  },
+  "IL/27587": {
+   "stamp": "t85lz4",
+   "fdid": "CH214",
+   "name": "SAINT ROSE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-07"
+  },
+  "IL/27626": {
+   "stamp": "1j5qz3c",
+   "fdid": "WK203",
+   "name": "SECOR COMMUNITY FIRE PROTECTION DISTRICT",
+   "contact": "2007-12-26"
+  },
+  "IL/27698": {
+   "stamp": "lbg1u",
+   "fdid": "FD214",
+   "name": "RESCUE 1100 FARMINGTON COMMUMITY FIRE PROTECTION DISTRICT",
+   "contact": "2008-05-07",
+   "neris": {
+    "id": "FD17057254S000",
+    "oid": 7054,
+    "text": true,
+    "same": false
+   }
+  },
+  "IL/27795": {
+   "stamp": "fwxx8c",
+   "fdid": "SE144",
+   "name": "MOWEAQUA COMMUNITY FIRE PROTECTION DISTRICT",
+   "contact": "2008-01-04",
+   "neris": {
+    "id": "FD17173609S000",
+    "oid": 11463,
+    "text": true,
+    "same": true
+   }
+  },
+  "IL/27995": {
+   "stamp": "1j0vzvc",
+   "fdid": "MC384",
+   "name": "MARINE COMMUNITY FIRE PROTECTION DISTRICT",
+   "contact": "2007-12-20"
+  },
+  "IL/28008": {
+   "stamp": "1a16rzn",
+   "fdid": "MA133",
+   "name": "BLUE MOUND COMMUNITY RURAL FIRE PROTECTION DISTRICT",
+   "contact": "2007-12-19"
+  },
+  "IL/28277": {
+   "stamp": "15fnseb",
+   "fdid": "VA184",
+   "name": "FAIRMOUNT-VANCE TOWNSHIP FIRE DEPARTMENT",
+   "contact": "2008-05-13"
+  },
+  "IL/28527": {
+   "stamp": "f9tdf7",
+   "fdid": "KB282",
+   "name": "PILOT-HERSCHER TOWNSHIP FIRE PROTECTION DISTRICT",
+   "contact": "2007-12-19"
+  },
+  "IN/25966": {
+   "stamp": "1yniun9",
+   "fdid": "46003",
+   "name": "COOLSPRING TOWNSHIP VOLUNTEER FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-06-02"
+  },
+  "IN/28165": {
+   "stamp": "p7grg2",
+   "fdid": "04006",
+   "name": "OXFORD VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-08-22"
+  },
+  "IN/28386": {
+   "stamp": "ce98mh|77008",
+   "fdid": "77008",
+   "name": "HYMERA VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-03"
+  },
+  "IN/28402": {
+   "stamp": "f5d1c",
+   "fdid": "84002",
+   "name": "FAYETTE TOWNSHIP VOLUNTEER FIRE DEPARTMENT OF SANFORD",
+   "contact": "2008-06-06"
+  },
+  "IN/28549": {
+   "stamp": "q59si0",
+   "fdid": "49002",
+   "name": "BEACH GROVE FIRE DEPARTMENT STATION 101",
+   "contact": "2007-08-21"
+  },
+  "IN/29004": {
+   "stamp": "ha692i|65002",
+   "fdid": "65002",
+   "name": "MARRS TOWNSHIP VOLUNTEER FIRE DEPARTMENT STATION 1",
+   "contact": "2008-06-02",
+   "neris": {
+    "id": "FD18129302S000",
+    "oid": 29812,
+    "text": true,
+    "same": true
+   }
+  },
+  "IN/29094": {
+   "stamp": "sfkco",
+   "fdid": "59006",
+   "name": "SOUTHEAST ORANGE COUNTY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-02"
+  },
+  "IN/30153": {
+   "stamp": "164fa6n",
+   "fdid": "35007",
+   "name": "WARREN SALAMONIE TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-27",
+   "neris": {
+    "id": "FD18069667S000",
+    "oid": 61334,
+    "text": true,
+    "same": false
+   }
+  },
+  "IN/30321": {
+   "stamp": "13m5aig",
+   "fdid": "39005",
+   "name": "LANCASTER TOWNSHIP VOLUNTEER FIRE COMPANY INCORPORATED - DUPONT",
+   "contact": "2008-05-27",
+   "neris": {
+    "id": "FD18077471S000",
+    "oid": 48810,
+    "text": true,
+    "same": false
+   }
+  },
+  "IN/30453": {
+   "stamp": "1vhl5fz|69010",
+   "fdid": "69010",
+   "name": "SUNMAN RURAL FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-06-02",
+   "neris": {
+    "id": "FD18137921S000",
+    "oid": 653,
+    "text": true,
+    "same": false
+   }
+  },
+  "IN/30494": {
+   "stamp": "rbbz9j",
+   "fdid": "90004",
+   "name": "LIBERTY TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-05"
+  },
+  "IN/30547": {
+   "stamp": "5r4l21",
+   "fdid": "69001",
+   "name": "BATESVILLE VOLUNTEER FIRE AND RESCUE DEPARTMENT AND EMERGENCY MEDICAL SERVICES 10",
+   "contact": "2008-05-29",
+   "neris": {
+    "id": "FD18137168S001",
+    "oid": 31130,
+    "text": true,
+    "same": false
+   }
+  },
+  "IN/30554": {
+   "stamp": "1ea0p85",
+   "fdid": "73003",
+   "name": "FOUNTAINTOWN COMMUNITY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-30",
+   "neris": {
+    "id": "FD18145439S000",
+    "oid": 32355,
+    "text": true,
+    "same": true
+   }
+  },
+  "IN/30763": {
+   "stamp": "1un5mnc",
+   "fdid": "68007",
+   "name": "UNION CITY FIRE DEPARTMENT",
+   "contact": "2007-08-21"
+  },
+  "IN/33965": {
+   "stamp": "1mxiu5e",
+   "fdid": "57003",
+   "name": "KENDALLVILLE FIRE STATION 2 - HEADQUARTERS",
+   "contact": "2008-05-29",
+   "neris": {
+    "id": "FD18113487S001",
+    "oid": 21707,
+    "text": true,
+    "same": false
+   }
+  },
+  "KS/10624": {
+   "stamp": "1bllb1y",
+   "fdid": "PL302",
+   "name": "PHILLIPS COUNTY FIRE DISTRICT 3A",
+   "contact": "2006-10-23"
+  },
+  "KS/10679": {
+   "stamp": "x98dja",
+   "fdid": "MP202",
+   "name": "MCPHERSON COUNTY FIRE DISTRICT 10",
+   "contact": "2006-10-20",
+   "neris": {
+    "id": "FD20113942S002",
+    "oid": 40970,
+    "text": true,
+    "same": false
+   }
+  },
+  "KS/11267": {
+   "stamp": "1g2anwg",
+   "fdid": "SU316",
+   "name": "MULVANE EMERGENCY SERVICES",
+   "contact": "2007-01-03",
+   "neris": {
+    "id": "FD20191506S003",
+    "oid": 34106,
+    "text": true,
+    "same": false
+   }
+  },
+  "KS/11274": {
+   "stamp": "1c7ekyn|GE101",
+   "fdid": "GE101",
+   "name": "JUNCTION CITY FIRE DEPARTMENT",
+   "contact": "2007-08-15"
+  },
+  "KS/11280": {
+   "stamp": "1p9mvyj",
+   "fdid": "LY101",
+   "name": "EMPORIA FIRE DEPARTMENT STATION 1",
+   "contact": "2006-10-19"
+  },
+  "KS/21823": {
+   "stamp": "ff4m3x",
+   "fdid": "JA406",
+   "name": "HOYT RURAL FIRE DISTRICT 3",
+   "contact": "2006-10-19"
+  },
+  "KY/29184": {
+   "stamp": "1drws3",
+   "fdid": "43792",
+   "name": "ANNETA FIRE DEPARTMENT",
+   "contact": "2008-05-14"
+  },
+  "KY/29221": {
+   "stamp": "10m6g9u|47225",
+   "fdid": "47225",
+   "name": "STEPHENSBURG FIRE AND RESCUE",
+   "contact": "2008-05-16"
+  },
+  "KY/29431": {
+   "stamp": "vzmybi",
+   "fdid": "A4543",
+   "name": "STAMPING GROUND FIRE DEPARTMENT",
+   "contact": "2008-04-14",
+   "neris": {
+    "id": "FD21209677S000",
+    "oid": 29907,
+    "text": true,
+    "same": false
+   }
+  },
+  "KY/29440": {
+   "stamp": "1u3u99x",
+   "fdid": "86894",
+   "name": "MUD LICK VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-15",
+   "form": "spacing",
+   "neris": {
+    "id": "FD21171706S000",
+    "oid": 14078,
+    "text": true,
+    "same": false
+   }
+  },
+  "KY/29500": {
+   "stamp": "e984l9|00530",
+   "fdid": "00530",
+   "name": "WOODSTOCK FIRE DEPARTMENT",
+   "contact": "2008-04-02",
+   "neris": {
+    "id": "FD21199250S000",
+    "oid": 48812,
+    "text": true,
+    "same": true
+   }
+  },
+  "KY/29613": {
+   "stamp": "1hhixuj",
+   "fdid": "A5550",
+   "name": "WADDY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-04-02"
+  },
+  "KY/29777": {
+   "stamp": "4n1k1f",
+   "fdid": "A4540",
+   "name": "GEORGETOWN CITY FIRE DEPARTMENT STATION 3",
+   "contact": "2008-03-25",
+   "usfa": {
+    "row": 2866,
+    "same": false
+   }
+  },
+  "KY/29853": {
+   "stamp": "1drsmtk",
+   "fdid": "86891",
+   "name": "MONROE COUNTY FIRE AND RESCUE",
+   "contact": "2008-05-15",
+   "neris": {
+    "id": "FD21171445S000",
+    "oid": 40929,
+    "text": true,
+    "same": true
+   }
+  },
+  "KY/30035": {
+   "stamp": "5u00cx",
+   "fdid": "52259",
+   "name": "NEW CASTLE FIRE AND RESCUE",
+   "contact": "2008-03-19",
+   "neris": {
+    "id": "FD21103512S000",
+    "oid": 20843,
+    "text": true,
+    "same": true
+   }
+  },
+  "KY/31016": {
+   "stamp": "2b946p",
+   "fdid": "59320",
+   "name": "KENTON COMMUNITY VOLUNTEER FIRE DEPARTMENT AND RESCUE SQUAD",
+   "contact": "2007-04-24",
+   "neris": {
+    "id": "FD21117281S000",
+    "oid": 790,
+    "text": true,
+    "same": false
+   }
+  },
+  "KY/32406": {
+   "stamp": "jlsyzo",
+   "fdid": "36650",
+   "name": "GARRET VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-03-17"
+  },
+  "LA/15250": {
+   "stamp": "10x3hzn",
+   "fdid": "10001",
+   "name": "CARLYSS FIRE DEPARTMENT",
+   "contact": "2007-05-15"
+  },
+  "LA/15254": {
+   "stamp": "1lepdt3",
+   "fdid": "17025",
+   "name": "EAST SIDE VOLUNTEER FIRE DEPARTMENT STATION 91",
+   "contact": "2008-07-25"
+  },
+  "LA/15484": {
+   "stamp": "a1h029",
+   "fdid": "01040",
+   "name": "MIRE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-05-18"
+  },
+  "LA/17304": {
+   "stamp": "shtezf",
+   "fdid": "60025",
+   "name": "WEBSTER PARISH FIRE DISTRICT 10 - MINDEN FIRE DEPARTMENT STATION 1",
+   "contact": "2007-05-23",
+   "neris": {
+    "id": "FD22119439S000",
+    "oid": 34625,
+    "text": true,
+    "same": false
+   }
+  },
+  "LA/17349": {
+   "stamp": "4dyx8j",
+   "fdid": "40035",
+   "name": "ENGLAND INDUSTRIAL AIRPARK FIRE DEPARTMENT",
+   "contact": "2007-05-18"
+  },
+  "LA/17451": {
+   "stamp": "1gqki66|11045",
+   "fdid": "11045",
+   "name": "COLUMBIA HEIGHTS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-29",
+   "neris": {
+    "id": "FD22021348S000",
+    "oid": 2389,
+    "text": true,
+    "same": true
+   }
+  },
+  "LA/17806": {
+   "stamp": "2v07lo",
+   "fdid": "13005",
+   "name": "CATAHOULA PARISH FIRE DISTRICT 3 / HARRISONBURG VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-05-14"
+  },
+  "LA/20536": {
+   "stamp": "1e0821d",
+   "fdid": "26045",
+   "name": "MARRERO ESTELLE VOLUNTEER FIRE DEPARTMENT COMPANY 1",
+   "contact": "2007-05-23",
+   "usfa": {
+    "row": 4287,
+    "same": false
+   }
+  },
+  "LA/20965": {
+   "stamp": "1lrtsey",
+   "fdid": "55046",
+   "name": "GIBSON VOLUNTEER FIRE AND RESCUE",
+   "contact": "2007-05-23"
+  },
+  "MA/50893": {
+   "stamp": "1otjz4d|11217",
+   "fdid": "11217",
+   "name": "NORTHFIELD FIRE DEPARTMENT",
+   "contact": "2007-05-30"
+  },
+  "MA/52064": {
+   "stamp": "ur96ob|17081",
+   "fdid": "17081",
+   "name": "DUNSTABLE FIRE DEPARTMENT",
+   "contact": "2008-05-27",
+   "neris": {
+    "id": "FD25017138S000",
+    "oid": 60122,
+    "text": true,
+    "same": true
+   }
+  },
+  "MD/37287": {
+   "stamp": "sxevxt",
+   "fdid": "01020",
+   "name": "GOOD WILL VOLUNTEER FIRE COMPANY 1",
+   "contact": "2007-12-10",
+   "neris": {
+    "id": "FD24001269S000",
+    "oid": 37669,
+    "text": true,
+    "same": false
+   }
+  },
+  "MD/37516": {
+   "stamp": "1ebutbx",
+   "fdid": "21016",
+   "name": "MOUNT AETNA VOLUNTEER FIRE DEPARTMENT COMPANY 16",
+   "contact": "2007-12-10",
+   "neris": {
+    "id": "FD24043104S000",
+    "oid": 5436,
+    "text": true,
+    "same": false
+   }
+  },
+  "MD/38370": {
+   "stamp": "4xcu91",
+   "fdid": "16027",
+   "name": "PRINCE GEORGES COUNTY VOLUNTEER FIRE DEPARTMENT COMPANY 827 - MORNINGSIDE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-07"
+  },
+  "MD/38404": {
+   "stamp": "17ruvud",
+   "fdid": "21027",
+   "name": "LONGMEADOW VOLUNTEER FIRE DEPARTMENT COMPANY 27",
+   "contact": "2007-12-10"
+  },
+  "MD/38405": {
+   "stamp": "1m8n0wb",
+   "fdid": "12008",
+   "name": "JOPPA-MAGNOLIA VOLUNTEER FIRE COMPANY STATION 1",
+   "contact": "2007-12-10",
+   "neris": {
+    "id": "FD24025720S000",
+    "oid": 29829,
+    "text": true,
+    "same": true
+   }
+  },
+  "MD/38415": {
+   "stamp": "1tr69wd",
+   "fdid": "06006",
+   "name": "PLEASANT VALLEY FIRE COMPANY",
+   "contact": "2008-05-27"
+  },
+  "MD/38427": {
+   "stamp": "2r3mo3",
+   "fdid": "03145",
+   "name": "MARYLAND LINE VOLUNTEER FIRE COMPANY STATION 45",
+   "contact": "2007-12-07"
+  },
+  "MD/38444": {
+   "stamp": "15je5ey",
+   "fdid": "03133",
+   "name": "WOODLAWN VOLUNTEER FIRE COMPANY STATION 33",
+   "contact": "2007-12-06"
+  },
+  "MD/38454": {
+   "stamp": "d2kokb",
+   "fdid": "21011",
+   "name": "POTOMAC VALLEY FIRE DEPARTMENT COMPANY 11",
+   "contact": "2007-12-11"
+  },
+  "MD/38468": {
+   "stamp": "h4c4ix",
+   "fdid": "06001",
+   "name": "CARROLL COUNTY FIRE DEPARTMENT STATION 1 - MOUNT AIRY VOLUNTEER FIRE COMPANY",
+   "contact": "2007-12-06"
+  },
+  "MD/38662": {
+   "stamp": "1blj0nh",
+   "fdid": "06014",
+   "name": "CARROLL COUNTY FIRE DEPARTMENT STATION 14 - WINFIELD VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-07"
+  },
+  "MD/38664": {
+   "stamp": "kv2tj2",
+   "fdid": "06011",
+   "name": "CARROLL COUNTY FIRE DEPARTMENT STATION 11 - HARNEY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-11"
+  },
+  "MD/38725": {
+   "stamp": "lh0lap",
+   "fdid": "N1002",
+   "name": "ANNAPOLIS FIRE AND EMERGENCY SERVICE DEPARTMENT-DOD",
+   "contact": "2007-02-28"
+  },
+  "MD/38759": {
+   "stamp": "rzcdo0",
+   "fdid": "08014",
+   "name": "NEWBURG VOLUNTEER RESCUE SQUAD AND FIRE DEPARTMENT STATION 14",
+   "contact": "2007-12-07"
+  },
+  "MD/39222": {
+   "stamp": "r9blk3",
+   "fdid": "08002",
+   "name": "HUGHESVILLE VOLUNTEER FIRE DEPARTMENT AND EMERGENCY MEDICAL SERVICES",
+   "contact": "2008-05-21",
+   "neris": {
+    "id": "FD24017966S000",
+    "oid": 24845,
+    "text": true,
+    "same": false
+   }
+  },
+  "MD/46778": {
+   "stamp": "1pdutt0|22007",
+   "fdid": "22007",
+   "name": "PITTSVILLE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-10",
+   "neris": {
+    "id": "FD24045826S000",
+    "oid": 9185,
+    "text": true,
+    "same": false
+   }
+  },
+  "ME/52686": {
+   "stamp": "84w19x",
+   "fdid": "P1995",
+   "name": "CUTLER NAVY FIRE DEPARTMENT-DOD",
+   "contact": "2007-01-03",
+   "neris": {
+    "id": "FD23029141S000",
+    "oid": 62538,
+    "text": false,
+    "same": false
+   }
+  },
+  "ME/52689": {
+   "stamp": "pgkf6n",
+   "fdid": "G0210",
+   "name": "ROCKLAND DEPARTMENT OF PUBLIC SAFETY - FIRE DEPARTMENT",
+   "contact": "2007-02-16",
+   "neris": {
+    "id": "FD23013377S000",
+    "oid": 57246,
+    "text": true,
+    "same": false
+   }
+  },
+  "ME/52768": {
+   "stamp": "1gbadwd",
+   "fdid": "D4140",
+   "name": "RANGELEY VOLUNTEER FIRE DEPARTMENT - RANGELEY STATION",
+   "contact": "2007-02-13",
+   "neris": {
+    "id": "FD23007280S000",
+    "oid": 22940,
+    "text": false,
+    "same": false
+   },
+   "usfa": {
+    "row": 5893,
+    "same": false
+   }
+  },
+  "ME/52953": {
+   "stamp": "1xunetc",
+   "fdid": "J2600",
+   "name": "HAMPDEN PUBLIC SAFETY - HAMPDEN FIRE DEPARTMENT",
+   "contact": "2007-02-15",
+   "neris": {
+    "id": "FD23019224S001",
+    "oid": 54744,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/25529": {
+   "stamp": "1kmbcx9",
+   "fdid": "04503",
+   "name": "GLEN ARBOR TOWNSHIP FIRE DEPARTMENT",
+   "contact": "2008-06-10",
+   "neris": {
+    "id": "FD26089272S000",
+    "oid": 51592,
+    "text": false,
+    "same": false
+   }
+  },
+  "MI/26135": {
+   "stamp": "fo3ci8",
+   "fdid": "06113",
+   "name": "MUSKEGON TOWNSHIP FIRE DEPARTMENT- HEADQUARTERS",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD26121856S003",
+    "oid": 47778,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/26144": {
+   "stamp": "1iq29nh",
+   "fdid": "08001",
+   "name": "ARLINGTON TOWNSHIP-BANGOR TOWNSHIP-BANGOR CITY JOINT FIRE DISTRICT DOING BUSINESS AS BANGOR COMMUNITY FIRE DEPARTMENT",
+   "contact": "2008-07-09",
+   "neris": {
+    "id": "FD26159690S001",
+    "oid": 24170,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/26150": {
+   "stamp": "b261ko",
+   "fdid": "07010",
+   "name": "GRAND HAVEN TOWNSHIP FIRE AND RESCUE",
+   "contact": "2008-06-12",
+   "neris": {
+    "id": "FD26139733S001",
+    "oid": 63774,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/32550": {
+   "stamp": "4zco49",
+   "fdid": "05102",
+   "name": "COPEMISH-CLEON TOWNSHIP FIRE DEPARTMENT",
+   "contact": "2008-06-13"
+  },
+  "MI/32799": {
+   "stamp": "1jmlt9v",
+   "fdid": "05407",
+   "name": "MECOSTA-AUSTIN FIRE DEPARTMENT",
+   "contact": "2008-06-12"
+  },
+  "MI/32801": {
+   "stamp": "xazk60",
+   "fdid": "05401",
+   "name": "FORK TOWNSHIP-BARRYTON COMMUNITY FIRE DEPARTMENT",
+   "contact": "2008-06-12"
+  },
+  "MI/32803": {
+   "stamp": "9wd4m",
+   "fdid": "03203",
+   "name": "CASEVILLE AREA FIRE PROTECTION ASSOCIATION",
+   "contact": "2008-06-12",
+   "neris": {
+    "id": "FD26063358S000",
+    "oid": 58737,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/32811": {
+   "stamp": "1uoeqih",
+   "fdid": "05025",
+   "name": "LENOX TOWNSHIP FIRE AND RESCUE STATION 1 - HEADQUARTERS",
+   "contact": "2008-06-11",
+   "neris": {
+    "id": "FD26099359S002",
+    "oid": 62307,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/32841": {
+   "stamp": "1py5byg",
+   "fdid": "06904",
+   "name": "VANDERBILT/CORWITH FIRE AND RESCUE",
+   "contact": "2008-06-13"
+  },
+  "MI/32905": {
+   "stamp": "bb391u",
+   "fdid": "08307",
+   "name": "HARING TOWNSHIP FIRE DEPARTMENT",
+   "contact": "2008-06-13",
+   "neris": {
+    "id": "FD26165337S000",
+    "oid": 20681,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/33009": {
+   "stamp": "174k8qz",
+   "fdid": "02002",
+   "name": "GRAYLING CITY-TOWNSHIP FIRE DEPARTMENT",
+   "contact": "2008-06-20"
+  },
+  "MI/33287": {
+   "stamp": "22td6q",
+   "fdid": "05808",
+   "name": "FRENCHTOWN CHARTER TOWNSHIP FIRE DEPARTMENT STATION 1",
+   "contact": "2008-06-11",
+   "neris": {
+    "id": "FD26115859S006",
+    "oid": 53596,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/33326": {
+   "stamp": "z38wj5",
+   "fdid": "08103",
+   "name": "AUGUSTA TOWNSHIP FIRE DEPARTMENT",
+   "contact": "2008-06-20"
+  },
+  "MI/33352": {
+   "stamp": "1mo40qp",
+   "fdid": "08237",
+   "name": "CHARTER TOWNSHIP OF REDFORD FIRE DEPARTMENT STATION 2 - CENTRAL STATION",
+   "contact": "2008-07-01"
+  },
+  "MI/33365": {
+   "stamp": "1qxhbie",
+   "fdid": "08236",
+   "name": "PLYMOUTH COMMUNITY FIRE DEPARTMENT STATION 1 - HEADQUARTERS",
+   "contact": "2008-06-16"
+  },
+  "MI/33412": {
+   "stamp": "122nljb",
+   "fdid": "01904",
+   "name": "DEWITT CHARTER TOWNSHIP FIRE DEPARTMENT STATION 2",
+   "contact": "2008-06-06",
+   "neris": {
+    "id": "FD26037999S000",
+    "oid": 59582,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/33463": {
+   "stamp": "jrz5z2",
+   "fdid": "02517",
+   "name": "MOUNT MORRIS TOWNSHIP CENTRAL FIRE DEPARTMENT",
+   "contact": "2008-06-10",
+   "neris": {
+    "id": "FD26049001S000",
+    "oid": 8673,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/33467": {
+   "stamp": "ddx553",
+   "fdid": "04705",
+   "name": "HARTLAND DEERFIELD FIRE AUTHORITY STATION 61 - MAIN STATION",
+   "contact": "2008-06-10"
+  },
+  "MI/33475": {
+   "stamp": "v9z6ee",
+   "fdid": "04703",
+   "name": "GREEN OAK TOWNSHIP FIRE DEPARTMENT STATION 81 - MAIN STATION",
+   "contact": "2008-06-10"
+  },
+  "MI/33487": {
+   "stamp": "1asl6ai",
+   "fdid": "02505",
+   "name": "DAVISON-RICHFIELD AREA FIRE DEPARTMENT",
+   "contact": "2008-06-09"
+  },
+  "MI/33524": {
+   "stamp": "trjrm6",
+   "fdid": "03303",
+   "name": "INGHAM TOWNSHIP FIRE DEPARTMENT / DANSVILLE FIRE AND RESCUE",
+   "contact": "2008-06-10"
+  },
+  "MI/33659": {
+   "stamp": "146m0vk",
+   "fdid": "04410",
+   "name": "LAPEER CITY FIRE AND RESCUE DEPARTMENT",
+   "contact": "2008-06-17",
+   "neris": {
+    "id": "FD26087055S000",
+    "oid": 22297,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/33672": {
+   "stamp": "ohl259",
+   "fdid": "01001",
+   "name": "ALMIRA TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-10"
+  },
+  "MI/33673": {
+   "stamp": "5soqqj",
+   "fdid": "01907",
+   "name": "OVID-MIDDLEBURY EMERGENCY SERVICES AUTHORITY",
+   "contact": "2008-06-06"
+  },
+  "MI/33683": {
+   "stamp": "1nuoj9v",
+   "fdid": "06003",
+   "name": "HILLMAN FIRE AND AMBULANCE DEPARTMENT",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD26119535S000",
+    "oid": 62836,
+    "text": true,
+    "same": false
+   }
+  },
+  "MI/33688": {
+   "stamp": "143tnod",
+   "fdid": "01317",
+   "name": "SPRINGFIELD DEPARTMENT OF PUBLIC SAFETY",
+   "contact": "2008-06-09"
+  },
+  "MI/33692": {
+   "stamp": "mjzy0e",
+   "fdid": "04621",
+   "name": "ADRIAN TOWNSHIP FIRE DEPARTMENT",
+   "contact": "2008-06-10",
+   "neris": {
+    "id": "FD26091564S000",
+    "oid": 12985,
+    "text": true,
+    "same": true
+   }
+  },
+  "MI/33705": {
+   "stamp": "1btinzm",
+   "fdid": "01203",
+   "name": "QUINCY FIRE DEPARTMENT",
+   "contact": "2008-06-09"
+  },
+  "MI/46397": {
+   "stamp": "1kuumwb",
+   "fdid": "05205",
+   "name": "MARQUETTE CITY FIRE RESCUE STATION 1",
+   "contact": "2008-06-16",
+   "neris": {
+    "id": "FD26103407S002",
+    "oid": 32859,
+    "text": true,
+    "same": false
+   }
+  },
+  "MN/23468": {
+   "stamp": "14hdllp",
+   "fdid": "13109",
+   "name": "STACY-LENT FIRE DEPARTMENT",
+   "contact": "2008-06-10"
+  },
+  "MN/23952": {
+   "stamp": "xzs780",
+   "fdid": "82109",
+   "name": "MARINE ON SAINT CROIX FIRE DEPARTMENT AND AMBULANCE SERVICE",
+   "contact": "2008-07-09"
+  },
+  "MN/24051": {
+   "stamp": "1wushm9",
+   "fdid": "73401",
+   "name": "SAINT JOHNS FIRE DEPARTMENT",
+   "contact": "2008-07-03",
+   "form": "punctuation"
+  },
+  "MN/24117": {
+   "stamp": "66csna|86108",
+   "fdid": "86108",
+   "name": "MAPLE LAKE FIRE DEPARTMENT",
+   "contact": "2008-07-24"
+  },
+  "MN/46327": {
+   "stamp": "bk3v6c",
+   "fdid": "11104",
+   "name": "HACKENSACK FIRE DEPARTMENT",
+   "contact": "2008-06-09",
+   "neris": {
+    "id": "FD27021356S001",
+    "oid": 21819,
+    "text": true,
+    "same": false
+   }
+  },
+  "MO/22046": {
+   "stamp": "9qx13c",
+   "fdid": "04106",
+   "name": "RIDGEWAY RURAL FIRE DEPARTMENT",
+   "contact": "2008-03-25"
+  },
+  "MO/22518": {
+   "stamp": "1vjzxn3",
+   "fdid": "06106",
+   "name": "LA PLATA COMMUNITY FIRE DISTRICT",
+   "contact": "2008-03-31"
+  },
+  "MO/23019": {
+   "stamp": "1oxifn",
+   "fdid": "10811",
+   "name": "PLATO RURAL FIRE PROTECTION ASSOCIATION",
+   "contact": "2008-04-02",
+   "neris": {
+    "id": "FD29215966S000",
+    "oid": 51437,
+    "text": true,
+    "same": true
+   }
+  },
+  "MT/6350": {
+   "stamp": "104uket",
+   "fdid": "05040",
+   "name": "BAXENDALE RURAL FIRE DISTRICT",
+   "contact": "2008-01-15",
+   "usfa": {
+    "row": 415,
+    "same": false
+   }
+  },
+  "MT/7823": {
+   "stamp": "glp7ku",
+   "fdid": "06036",
+   "name": "BRIDGER CANYON FIRE DEPARTMENT",
+   "contact": "2008-05-19",
+   "neris": {
+    "id": "FD30031195S000",
+    "oid": 61002,
+    "text": true,
+    "same": true
+   }
+  },
+  "NC/31957": {
+   "stamp": "1a7mwbv|09701",
+   "fdid": "09701",
+   "name": "AUSTIN VOLUNTEER FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-07-03",
+   "neris": {
+    "id": "FD37193463S000",
+    "oid": 52743,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/35781": {
+   "stamp": "17aag6i|08675",
+   "fdid": "08675",
+   "name": "BANNERTOWN VOLUNTEER FIRE DEPARTMENT STATION 75 - HEADQUARTERS",
+   "contact": "2008-06-26",
+   "usfa": {
+    "row": 385,
+    "same": false
+   }
+  },
+  "NC/35808": {
+   "stamp": "1adba3k|08666",
+   "fdid": "08666",
+   "name": "JOT-UM-DOWN VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-27",
+   "neris": {
+    "id": "FD37171842S000",
+    "oid": 8724,
+    "text": true,
+    "same": true
+   }
+  },
+  "NC/35990": {
+   "stamp": "102ew3o",
+   "fdid": "09110",
+   "name": "WATKINS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-27",
+   "neris": {
+    "id": "FD37181273S000",
+    "oid": 52744,
+    "text": true,
+    "same": true
+   }
+  },
+  "NC/36069": {
+   "stamp": "ie6j7e",
+   "fdid": "08509",
+   "name": "STOKES-ROCKINGHAM VOLUNTEER FIRE DEPARTMENT AND RESCUE SQUAD STATION 1 - HEADQUARTERS",
+   "contact": "2008-06-24",
+   "neris": {
+    "id": "FD37169278S001",
+    "oid": 47922,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/36138": {
+   "stamp": "p8h41x|03204",
+   "fdid": "03204",
+   "name": "LEBANON VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-08-13"
+  },
+  "NC/42571": {
+   "stamp": "98id7q",
+   "fdid": "01813",
+   "name": "CATFISH DISTRICT-OXFORD VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-08-14",
+   "neris": {
+    "id": "FD37035927S002",
+    "oid": 17441,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/42712": {
+   "stamp": "1n7rpfp|09727",
+   "fdid": "09727",
+   "name": "BRUSHY MOUNTAIN VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-14",
+   "neris": {
+    "id": "FD37193549S001",
+    "oid": 63095,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/42828": {
+   "stamp": "vp35zx|04916",
+   "fdid": "04916",
+   "name": "MONTICELLO VOLUNTEER FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-06-13"
+  },
+  "NC/42947": {
+   "stamp": "bd39xy|01108",
+   "fdid": "01108",
+   "name": "FRENCH BROAD VOLUNTEER FIRE AND RESCUE",
+   "contact": "2007-08-13",
+   "neris": {
+    "id": "FD37021203S000",
+    "oid": 29191,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/43145": {
+   "stamp": "15k6wm",
+   "fdid": "01405",
+   "name": "HUDSON FIRE AND RESCUE SQUAD INCORPORATED",
+   "contact": "2007-08-13"
+  },
+  "NC/43387": {
+   "stamp": "ysx5sd",
+   "fdid": "01121",
+   "name": "WEST BUNCOMBE VOLUNTEER FIRE AND RESCUE / BUNCOMBE COUNTY EMERGENCY MEDICAL SERVICES STATION 6",
+   "contact": "2007-08-13"
+  },
+  "NC/43445": {
+   "stamp": "cal98r|05802",
+   "fdid": "05802",
+   "name": "MARSHALL COMMUNITY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-08-15"
+  },
+  "NC/44087": {
+   "stamp": "6vrjve|04908",
+   "fdid": "04908",
+   "name": "SOUTH IREDELL VOLUNTEER FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-06-13",
+   "neris": {
+    "id": "FD37097636S000",
+    "oid": 57242,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/44101": {
+   "stamp": "1g5t4jf|09924",
+   "fdid": "09924",
+   "name": "LONE HICKORY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-27"
+  },
+  "NC/44195": {
+   "stamp": "15szu8j",
+   "fdid": "04100",
+   "name": "GUILFORD COUNTY EMERGENCY SERVICES",
+   "contact": "2008-06-16"
+  },
+  "NC/44200": {
+   "stamp": "1x9ev4k",
+   "fdid": "07703",
+   "name": "HAMLET RESCUE AND EMERGENCY MEDICAL SERVICES / HAMLET CITY FIRE DEPARTMENT",
+   "contact": "2008-06-20"
+  },
+  "NC/44288": {
+   "stamp": "ghw7dd|07613",
+   "fdid": "07613",
+   "name": "STALEY VOLUNTEER FIRE DEPARTMENT STATION 7",
+   "contact": "2008-06-30",
+   "neris": {
+    "id": "FD37151853S000",
+    "oid": 969,
+    "text": true,
+    "same": true
+   }
+  },
+  "NC/44332": {
+   "stamp": "pz9ygc|06810",
+   "fdid": "06810",
+   "name": "WHITE CROSS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-25"
+  },
+  "NC/44363": {
+   "stamp": "s7io6h",
+   "fdid": "06209",
+   "name": "PEKIN VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-18",
+   "neris": {
+    "id": "FD37123461S000",
+    "oid": 59467,
+    "text": true,
+    "same": true
+   }
+  },
+  "NC/44400": {
+   "stamp": "nn367s",
+   "fdid": "02413",
+   "name": "WILLIAMS TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-11",
+   "neris": {
+    "id": "FD37047699S000",
+    "oid": 32462,
+    "text": true,
+    "same": true
+   }
+  },
+  "NC/44402": {
+   "stamp": "16vb2md",
+   "fdid": "01908",
+   "name": "CHATHAM COUNTY FIRE STATION 7 - SILK HOPE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-09",
+   "neris": {
+    "id": "FD37037966S000",
+    "oid": 9762,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/44406": {
+   "stamp": "raqfro",
+   "fdid": "08307",
+   "name": "SPRING HILL-FRIENDSHIP FIRE DEPARTMENT",
+   "contact": "2008-06-26",
+   "neris": {
+    "id": "FD37165429S000",
+    "oid": 29009,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/44463": {
+   "stamp": "ngjb97",
+   "fdid": "05302",
+   "name": "DEEP RIVER RURAL FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-06-13",
+   "neris": {
+    "id": "FD37105026S000",
+    "oid": 48706,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/44536": {
+   "stamp": "yzhng5|09921",
+   "fdid": "09921",
+   "name": "BUCK SHOALS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-27"
+  },
+  "NC/44664": {
+   "stamp": "1qxd1pq|05901",
+   "fdid": "05901",
+   "name": "BEAR GRASS FIRE RESCUE INCORPORATED",
+   "contact": "2008-06-17",
+   "neris": {
+    "id": "FD37117243S001",
+    "oid": 34129,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/44668": {
+   "stamp": "4xs6ee|03119",
+   "fdid": "03119",
+   "name": "GREENEVERS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD37061420S000",
+    "oid": 33649,
+    "text": true,
+    "same": true
+   }
+  },
+  "NC/44733": {
+   "stamp": "18tomq5|05105",
+   "fdid": "05105",
+   "name": "BENTONVILLE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-18"
+  },
+  "NC/44753": {
+   "stamp": "18q7eaq|06413",
+   "fdid": "06413",
+   "name": "WEST MOUNT VOLUNTEER FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-06-19"
+  },
+  "NC/44782": {
+   "stamp": "zycprb",
+   "fdid": "06401",
+   "name": "BAILEY FIRE DEPARTMENT / GREEN HORNET FIRE DISTRICT",
+   "contact": "2008-06-18",
+   "neris": {
+    "id": "FD37127289S000",
+    "oid": 29745,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/44856": {
+   "stamp": "1bwae4k",
+   "fdid": "06709",
+   "name": "NINE MILE VOLUNTARY FIRE DEPARTMENT",
+   "contact": "2008-06-24"
+  },
+  "NC/44912": {
+   "stamp": "161sbm8",
+   "fdid": "09202",
+   "name": "BAY LEAF VOLUNTEER FIRE DEPARTMENT INCORPORATED STATION 1",
+   "contact": "2008-06-24",
+   "usfa": {
+    "row": 5127,
+    "same": false
+   }
+  },
+  "NC/44918": {
+   "stamp": "16bskza",
+   "fdid": "09006",
+   "name": "JACKSON VOLUNTEER FIRE DEPARTMENT INCORPORATED STATION 25",
+   "contact": "2008-07-01",
+   "neris": {
+    "id": "FD37179296S001",
+    "oid": 51157,
+    "text": false,
+    "same": false
+   }
+  },
+  "NC/44924": {
+   "stamp": "1ozh8r1",
+   "fdid": "04313",
+   "name": "SUMMERVILLE FIRE AND RESCUE INCORPORATED",
+   "contact": "2008-06-12",
+   "neris": {
+    "id": "FD37085127S002",
+    "oid": 59632,
+    "text": false,
+    "same": false
+   }
+  },
+  "NC/44951": {
+   "stamp": "1irm67m",
+   "fdid": "01907",
+   "name": "CHATHAM COUNTY FIRE STATION 9 - SILER CITY FIRE DEPARTMENT",
+   "contact": "2008-06-09",
+   "neris": {
+    "id": "FD37037839S000",
+    "oid": 20088,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/44952": {
+   "stamp": "xkv902",
+   "fdid": "01906",
+   "name": "CHATHAM COUNTY FIRE STATION 12 - PITTSBORO FIRE DEPARTMENT",
+   "contact": "2008-06-09",
+   "neris": {
+    "id": "FD37037976S000",
+    "oid": 11166,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/44979": {
+   "stamp": "124ccjf",
+   "fdid": "01003",
+   "name": "CALABASH FIRE DEPARTMENT INCORPORATED STATION 12-1 - HEADQUARTERS",
+   "contact": "2008-06-09",
+   "neris": {
+    "id": "FD37019953S002",
+    "oid": 55500,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/45030": {
+   "stamp": "1tjupn3|04705",
+   "fdid": "04705",
+   "name": "WEST HOKE FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-06-12",
+   "neris": {
+    "id": "FD37093403S000",
+    "oid": 22491,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/45038": {
+   "stamp": "1ytu5yi|05305",
+   "fdid": "05305",
+   "name": "TRAMWAY RURAL FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-06-13"
+  },
+  "NC/45137": {
+   "stamp": "ncv45a|09626",
+   "fdid": "09626",
+   "name": "SAULSTON VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-01",
+   "neris": {
+    "id": "FD37191191S000",
+    "oid": 13225,
+    "text": true,
+    "same": true
+   }
+  },
+  "NC/45272": {
+   "stamp": "1kswegl",
+   "fdid": "02404",
+   "name": "BUCKHEAD VOLUNTEER FIRE AND RESCUE DEPARTMENT INCORPORATED",
+   "contact": "2008-06-10",
+   "neris": {
+    "id": "FD37047003S000",
+    "oid": 11808,
+    "text": true,
+    "same": false
+   },
+   "usfa": {
+    "row": 790,
+    "same": false
+   }
+  },
+  "NC/45283": {
+   "stamp": "1m0qhwb",
+   "fdid": "02618",
+   "name": "GRAYS CREEK FIRE DEPARTMENT STATION 24",
+   "contact": "2007-08-13"
+  },
+  "NC/45287": {
+   "stamp": "unoosb",
+   "fdid": "01302",
+   "name": "COLDWATER VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-08-13",
+   "neris": {
+    "id": "FD37025436S001",
+    "oid": 50393,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/45327": {
+   "stamp": "o4418c",
+   "fdid": "04119",
+   "name": "PINECROFT-SEDGEFIELD FIRE STATION 24",
+   "contact": "2007-08-15"
+  },
+  "NC/45659": {
+   "stamp": "gqd9w1",
+   "fdid": "02401",
+   "name": "ACME-DELCO-RIEGELWOOD FIRE AND RESCUE SQUAD",
+   "contact": "2007-08-14"
+  },
+  "NC/45662": {
+   "stamp": "1kp4c7c",
+   "fdid": "01641",
+   "name": "HARKERS ISLAND FIRE AND RESCUE SQUAD",
+   "contact": "2007-08-13",
+   "neris": {
+    "id": "FD37031831S001",
+    "oid": 56477,
+    "text": true,
+    "same": false
+   }
+  },
+  "NC/45664": {
+   "stamp": "ka56s9",
+   "fdid": "07812",
+   "name": "NORTHWOODS FIRE DEPARTMENT",
+   "contact": "2007-08-17"
+  },
+  "ND/6143": {
+   "stamp": "nlfxom|02300",
+   "fdid": "02300",
+   "name": "ROGERS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-05-21"
+  },
+  "ND/6176": {
+   "stamp": "q1p7kk",
+   "fdid": "09156",
+   "name": "HARWOOD FIRE PROTECTION DISTRICT",
+   "contact": "2007-05-17",
+   "neris": {
+    "id": "FD38017179S000",
+    "oid": 49691,
+    "text": false,
+    "same": false
+   }
+  },
+  "ND/6230": {
+   "stamp": "qtjgrj",
+   "fdid": "47184",
+   "name": "KENSAL RURAL FIRE PROTECTION DISTRICT",
+   "contact": "2007-05-23",
+   "neris": {
+    "id": "FD38093256S000",
+    "oid": 50048,
+    "text": true,
+    "same": false
+   }
+  },
+  "ND/6389": {
+   "stamp": "1jsqiz5|36078",
+   "fdid": "36078",
+   "name": "DEVILS LAKE FIRE DEPARTMENT",
+   "contact": "2007-05-23"
+  },
+  "ND/6492": {
+   "stamp": "1tdrkpj",
+   "fdid": "18293",
+   "name": "REYNOLDS FIRE PROTECTION DISTRICT",
+   "contact": "2008-05-22"
+  },
+  "ND/6682": {
+   "stamp": "1y2lzyb",
+   "fdid": "45296",
+   "name": "RICHARDTON FIRE PROTECTION DISTRICT / RICHARDTON FIRE DEPARTMENT",
+   "contact": "2007-05-23",
+   "neris": {
+    "id": "FD38089496S000",
+    "oid": 5888,
+    "text": false,
+    "same": false
+   }
+  },
+  "NE/9845": {
+   "stamp": "jyg01t|61003",
+   "fdid": "61003",
+   "name": "HAY SPRINGS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-24"
+  },
+  "NE/9860": {
+   "stamp": "tci2dm",
+   "fdid": "92001",
+   "name": "SANDHILLS FIRE AND RESCUE",
+   "contact": "2008-07-22",
+   "neris": {
+    "id": "FD31075640S000",
+    "oid": 49218,
+    "text": false,
+    "same": false
+   }
+  },
+  "NE/9977": {
+   "stamp": "1hn8v1|40002",
+   "fdid": "40002",
+   "name": "PIERCE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-21",
+   "neris": {
+    "id": "FD31139696S000",
+    "oid": 2966,
+    "text": true,
+    "same": true
+   }
+  },
+  "NE/10084": {
+   "stamp": "zun86n",
+   "fdid": "41003",
+   "name": "SHELBY VOLUNTEER FIRE AND RESCUE",
+   "contact": "2008-07-22",
+   "neris": {
+    "id": "FD31143952S000",
+    "oid": 43284,
+    "text": true,
+    "same": false
+   }
+  },
+  "NE/10276": {
+   "stamp": "rwnlhq|36001",
+   "fdid": "36001",
+   "name": "ATKINSON FIRE AND RESCUE",
+   "contact": "2008-07-09"
+  },
+  "NE/10322": {
+   "stamp": "1g4db4p",
+   "fdid": "31001",
+   "name": "CRAIG FIRE AND RESCUE ASSOCIATION",
+   "contact": "2008-06-17"
+  },
+  "NE/10380": {
+   "stamp": "ydsgli|13008",
+   "fdid": "13008",
+   "name": "WYNOT FIRE DEPARTMENT",
+   "contact": "2008-06-20"
+  },
+  "NE/10741": {
+   "stamp": "1uwn07z|28006",
+   "fdid": "28006",
+   "name": "PHILLIPS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-08"
+  },
+  "NE/10823": {
+   "stamp": "2djno|16009",
+   "fdid": "16009",
+   "name": "STAPLEHURST VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-14"
+  },
+  "NH/50997": {
+   "stamp": "1iyxsp4",
+   "fdid": "91199",
+   "name": "NEWPORT FIRE AND EMERGENCY MEDICAL SERVICES",
+   "contact": "2008-07-03",
+   "neris": {
+    "id": "FD33019414S001",
+    "oid": 8770,
+    "text": true,
+    "same": false
+   }
+  },
+  "NH/51297": {
+   "stamp": "c07npa",
+   "fdid": "51380",
+   "name": "TOWN OF HOLLIS FIRE DEPARTMENT",
+   "contact": "2008-06-26"
+  },
+  "NJ/46537": {
+   "stamp": "18w17bn",
+   "fdid": "01111",
+   "name": "OCEANVILLE VOLUNTEER FIRE COMPANY STATION 26-1",
+   "contact": "2007-05-17"
+  },
+  "NJ/46888": {
+   "stamp": "ar5v8e",
+   "fdid": "17110",
+   "name": "QUINTON FIRE COMPANY",
+   "contact": "2008-04-04"
+  },
+  "NJ/46889": {
+   "stamp": "1pbzfcp",
+   "fdid": "05073",
+   "name": "GREEN CREEK VOLUNTEER FIRE COMPANY 3",
+   "contact": "2007-05-29",
+   "neris": {
+    "id": "FD34009008S001",
+    "oid": 28302,
+    "text": false,
+    "same": false
+   }
+  },
+  "NJ/46898": {
+   "stamp": "3zh28o",
+   "fdid": "04291",
+   "name": "MAGNOLIA BOROUGH FIRE COMPANY",
+   "contact": "2007-05-24",
+   "neris": {
+    "id": "FD34007933S000",
+    "oid": 22174,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/46900": {
+   "stamp": "17986t8",
+   "fdid": "03431",
+   "name": "MEDFORD FARMS VOLUNTEER FIRE COMPANY",
+   "contact": "2007-06-01",
+   "neris": {
+    "id": "FD34005434S000",
+    "oid": 47034,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/46905": {
+   "stamp": "8xx2mp",
+   "fdid": "17130",
+   "name": "CARNEYS POINT FIRE AND RESCUE",
+   "contact": "2008-05-14"
+  },
+  "NJ/46928": {
+   "stamp": "15whvrm",
+   "fdid": "06160",
+   "name": "FAIRFIELD TOWNSHIP FIRE COMPANY 1",
+   "contact": "2008-03-31"
+  },
+  "NJ/46937": {
+   "stamp": "1hey1w9",
+   "fdid": "05059",
+   "name": "COAST GUARD FIRE DEPARTMENT",
+   "contact": "2007-05-14",
+   "neris": {
+    "id": "FD34009863S000",
+    "oid": 30256,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/47055": {
+   "stamp": "1koatx9",
+   "fdid": "08291",
+   "name": "WILLIAMSTOWN FIRE DEPARTMENT COMPANY 1",
+   "contact": "2008-05-27",
+   "neris": {
+    "id": "FD34015052S000",
+    "oid": 39502,
+    "text": true,
+    "same": false
+   }
+  },
+  "NJ/47058": {
+   "stamp": "1s5q8xv",
+   "fdid": "08434",
+   "name": "MALAGA VOLUNTEER FIRE COMPANY",
+   "contact": "2007-05-18",
+   "neris": {
+    "id": "FD34015382S000",
+    "oid": 59599,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/47060": {
+   "stamp": "9jhnfp",
+   "fdid": "01121",
+   "name": "MAYS LANDING FIRE COMPANY 1",
+   "contact": "2007-06-06",
+   "neris": {
+    "id": "FD34001786S000",
+    "oid": 30886,
+    "text": false,
+    "same": false
+   }
+  },
+  "NJ/47159": {
+   "stamp": "x62ajt",
+   "fdid": "08048",
+   "name": "NEWFIELD FIRE DEPARTMENT",
+   "contact": "2007-05-21",
+   "neris": {
+    "id": "FD34015329S000",
+    "oid": 18919,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/47169": {
+   "stamp": "16q1oaa",
+   "fdid": "14270",
+   "name": "FLANDERS FIRE AND RESCUE",
+   "contact": "2008-05-16"
+  },
+  "NJ/47215": {
+   "stamp": "1vdvk3x",
+   "fdid": "03602",
+   "name": "HOPE HOSE HUMANE COMPANY 1",
+   "contact": "2007-05-15",
+   "neris": {
+    "id": "FD34005687S000",
+    "oid": 53640,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/47231": {
+   "stamp": "vpwbwt",
+   "fdid": "03261",
+   "name": "CHESTERFIELD HAMILTON FIRE DISTRICT 1 UNION FIRE COMPANY 1",
+   "contact": "2007-05-22"
+  },
+  "NJ/47233": {
+   "stamp": "8yyora",
+   "fdid": "10440",
+   "name": "CALIFON BORO FIRE COMPANY",
+   "contact": "2007-05-17"
+  },
+  "NJ/47234": {
+   "stamp": "192q0en",
+   "fdid": "03701",
+   "name": "RIVERSIDE TOWNSHIP FIRE DISTRICT 1 RIVERSIDE FIRE COMPANY 1",
+   "contact": "2007-05-22"
+  },
+  "NJ/47304": {
+   "stamp": "17erl2c",
+   "fdid": "21160",
+   "name": "MANSFIELD TOWNSHIP FIRE COMPANY",
+   "contact": "2007-06-05",
+   "neris": {
+    "id": "FD34041572S000",
+    "oid": 44670,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/47771": {
+   "stamp": "waqyns",
+   "fdid": "21222",
+   "name": "BUTLER PARK FIRE RESCUE COMPANY",
+   "contact": "2008-05-20",
+   "neris": {
+    "id": "FD34041951S000",
+    "oid": 21724,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/47773": {
+   "stamp": "1j799pb",
+   "fdid": "11021",
+   "name": "SLACKWOOD VOLUNTEER FIRE COMPANY",
+   "contact": "2007-05-16"
+  },
+  "NJ/47775": {
+   "stamp": "1yrik7b",
+   "fdid": "03801",
+   "name": "PALMYRA FIRE DEPARTMENT INDEPENDENCE FIRE COMPANY 1",
+   "contact": "2007-06-01"
+  },
+  "NJ/47806": {
+   "stamp": "1g18nfz|19151",
+   "fdid": "19151",
+   "name": "NEWTON FIRE DEPARTMENT STATION 2",
+   "contact": "2007-05-29",
+   "neris": {
+    "id": "FD34037463S002",
+    "oid": 37247,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/47824": {
+   "stamp": "mzl1o9",
+   "fdid": "21031",
+   "name": "MOUNTAIN LAKES FIRE COMPANY",
+   "contact": "2008-05-19",
+   "neris": {
+    "id": "FD34041113S000",
+    "oid": 8310,
+    "text": true,
+    "same": false
+   }
+  },
+  "NJ/47877": {
+   "stamp": "y296n4",
+   "fdid": "21171",
+   "name": "MOUNT BETHEL VOLUNTEER FIRE COMPANY",
+   "contact": "2007-06-05",
+   "neris": {
+    "id": "FD34041408S000",
+    "oid": 9092,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/48085": {
+   "stamp": "skaddr",
+   "fdid": "12425",
+   "name": "KEASBEY FIRE DEPARTMENT STATION 4",
+   "contact": "2007-05-16",
+   "neris": {
+    "id": "FD34023364S000",
+    "oid": 35123,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/48090": {
+   "stamp": "1vmzlxz",
+   "fdid": "15039",
+   "name": "PLUMSTED TOWNSHIP FIRE DISTRICT 1",
+   "contact": "2007-05-30"
+  },
+  "NJ/48124": {
+   "stamp": "1t60lvz",
+   "fdid": "18180",
+   "name": "SOMERVILLE HOSE COMPANY 1",
+   "contact": "2007-05-21",
+   "neris": {
+    "id": "FD34035498S000",
+    "oid": 25554,
+    "text": true,
+    "same": true
+   },
+   "usfa": {
+    "row": 6573,
+    "same": false
+   }
+  },
+  "NJ/48130": {
+   "stamp": "g2kd7f",
+   "fdid": "16112",
+   "name": "SKYLINE LAKES VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-15",
+   "neris": {
+    "id": "FD34031298S000",
+    "oid": 7514,
+    "text": true,
+    "same": false
+   }
+  },
+  "NJ/48131": {
+   "stamp": "19qovsh",
+   "fdid": "16111",
+   "name": "RINGWOOD VOLUNTEER FIRE COMPANY 1",
+   "contact": "2008-05-15",
+   "neris": {
+    "id": "FD34031265S000",
+    "oid": 30296,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/48135": {
+   "stamp": "1ckmszg",
+   "fdid": "12525",
+   "name": "AVENEL FIRE DISTRICT 5",
+   "contact": "2007-05-15",
+   "neris": {
+    "id": "FD34023662S000",
+    "oid": 56976,
+    "text": true,
+    "same": false
+   }
+  },
+  "NJ/48136": {
+   "stamp": "19n0tyn",
+   "fdid": "12217",
+   "name": "PISCATAWAY TOWNSHIP FIRE DISTRICT 4 NORTH STELTON FIRE COMPANY STATION 620",
+   "contact": "2007-05-22",
+   "neris": {
+    "id": "FD34023352S000",
+    "oid": 15094,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/48229": {
+   "stamp": "mic74y",
+   "fdid": "14293",
+   "name": "LAKE PARSIPPANY VOLUNTEER COMPANY 3",
+   "contact": "2007-05-25"
+  },
+  "NJ/48237": {
+   "stamp": "17bbrv2",
+   "fdid": "02250",
+   "name": "HASBROUCK HEIGHTS FIRE DEPARTMENT/HASBROUCK HEIGHTS FIRST RESPONDERS",
+   "contact": "2007-05-14",
+   "neris": {
+    "id": "FD34003326S000",
+    "oid": 22087,
+    "text": true,
+    "same": false
+   }
+  },
+  "NJ/48946": {
+   "stamp": "32g7t0",
+   "fdid": "14296",
+   "name": "PARSIPPANY TROY HILLS DISTRICT 6 VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-19",
+   "neris": {
+    "id": "FD34027579S001",
+    "oid": 7249,
+    "text": true,
+    "same": false
+   }
+  },
+  "NJ/49000": {
+   "stamp": "i06bru",
+   "fdid": "13120",
+   "name": "ENGLISHTOWN BORO FIRE DISTRICT 1",
+   "contact": "2007-05-17"
+  },
+  "NJ/49032": {
+   "stamp": "1ot3c7p",
+   "fdid": "13150",
+   "name": "FREEHOLD BOROUGH FIRE DEPARTMENT",
+   "contact": "2008-05-15",
+   "neris": {
+    "id": "FD34025986S000",
+    "oid": 9825,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/49035": {
+   "stamp": "168rlxh",
+   "fdid": "13301",
+   "name": "ABERDEEN TOWNSHIP HOSE AND CHEMICAL COMPANY STATION 1",
+   "contact": "2008-05-14"
+  },
+  "NJ/49084": {
+   "stamp": "17qw7kw",
+   "fdid": "02020",
+   "name": "RELIANCE FIRE COMPANY - ALPINE FIRE DEPARTMENT",
+   "contact": "2007-05-14"
+  },
+  "NJ/49095": {
+   "stamp": "12l9ek6",
+   "fdid": "12625",
+   "name": "COLONIA VOLUNTEER HOOK AND LADDER COMPANY",
+   "contact": "2007-05-16",
+   "neris": {
+    "id": "FD34023147S000",
+    "oid": 23428,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/49117": {
+   "stamp": "1acoer8",
+   "fdid": "13420",
+   "name": "RUMSON VOLUNTEER FIRE DEPARTMENT RUMSON FIRE COMPANY 42-2",
+   "contact": "2007-05-31",
+   "neris": {
+    "id": "FD34025847S001",
+    "oid": 41537,
+    "text": true,
+    "same": false
+   }
+  },
+  "NJ/49121": {
+   "stamp": "uxrrxr",
+   "fdid": "13035",
+   "name": "TINTON FALLS FIRE DISTRICT 1 STATION 36-2 - WAYSIDE FIRE COMPANY",
+   "contact": "2007-05-29"
+  },
+  "NJ/49138": {
+   "stamp": "98rd3e",
+   "fdid": "02410",
+   "name": "NORWOOD FIRE DEPARTMENT",
+   "contact": "2008-05-14",
+   "neris": {
+    "id": "FD34003801S000",
+    "oid": 21971,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/49162": {
+   "stamp": "b5pxyy",
+   "fdid": "07070",
+   "name": "FAIRFIELD VOLUNTEER FIRE DEPARTMENT STATION 2",
+   "contact": "2008-05-13"
+  },
+  "NJ/49170": {
+   "stamp": "sofj6s",
+   "fdid": "12417",
+   "name": "PISCATAWAY TOWNSHIP FIRE DISTRICT 2 RIVER ROAD FIRE COMPANY STATION 650",
+   "contact": "2007-05-22",
+   "neris": {
+    "id": "FD34023884S000",
+    "oid": 30943,
+    "text": true,
+    "same": true
+   }
+  },
+  "NJ/49261": {
+   "stamp": "k1vz2u",
+   "fdid": "14240",
+   "name": "MORRISTOWN FIRE DEPARTMENT",
+   "contact": "2007-05-31"
+  },
+  "NM/11645": {
+   "stamp": "mw81y4",
+   "fdid": "47049",
+   "name": "SAN MIGUEL COUNTY FIRE DISTRICT - SHERIDAN FIRE DEPARTMENT",
+   "contact": "2008-04-07",
+   "neris": {
+    "id": "FD35047859S000",
+    "oid": 55810,
+    "text": false,
+    "same": false
+   }
+  },
+  "NV/2744": {
+   "stamp": "1bwxldc",
+   "fdid": "08250",
+   "name": "HUMBOLDT FIRE PROTECTION DISTRICT / WINNEMUCCA RURAL FIRE DEPARTMENT",
+   "contact": "2008-07-15",
+   "neris": {
+    "id": "FD32013949S000",
+    "oid": 13956,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/14493": {
+   "stamp": "185iius|16008",
+   "fdid": "16008",
+   "name": "KEENE VOLUNTEER FIRE DEPARTMENT INCORPORATED",
+   "contact": "2008-08-07"
+  },
+  "NY/34242": {
+   "stamp": "1on83mf|59014",
+   "fdid": "59014",
+   "name": "PALMYRA FIRE DEPARTMENT",
+   "contact": "2008-08-06",
+   "neris": {
+    "id": "FD36117451S000",
+    "oid": 42567,
+    "text": true,
+    "same": true
+   }
+  },
+  "NY/34358": {
+   "stamp": "iba0bm",
+   "fdid": "05002",
+   "name": "CATTARAUGUS VOLUNTEER FIRE DISTRICT",
+   "contact": "2008-07-14"
+  },
+  "NY/34579": {
+   "stamp": "1i7627w",
+   "fdid": "02004",
+   "name": "ALMA VOLUNTEER FIRE COMPANY 1",
+   "contact": "2008-07-22",
+   "neris": {
+    "id": "FD36003664S000",
+    "oid": 44598,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/34624": {
+   "stamp": "feyapn",
+   "fdid": "51002",
+   "name": "ARKPORT HOSE COMPANY",
+   "contact": "2008-07-22"
+  },
+  "NY/34649": {
+   "stamp": "1jrl9qg",
+   "fdid": "61005",
+   "name": "CASTILE VOLUNTEER FIRE DEPARTMENT AND RESCUE SQUAD",
+   "contact": "2008-08-06",
+   "neris": {
+    "id": "FD36121483S000",
+    "oid": 30344,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/34650": {
+   "stamp": "1bbthv2",
+   "fdid": "61004",
+   "name": "BLISS FIRE DEPARTMENT / EAGLE HOSE COMPANY 1",
+   "contact": "2008-08-05",
+   "neris": {
+    "id": "FD36121467S000",
+    "oid": 30272,
+    "text": true,
+    "same": true
+   }
+  },
+  "NY/34672": {
+   "stamp": "3wo2pn",
+   "fdid": "59027",
+   "name": "WILLIAMSON FIRE DEPARTMENT",
+   "contact": "2008-08-04",
+   "neris": {
+    "id": "FD36117003S000",
+    "oid": 9713,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/34691": {
+   "stamp": "1tx40c7",
+   "fdid": "15034",
+   "name": "FORKS HOSE FIRE DISTRICT 3 STATION 1",
+   "contact": "2008-07-31"
+  },
+  "NY/34695": {
+   "stamp": "4zvkyz",
+   "fdid": "15027",
+   "name": "EDEN VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-08-01",
+   "neris": {
+    "id": "FD36029092S000",
+    "oid": 7373,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/34751": {
+   "stamp": "4dcsju",
+   "fdid": "26014",
+   "name": "LIVONIA JOINT FIRE DISTRICT",
+   "contact": "2008-07-16"
+  },
+  "NY/34803": {
+   "stamp": "xckauf",
+   "fdid": "08023",
+   "name": "WEST ELMIRA VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-23",
+   "form": "order",
+   "neris": {
+    "id": "FD36015265S000",
+    "oid": 49759,
+    "text": false,
+    "same": false
+   }
+  },
+  "NY/34832": {
+   "stamp": "daeyjv",
+   "fdid": "15072",
+   "name": "RESERVE HOSE FIRE COMPANY - BERG ROAD STATION",
+   "contact": "2008-08-05"
+  },
+  "NY/35017": {
+   "stamp": "1vzl18k",
+   "fdid": "19007",
+   "name": "BYRON FIRE DEPARTMENT STATION 1",
+   "contact": "2008-08-01"
+  },
+  "NY/35021": {
+   "stamp": "1hbrieq",
+   "fdid": "07012",
+   "name": "EAST DUNKIRK VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-17",
+   "neris": {
+    "id": "FD36013279S000",
+    "oid": 30271,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/35062": {
+   "stamp": "16bv9dv",
+   "fdid": "02007",
+   "name": "ANGELICA HOSE COMPANY 1",
+   "contact": "2008-07-21",
+   "neris": {
+    "id": "FD36003693S000",
+    "oid": 65522,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/35138": {
+   "stamp": "4f8gjh|12129",
+   "fdid": "12129",
+   "name": "BIRDSALL FIRE DEPARTMENT",
+   "contact": "2008-07-21"
+  },
+  "NY/35316": {
+   "stamp": "a3natf|23003",
+   "fdid": "23003",
+   "name": "ALEXANDRIA BAY FIRE DEPARTMENT",
+   "contact": "2008-07-14"
+  },
+  "NY/35493": {
+   "stamp": "1ptzypa|59004",
+   "fdid": "59004",
+   "name": "EAST WILLIAMSON FIRE DEPARTMENT",
+   "contact": "2008-08-08"
+  },
+  "NY/35550": {
+   "stamp": "gmg81l",
+   "fdid": "07035",
+   "name": "STANLEY HOSE COMPANY INCORPORATED",
+   "contact": "2008-07-22",
+   "neris": {
+    "id": "FD36013041S000",
+    "oid": 23048,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/35569": {
+   "stamp": "15g1hrb",
+   "fdid": "32025",
+   "name": "TERRYS CORNERS VOLUNTEER FIRE COMPANY INCORPORATED",
+   "contact": "2008-07-29",
+   "form": "punctuation",
+   "neris": {
+    "id": "FD36063891S000",
+    "oid": 31833,
+    "text": false,
+    "same": false
+   }
+  },
+  "NY/46587": {
+   "stamp": "25jqz5",
+   "fdid": "52085",
+   "name": "POINT O' WOODS FIRE COMPNAY",
+   "contact": "2008-08-14"
+  },
+  "NY/48171": {
+   "stamp": "6q6o8j|24020",
+   "fdid": "24020",
+   "name": "GERRITTSEN BEACH VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-14",
+   "neris": {
+    "id": "FD36047313S001",
+    "oid": 52873,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/48347": {
+   "stamp": "1hrnorm",
+   "fdid": "30003",
+   "name": "BAYVILLE FIRE COMPANY INCORPORATED",
+   "contact": "2008-07-23",
+   "neris": {
+    "id": "FD36059515S003",
+    "oid": 21657,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/49281": {
+   "stamp": "1fwa63b",
+   "fdid": "48016",
+   "name": "SUMMIT FIRE DISTRICT RESCUE SQUAD",
+   "contact": "2008-07-28",
+   "neris": {
+    "id": "FD36095438S000",
+    "oid": 4610,
+    "text": false,
+    "same": false
+   }
+  },
+  "NY/49372": {
+   "stamp": "au13r4",
+   "fdid": "42019",
+   "name": "JOHNSONVILLE VOLUNTEER FIRE COMPANY",
+   "contact": "2008-07-30"
+  },
+  "NY/49464": {
+   "stamp": "18pj1la",
+   "fdid": "09013",
+   "name": "NEW BERLIN VOLUNTEER FIRE DEPARTMENT / NEW BERLIN VOLUNTEER EMERGENCY MEDICAL SERVICES UNIT",
+   "contact": "2008-07-24"
+  },
+  "NY/49482": {
+   "stamp": "i73wbg|01026",
+   "fdid": "01026",
+   "name": "RAVENA FIRE DEPARTMENT",
+   "contact": "2008-07-17",
+   "neris": {
+    "id": "FD36001858S000",
+    "oid": 24930,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/49579": {
+   "stamp": "lcunb2",
+   "fdid": "14037",
+   "name": "ROMBOUT FIRE COMPANY STATION 1 - HEADQUARTERS",
+   "contact": "2008-07-09",
+   "neris": {
+    "id": "FD36027968S001",
+    "oid": 20993,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/49597": {
+   "stamp": "15caekr",
+   "fdid": "47003",
+   "name": "CARMAN FIRE DEPARTMENT - ROTTERDAM 3",
+   "contact": "2008-07-17",
+   "neris": {
+    "id": "FD36093270S000",
+    "oid": 44629,
+    "text": false,
+    "same": false
+   }
+  },
+  "NY/49681": {
+   "stamp": "1pzcfd",
+   "fdid": "56004",
+   "name": "BLOOMINGTON FIRE COMPANY - BLOOMINGTON STATION",
+   "contact": "2008-07-17",
+   "neris": {
+    "id": "FD36111311S001",
+    "oid": 59243,
+    "text": false,
+    "same": false
+   }
+  },
+  "NY/49683": {
+   "stamp": "1threg7",
+   "fdid": "11016",
+   "name": "HILLSDALE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-08-01"
+  },
+  "NY/49700": {
+   "stamp": "11o9quw",
+   "fdid": "36035",
+   "name": "PINE BUSH HOOK AND LADDER COMPANY STATION 1 - HEADQUARTERS",
+   "contact": "2008-07-25",
+   "neris": {
+    "id": "FD36071215S000",
+    "oid": 64456,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/49740": {
+   "stamp": "h19pa6",
+   "fdid": "56048",
+   "name": "WALLKILL HOOK LADDER AND HOSE COMPANY / ULSTER COUNTY COMPANY 64",
+   "contact": "2008-07-21"
+  },
+  "NY/49770": {
+   "stamp": "122k3mh",
+   "fdid": "60062",
+   "name": "YORKTOWN HEIGHTS ENGINE COMPANY 1 STATION 1",
+   "contact": "2008-08-11",
+   "neris": {
+    "id": "FD36119209S000",
+    "oid": 6716,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/49784": {
+   "stamp": "1khd2lo",
+   "fdid": "39018",
+   "name": "SCHENEVUS MARYLAND VOLUNTEER FIRE DEPARTMENT AND SCHENEVUS MARYLAND EMERGENCY SQUAD",
+   "contact": "2008-07-21",
+   "neris": {
+    "id": "FD36077773S000",
+    "oid": 60409,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/49811": {
+   "stamp": "sgcrn9",
+   "fdid": "13001",
+   "name": "ANDES FIRE DISTRICT 2",
+   "contact": "2008-07-30"
+  },
+  "NY/49853": {
+   "stamp": "5u7tx2|27018",
+   "fdid": "27018",
+   "name": "NEW WOODSTOCK FIRE DEPARTMENT",
+   "contact": "2008-07-18",
+   "neris": {
+    "id": "FD36053194S000",
+    "oid": 59136,
+    "text": true,
+    "same": false
+   }
+  },
+  "NY/49860": {
+   "stamp": "xlh110",
+   "fdid": "42010",
+   "name": "EAGLE MILLS FIRE DISTRICT 1",
+   "contact": "2008-07-23",
+   "neris": {
+    "id": "FD36083432S000",
+    "oid": 37621,
+    "text": false,
+    "same": false
+   }
+  },
+  "NY/49884": {
+   "stamp": "nfuth1",
+   "fdid": "42018",
+   "name": "HOOSIC VALLEY VOLUNTEER FIRE COMPANY",
+   "contact": "2008-07-18"
+  },
+  "NY/49895": {
+   "stamp": "itrwh7",
+   "fdid": "48015",
+   "name": "SHARON SPRINGS JOINT FIRE DISTRICT",
+   "contact": "2008-07-28",
+   "neris": {
+    "id": "FD36095520S000",
+    "oid": 58052,
+    "text": true,
+    "same": true
+   }
+  },
+  "NY/49915": {
+   "stamp": "m397wo",
+   "fdid": "53037",
+   "name": "WOODBOURNE FIRE COMPANY 1 INCORPORATED",
+   "contact": "2008-07-21"
+  },
+  "NY/49929": {
+   "stamp": "klrduq",
+   "fdid": "46019",
+   "name": "NORTHSIDE FIRE DISTRICT 1-F B PECK HOSE COMPANY",
+   "contact": "2008-07-16"
+  },
+  "NY/50019": {
+   "stamp": "1oi3y1",
+   "fdid": "14014",
+   "name": "HYDE PARK FIRE DEPARTMENT",
+   "contact": "2008-07-01"
+  },
+  "NY/50020": {
+   "stamp": "1eiqsg8",
+   "fdid": "14035",
+   "name": "WEST CLINTON FIRE COMPANY STATION 1",
+   "contact": "2008-06-30"
+  },
+  "NY/50057": {
+   "stamp": "qqysjv|13024",
+   "fdid": "13024",
+   "name": "SIDNEY FIRE DEPARTMENT STATION 1 - HEADQUARTERS",
+   "contact": "2008-07-31",
+   "neris": {
+    "id": "FD36025875S000",
+    "oid": 49222,
+    "text": true,
+    "same": false
+   },
+   "usfa": {
+    "row": 6473,
+    "same": false
+   }
+  },
+  "NY/50413": {
+   "stamp": "z8j15",
+   "fdid": "01024",
+   "name": "ELMWOOD PARK FIRE DISTRICT - NORTH BETHLEHEM FIRE DEPARTMENT",
+   "contact": "2007-02-16",
+   "neris": {
+    "id": "FD36001244S000",
+    "oid": 29917,
+    "text": false,
+    "same": false
+   }
+  },
+  "NY/50418": {
+   "stamp": "ovnbzo|33024",
+   "fdid": "33024",
+   "name": "NORTH BAY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-22"
+  },
+  "NY/50419": {
+   "stamp": "p08xgv",
+   "fdid": "33027",
+   "name": "ORISKANY FALLS VOLUNTEER FIRE DEPARTMENT / ORISKANY FALLS AMBULANCE SERVICE",
+   "contact": "2008-07-23"
+  },
+  "OH/30174": {
+   "stamp": "1b249fi",
+   "fdid": "31003",
+   "name": "AMBERLEY VILLAGE POLICE AND FIRE DEPARTMENT",
+   "contact": "2008-05-15",
+   "neris": {
+    "id": "FD39061197S000",
+    "oid": 6915,
+    "text": true,
+    "same": false
+   }
+  },
+  "OH/30175": {
+   "stamp": "6rxph6",
+   "fdid": "02213",
+   "name": "CAIRO FIRE DEPARTMENT",
+   "contact": "2008-01-09"
+  },
+  "OH/30189": {
+   "stamp": "19u3gr9",
+   "fdid": "68001",
+   "name": "CAMDEN-SOMERS TOWNSHIP FIRE AND RESCUE",
+   "contact": "2008-01-11",
+   "neris": {
+    "id": "FD39135462S000",
+    "oid": 7517,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/30247": {
+   "stamp": "1ryveps",
+   "fdid": "29113",
+   "name": "NEW JASPER FIRE/EMERGENCY MEDICAL SERVICES DEPARTMENT",
+   "contact": "2005-09-02",
+   "neris": {
+    "id": "FD39057341S000",
+    "oid": 63145,
+    "text": true,
+    "same": false
+   }
+  },
+  "OH/30331": {
+   "stamp": "euk5mk",
+   "fdid": "14007",
+   "name": "MARTINSVILLE FIRE DEPARTMENT",
+   "contact": "2008-05-16"
+  },
+  "OH/30358": {
+   "stamp": "jkq273",
+   "fdid": "11207",
+   "name": "NORTH EAST CHAMPAIGN COUNTY FIRE/EMERGENCY MEDICAL SERVICES DISTRICT",
+   "contact": "2005-09-01"
+  },
+  "OH/30714": {
+   "stamp": "9p5xl0",
+   "fdid": "12115",
+   "name": "PIKE TOWNSHIP FIRE AND RESCUE",
+   "contact": "2008-01-08",
+   "neris": {
+    "id": "FD39023476S000",
+    "oid": 29827,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/30717": {
+   "stamp": "3mikmo",
+   "fdid": "12105",
+   "name": "PITCHIN VILLAGE FIRE DEPARTMENT",
+   "contact": "2008-01-10",
+   "neris": {
+    "id": "FD39023806S000",
+    "oid": 42442,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/30905": {
+   "stamp": "11kfrhb",
+   "fdid": "68005",
+   "name": "EATON FIRE DIVISION STATION 1",
+   "contact": "2008-01-30",
+   "neris": {
+    "id": "FD39135130S000",
+    "oid": 30710,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/30994": {
+   "stamp": "9v81du|31089",
+   "fdid": "31089",
+   "name": "SHARONVILLE FIRE DEPARTMENT STATION 86",
+   "contact": "2008-01-10",
+   "neris": {
+    "id": "FD39061479S000",
+    "oid": 5277,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/31022": {
+   "stamp": "an56fn",
+   "fdid": "12111",
+   "name": "MAD RIVER TOWNSHIP FIRE AND EMERGENCY MEDICAL SERVICES",
+   "contact": "2007-02-20",
+   "neris": {
+    "id": "FD39023951S000",
+    "oid": 27348,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/31033": {
+   "stamp": "jxr9oh",
+   "fdid": "05125",
+   "name": "WATERLOO VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-01-16"
+  },
+  "OH/31047": {
+   "stamp": "1w7zgyq",
+   "fdid": "05203",
+   "name": "AMES-BERN TOWNSHIP VOLUNTEER FIRE DEPARTMENT - AMESVILLE",
+   "contact": "2008-01-16",
+   "neris": {
+    "id": "FD39009814S000",
+    "oid": 21152,
+    "text": false,
+    "same": false
+   }
+  },
+  "OH/31057": {
+   "stamp": "gq8crd",
+   "fdid": "24003",
+   "name": "BLOOMINGTON JOINT FIRE DISTRICT STATION 400",
+   "contact": "2008-05-14"
+  },
+  "OH/31078": {
+   "stamp": "1uwj4bz",
+   "fdid": "70111",
+   "name": "BELLVILLE-JEFFERSON TOWNSHIP FIRE DEPARTMENT",
+   "contact": "2008-05-20"
+  },
+  "OH/31084": {
+   "stamp": "hqg6w6",
+   "fdid": "65021",
+   "name": "WILLIAMSPORT DEERCREEK TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-16"
+  },
+  "OH/31108": {
+   "stamp": "1s5tvx9",
+   "fdid": "77023",
+   "name": "LAKEMORE FIRE DEPARTMENT",
+   "contact": "2008-01-15"
+  },
+  "OH/31133": {
+   "stamp": "xftgp0",
+   "fdid": "34009",
+   "name": "FREEPORT VOLUNTEER FIRE AND EMERGENCY MEDICAL SERVICES",
+   "contact": "2005-09-28",
+   "neris": {
+    "id": "FD39067997S000",
+    "oid": 6102,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/31207": {
+   "stamp": "1txapms",
+   "fdid": "60248",
+   "name": "LICKING TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-16",
+   "neris": {
+    "id": "FD39119391S000",
+    "oid": 48349,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/31208": {
+   "stamp": "14txbfb",
+   "fdid": "60149",
+   "name": "DUNCAN FALLS FIRE DEPARTMENT - WAYNE TOWNSHIP",
+   "contact": "2008-05-16"
+  },
+  "OH/31212": {
+   "stamp": "11271kr",
+   "fdid": "51129",
+   "name": "WALDO FIREFIGHTERS ASSOCIATION",
+   "contact": "2008-01-17"
+  },
+  "OH/31362": {
+   "stamp": "wdxd8y",
+   "fdid": "25055",
+   "name": "WESTERVILLE FIRE DEPARTMENT STATION 111- HEADQUARTERS",
+   "contact": "2008-05-15",
+   "neris": {
+    "id": "FD39049181S001",
+    "oid": 34988,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/31382": {
+   "stamp": "hy65pg",
+   "fdid": "21215",
+   "name": "BERKSHIRE-SUNBURY-TRENTON-GALENA FIRE DISTRICT STATION 350",
+   "contact": "2008-05-15"
+  },
+  "OH/31406": {
+   "stamp": "7iav5q",
+   "fdid": "85013",
+   "name": "FREDERICKSBURG FIRE DEPARTMENT",
+   "contact": "2008-05-22"
+  },
+  "OH/31411": {
+   "stamp": "9xbijk",
+   "fdid": "60247",
+   "name": "WASHINGTON TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-01-11"
+  },
+  "OH/31452": {
+   "stamp": "5v85sz",
+   "fdid": "70205",
+   "name": "CASS BLOOMING GROVE AND SHILOH FIRE DEPARTMENT",
+   "contact": "2008-05-19",
+   "neris": {
+    "id": "FD39139339S000",
+    "oid": 62163,
+    "text": true,
+    "same": false
+   }
+  },
+  "OH/31589": {
+   "stamp": "i6c9r",
+   "fdid": "67107",
+   "name": "EDINBURG FIRE DEPARTMENT",
+   "contact": "2008-01-11",
+   "neris": {
+    "id": "FD39133841S000",
+    "oid": 54018,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/31600": {
+   "stamp": "1qira8s",
+   "fdid": "73129",
+   "name": "VERNON TOWNSHIP FIRE STATION 1",
+   "contact": "2008-01-16",
+   "neris": {
+    "id": "FD39145675S000",
+    "oid": 2313,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/31700": {
+   "stamp": "1lw9gfb|76007",
+   "fdid": "76007",
+   "name": "CANAL FULTON FIRE DEPARTMENT STATION 1",
+   "contact": "2008-01-17"
+  },
+  "OH/31711": {
+   "stamp": "bj3t1h",
+   "fdid": "58205",
+   "name": "M AND M FIRE AND EMERGENCY MEDICAL SERVICES DEPARTMENT",
+   "contact": "2005-08-25"
+  },
+  "OH/31713": {
+   "stamp": "13zke1e",
+   "fdid": "34007",
+   "name": "DEERSVILLE FIRE AND EMERGENCY MEDICAL SERVICES DEPARTMENT",
+   "contact": "2005-09-28"
+  },
+  "OH/31733": {
+   "stamp": "190tkr9",
+   "fdid": "58121",
+   "name": "PENNSVILLE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-01-25"
+  },
+  "OH/31737": {
+   "stamp": "3d0sdz",
+   "fdid": "37107",
+   "name": "GOOD HOPE TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-01-10"
+  },
+  "OH/32600": {
+   "stamp": "1xkghzs",
+   "fdid": "35003",
+   "name": "FLORIDA-FLATROCK TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-16"
+  },
+  "OH/32601": {
+   "stamp": "1i2qwwh",
+   "fdid": "28127",
+   "name": "RUSSELL TOWNSHIP FIRE DEPARTMENT",
+   "contact": "2008-05-16"
+  },
+  "OH/32621": {
+   "stamp": "6myin0",
+   "fdid": "67103",
+   "name": "CHARLESTOWN TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-16"
+  },
+  "OH/32628": {
+   "stamp": "l0grrs",
+   "fdid": "62201",
+   "name": "CARROLL TOWNSHIP EMERGENCY MEDICAL AND FIRE SERVICES",
+   "contact": "2008-05-19",
+   "neris": {
+    "id": "FD39123693S000",
+    "oid": 3057,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/32949": {
+   "stamp": "1fi0ha4",
+   "fdid": "35001",
+   "name": "DESHLER FIRE DEPARTMENT",
+   "contact": "2008-05-16",
+   "neris": {
+    "id": "FD39069411S000",
+    "oid": 60673,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/32982": {
+   "stamp": "19kq25s",
+   "fdid": "74009",
+   "name": "FOSTORIA FIRE AND EMERGENCY MEDICAL SERVICES DEPARTMENT",
+   "contact": "2008-08-27",
+   "neris": {
+    "id": "FD39147450S000",
+    "oid": 3930,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/33884": {
+   "stamp": "k7llrs",
+   "fdid": "22009",
+   "name": "HURON DIVISION OF FIRE",
+   "contact": "2008-05-14",
+   "neris": {
+    "id": "FD39043176S000",
+    "oid": 12130,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/34124": {
+   "stamp": "ygr7mi",
+   "fdid": "72011",
+   "name": "GIBSONBURG VOLUNTEER FIRE AND FIRST RESPONDERS",
+   "contact": "2005-09-29",
+   "neris": {
+    "id": "FD39143742S000",
+    "oid": 4039,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/34171": {
+   "stamp": "ewofox",
+   "fdid": "86111",
+   "name": "KUNKLE FIRE DEPARTMENT",
+   "contact": "2007-02-20"
+  },
+  "OH/34255": {
+   "stamp": "1evixc7",
+   "fdid": "78133",
+   "name": "MECCA TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-01-15",
+   "neris": {
+    "id": "FD39155024S000",
+    "oid": 6698,
+    "text": true,
+    "same": true
+   }
+  },
+  "OH/35506": {
+   "stamp": "1biaryd",
+   "fdid": "78125",
+   "name": "JOHNSTON VOLUNTEER FIRE DEPARTMENT STATION 29",
+   "contact": "2008-05-19"
+  },
+  "OH/36464": {
+   "stamp": "1o9yno6",
+   "fdid": "07237",
+   "name": "POWHATAN FIRE AND EMERGENCY MEDICAL SERVICES STATION 33",
+   "contact": "2008-01-08",
+   "neris": {
+    "id": "FD39013691S000",
+    "oid": 8324,
+    "text": true,
+    "same": true
+   }
+  },
+  "OK/11296": {
+   "stamp": "1hfd72b",
+   "fdid": "36011",
+   "name": "RANCH DRIVE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-29",
+   "neris": {
+    "id": "FD40071576S000",
+    "oid": 8511,
+    "text": true,
+    "same": true
+   }
+  },
+  "OK/12698": {
+   "stamp": "wsg7l8|19010",
+   "fdid": "19010",
+   "name": "OLIVE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-27"
+  },
+  "OK/21289": {
+   "stamp": "1d8phvu|46002",
+   "fdid": "46002",
+   "name": "CHOUTEAU FIRE DEPARTMENT",
+   "contact": "2008-05-30"
+  },
+  "OK/21387": {
+   "stamp": "1euuxxu",
+   "fdid": "21007",
+   "name": "WEST SILOAM SPRINGS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-18"
+  },
+  "OR/1965": {
+   "stamp": "13ftqjt",
+   "fdid": "00161",
+   "name": "HILLSBORO FIRE AND RESCUE STATION 1 - DOWNTOWN/MAIN STATION",
+   "contact": "2008-05-12",
+   "neris": {
+    "id": "FD41067380S015",
+    "oid": 37513,
+    "text": true,
+    "same": false
+   },
+   "usfa": {
+    "row": 3288,
+    "same": false
+   }
+  },
+  "OR/1974": {
+   "stamp": "h67pxx",
+   "fdid": "00126",
+   "name": "GASTON RURAL FIRE PROTECTION DISTRICT",
+   "contact": "2008-03-13"
+  },
+  "OR/2555": {
+   "stamp": "1a0sf2b",
+   "fdid": "00003",
+   "name": "ADRIAN FIRE DEPARTMENT",
+   "contact": "2008-03-17"
+  },
+  "PA/34465": {
+   "stamp": "wcasbt",
+   "fdid": "20007",
+   "name": "CONNEAUT LAKE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-27",
+   "neris": {
+    "id": "FD42039184S000",
+    "oid": 50051,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/35256": {
+   "stamp": "8t5f7o",
+   "fdid": "20021",
+   "name": "SPRINGBORO VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-30",
+   "neris": {
+    "id": "FD42039476S000",
+    "oid": 65831,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/35263": {
+   "stamp": "dfb391",
+   "fdid": "20009",
+   "name": "EAST MEAD VOLUNTEER FIRE COMPANY 1 AND RELIEF ASSOCIATION",
+   "contact": "2008-07-01",
+   "neris": {
+    "id": "FD42039198S000",
+    "oid": 24820,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/35355": {
+   "stamp": "owzy26|20022",
+   "fdid": "20022",
+   "name": "SPARTANSBURG VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-30"
+  },
+  "PA/35364": {
+   "stamp": "1s3rabd",
+   "fdid": "25700",
+   "name": "GREENFIELD TOWNSHIP VOLUNTEER FIRE COMPANY STATION 70",
+   "contact": "2008-07-07",
+   "neris": {
+    "id": "FD42049984S000",
+    "oid": 10443,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/35369": {
+   "stamp": "fnb0t1",
+   "fdid": "25280",
+   "name": "LAWRENCE PARK FIRE DEPARTMENT STATION 28",
+   "contact": "2008-07-07",
+   "neris": {
+    "id": "FD42049253S000",
+    "oid": 4737,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/35376": {
+   "stamp": "1u1pwqr",
+   "fdid": "40018",
+   "name": "FAIRMOUNT TOWNSHIP VOLUNTEER FIRE AND AMBULANCE",
+   "contact": "2008-06-27",
+   "neris": {
+    "id": "FD42079484S000",
+    "oid": 1466,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/35593": {
+   "stamp": "1akh3sj",
+   "fdid": "42020",
+   "name": "HAMLIN TOWNSHIP VOLUNTEER FIRE DEPARTMENT STATION 1",
+   "contact": "2007-02-27"
+  },
+  "PA/36292": {
+   "stamp": "k00pg",
+   "fdid": "02244",
+   "name": "GROVETON VOLUNTEER FIRE DEPARTMENT STATION 244",
+   "contact": "2008-06-17",
+   "neris": {
+    "id": "FD42003436S000",
+    "oid": 40511,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36310": {
+   "stamp": "x3reqd",
+   "fdid": "02103",
+   "name": "AVALON VOLUNTEER FIRE COMPANY",
+   "contact": "2007-02-23",
+   "neris": {
+    "id": "FD42003286S000",
+    "oid": 49670,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/36395": {
+   "stamp": "6x300u",
+   "fdid": "30066",
+   "name": "RICES LANDING VOLUNTEER FIRE DEPARTMENT INCORPORATED AND AMBULANCE SERVICE",
+   "contact": "2008-06-18"
+  },
+  "PA/36406": {
+   "stamp": "1y1xtqa",
+   "fdid": "02184",
+   "name": "LINCOLN VOLUNTEER FIRE AND RESCUE COMPANY 1",
+   "contact": "2008-06-18",
+   "neris": {
+    "id": "FD42003752S000",
+    "oid": 55600,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36581": {
+   "stamp": "ip3e1j|02255",
+   "fdid": "02255",
+   "name": "BOWER HILL VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-17",
+   "neris": {
+    "id": "FD42003427S000",
+    "oid": 45724,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/36614": {
+   "stamp": "1g90vhn",
+   "fdid": "63032",
+   "name": "SOUTH FRANKLIN VOLUNTEER FIRE DEPARTMENT STATION 32",
+   "contact": "2008-07-14",
+   "neris": {
+    "id": "FD42125328S001",
+    "oid": 19313,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36617": {
+   "stamp": "3kbc1i",
+   "fdid": "63043",
+   "name": "NORTH FRANKLIN VOLUNTEER FIRE COMPANY STATION 43 - MAIN STATION",
+   "contact": "2008-07-11",
+   "neris": {
+    "id": "FD42125458S002",
+    "oid": 23920,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36637": {
+   "stamp": "14761oy",
+   "fdid": "63021",
+   "name": "BURGETTSTOWN VOLUNTEER FIRE COMPANY STATION 21",
+   "contact": "2008-07-15",
+   "neris": {
+    "id": "FD42125557S000",
+    "oid": 38424,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/36675": {
+   "stamp": "pmvloy",
+   "fdid": "65091",
+   "name": "DRY RIDGE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-08",
+   "form": "spacing"
+  },
+  "PA/36693": {
+   "stamp": "11m44w9|04063",
+   "fdid": "04063",
+   "name": "BRIGHTON TOWNSHIP VOLUNTEER FIRE DEPARTMENT STATION 63",
+   "contact": "2008-06-19"
+  },
+  "PA/36696": {
+   "stamp": "r80w8g",
+   "fdid": "65045",
+   "name": "WILPEN LIGONIER TOWNSHIP VOLUNTEER FIRE DEPARTMENT 2",
+   "contact": "2008-07-10",
+   "neris": {
+    "id": "FD42129222S000",
+    "oid": 51430,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36721": {
+   "stamp": "ogjuni",
+   "fdid": "33030",
+   "name": "PUNXSUTAWNEY FIRE DEPARTMENT - ELK RUN VOLUNTEER FIRE COMPANY",
+   "contact": "2008-06-17",
+   "neris": {
+    "id": "FD42065312S000",
+    "oid": 56537,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36750": {
+   "stamp": "gsu7g7",
+   "fdid": "02249",
+   "name": "QUAILL DISTRICT FIREMENS ASSOCIATION STATION 249",
+   "contact": "2008-06-24"
+  },
+  "PA/36786": {
+   "stamp": "rmp0ta",
+   "fdid": "02155",
+   "name": "FORWARD TOWNSHIP VOLUNTEER FIRE COMPANY",
+   "contact": "2008-06-27",
+   "neris": {
+    "id": "FD42003626S000",
+    "oid": 34513,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/36796": {
+   "stamp": "13uaqp7",
+   "fdid": "04035",
+   "name": "RACCOON TOWNSHIP INDEPENDENT VOLUNTEER FIRE DEPARTMENT 1 STATION 35",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD42007049S000",
+    "oid": 21976,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36801": {
+   "stamp": "162hhtp",
+   "fdid": "04039",
+   "name": "OHIOVILLE BOROUGH VOLUNTEER FIRE DEPARTMENT HEADQUARTERS STATION 39",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD42007976S000",
+    "oid": 28434,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36802": {
+   "stamp": "1cpfp77",
+   "fdid": "04013",
+   "name": "NORTH SEWICKLEY FIRE DEPARTMENT 1 STATION 13",
+   "contact": "2008-06-20",
+   "neris": {
+    "id": "FD42007948S000",
+    "oid": 3597,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36843": {
+   "stamp": "yplk61",
+   "fdid": "02185",
+   "name": "MARSHALL TOWNSHIP VOLUNTEER FIRE COMPANY 1 STATION 185",
+   "contact": "2008-06-27",
+   "neris": {
+    "id": "FD42003081S001",
+    "oid": 21702,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36935": {
+   "stamp": "464ple",
+   "fdid": "37012",
+   "name": "SHENANGO TOWNSHIP VOLUNTEER FIRE DEPARTMENT STATION 1 - HEADQUARTERS",
+   "contact": "2008-06-19",
+   "neris": {
+    "id": "FD42073927S000",
+    "oid": 36263,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36945": {
+   "stamp": "4k7z6e",
+   "fdid": "11029",
+   "name": "WEST TAYLOR VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-02",
+   "neris": {
+    "id": "FD42021864S000",
+    "oid": 1462,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36979": {
+   "stamp": "1el9n28",
+   "fdid": "26045",
+   "name": "BULLSKIN TOWNSHIP VOLUNTEER FIRE DEPARTMENT STATION 1-45",
+   "contact": "2008-07-02",
+   "neris": {
+    "id": "FD42051515S000",
+    "oid": 23657,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/36987": {
+   "stamp": "10p0p8q",
+   "fdid": "11005",
+   "name": "FRANKLIN VOLUNTEER FIRE COMPANY",
+   "contact": "2008-07-03"
+  },
+  "PA/37032": {
+   "stamp": "15ucypk",
+   "fdid": "10033",
+   "name": "SLIPPERY ROCK VOLUNTEER FIRE AND RESCUE COMPANY STATION 33 / 52",
+   "contact": "2008-06-30"
+  },
+  "PA/37117": {
+   "stamp": "1geow1g",
+   "fdid": "04048",
+   "name": "HARMONY TOWNSHIP VOLUNTEER FIREMEN INCORPORATED STATION 48",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD42007074S000",
+    "oid": 27234,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/37272": {
+   "stamp": "1i7aiev",
+   "fdid": "02212",
+   "name": "CRESTAS TERRACE VOLUNTEER FIRE DEPARTMENT STATION 212",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD42003646S000",
+    "oid": 14857,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/37279": {
+   "stamp": "1qevsfm",
+   "fdid": "07300",
+   "name": "ALTOONA FIRE DEPARTMENT STATION 1 - HEADQUARTERS",
+   "contact": "2008-06-19",
+   "neris": {
+    "id": "FD42013929S004",
+    "oid": 65601,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/37408": {
+   "stamp": "410w0v",
+   "fdid": "22030",
+   "name": "CITIZENS FIRE COMPANY 1 OF PENBROOK",
+   "contact": "2008-07-01"
+  },
+  "PA/37552": {
+   "stamp": "1igiof4",
+   "fdid": "31021",
+   "name": "TROUGH CREEK VOLUNTEER FIRE COMPANY 21",
+   "contact": "2008-06-18"
+  },
+  "PA/37556": {
+   "stamp": "1sq5ciu",
+   "fdid": "31011",
+   "name": "SHAVERS CREEK VOLUNTEER FIRE COMPANY 11",
+   "contact": "2008-06-26",
+   "neris": {
+    "id": "FD42061587S000",
+    "oid": 55180,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/37567": {
+   "stamp": "1e3olqv",
+   "fdid": "21048",
+   "name": "UPPER FRANKFORD TOWNSHIP VOLUNTEER FIRE COMPANY STATION 48",
+   "contact": "2008-07-03",
+   "neris": {
+    "id": "FD42041760S000",
+    "oid": 37810,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/37585": {
+   "stamp": "1ibs6zf",
+   "fdid": "36067",
+   "name": "ROHRERSTOWN COMMUNITY FIRE COMPANY STATION 6-7",
+   "contact": "2008-06-24",
+   "neris": {
+    "id": "FD42071157S000",
+    "oid": 26885,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/37916": {
+   "stamp": "66wjsj",
+   "fdid": "36011",
+   "name": "ADAMSTOWN FIRE COMPANY 1 STATION 1-1",
+   "contact": "2008-06-20"
+  },
+  "PA/37962": {
+   "stamp": "1n8qm05",
+   "fdid": "36042",
+   "name": "GAP FIRE COMPANY",
+   "contact": "2008-06-19",
+   "neris": {
+    "id": "FD42071443S000",
+    "oid": 19608,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/38007": {
+   "stamp": "n0ssaj",
+   "fdid": "44024",
+   "name": "BELLEVILLE FIRE COMPANY STATION 24",
+   "contact": "2008-06-26",
+   "neris": {
+    "id": "FD42087975S000",
+    "oid": 13605,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/38046": {
+   "stamp": "rt0h5n",
+   "fdid": "06064",
+   "name": "WEST READING FIRE COMPANY 1",
+   "contact": "2008-06-23"
+  },
+  "PA/38054": {
+   "stamp": "1oss1km",
+   "fdid": "36711",
+   "name": "RHEEMS FIRE COMPANY 1 STATION 7-11",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD42071894S001",
+    "oid": 62179,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/38055": {
+   "stamp": "ezfnhe",
+   "fdid": "36018",
+   "name": "REINHOLDS FIRE COMPANY STATION 1-8",
+   "contact": "2008-06-19",
+   "neris": {
+    "id": "FD42071795S000",
+    "oid": 14213,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/38060": {
+   "stamp": "1rbiyqy",
+   "fdid": "36015",
+   "name": "PIONEER STEAM FIRE ENGINE COMPANY STATION 1-5",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD42071034S000",
+    "oid": 6214,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/38061": {
+   "stamp": "1tlmc5l",
+   "fdid": "36710",
+   "name": "PIONEER FIRE COMPANY 1 STATION 7-10",
+   "contact": "2008-06-23"
+  },
+  "PA/38062": {
+   "stamp": "1gmuajs",
+   "fdid": "36028",
+   "name": "PENRYN FIRE COMPANY 1 STATION 2-8",
+   "contact": "2008-06-24"
+  },
+  "PA/38068": {
+   "stamp": "cg7li5",
+   "fdid": "36714",
+   "name": "MOUNT JOY TOWNSHIP FOREST FIRE CREW STATION 7-14",
+   "contact": "2008-06-23"
+  },
+  "PA/38078": {
+   "stamp": "1fudj0s",
+   "fdid": "36039",
+   "name": "LIBERTY FIRE COMPANY STATION 391 - EAST STATION",
+   "contact": "2008-06-19"
+  },
+  "PA/38121": {
+   "stamp": "14mcgqx",
+   "fdid": "22216",
+   "name": "FISHERVILLE VOLUNTEER FIRE COMPANY 1",
+   "contact": "2008-07-02",
+   "neris": {
+    "id": "FD42043377S000",
+    "oid": 46746,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/38156": {
+   "stamp": "yio4ma",
+   "fdid": "21030",
+   "name": "HAMPDEN TOWNSHIP VOLUNTEER FIRE COMPANY STATION 30-2",
+   "contact": "2008-07-01"
+  },
+  "PA/38211": {
+   "stamp": "3muyzu",
+   "fdid": "50001",
+   "name": "BLAIN FIRE COMPANY / BLAIN AMBULANCE ASSOCIATION",
+   "contact": "2008-06-27"
+  },
+  "PA/38221": {
+   "stamp": "1kvxzej",
+   "fdid": "67003",
+   "name": "THOMASVILLE FIRE COMPANY STATION 3",
+   "contact": "2008-07-10"
+  },
+  "PA/38228": {
+   "stamp": "d3yo8h",
+   "fdid": "01002",
+   "name": "FAIRFIELD FIRE AND EMERGENCY MEDICAL SERVICES",
+   "contact": "2008-06-17"
+  },
+  "PA/38650": {
+   "stamp": "1dwzyfc",
+   "fdid": "54143",
+   "name": "GOOD WILL HOSE COMPANY 1",
+   "contact": "2008-07-01",
+   "neris": {
+    "id": "FD42107077S000",
+    "oid": 31388,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/46857": {
+   "stamp": "inzyat",
+   "fdid": "23057",
+   "name": "UPLAND FIRE COMPANY STATION 57",
+   "contact": "2008-07-09"
+  },
+  "PA/47201": {
+   "stamp": "103s0ui",
+   "fdid": "48023",
+   "name": "SAFETY FIRST VOLUNTEER FIRE COMPANY",
+   "contact": "2007-02-26"
+  },
+  "PA/47313": {
+   "stamp": "1bdre0d",
+   "fdid": "46228",
+   "name": "ORELAND VOLUNTEER FIRE COMPANY 700",
+   "contact": "2007-02-26"
+  },
+  "PA/47331": {
+   "stamp": "1415661",
+   "fdid": "09037",
+   "name": "UNION VOLUNTEER FIRE COMPANY STATION 37",
+   "contact": "2008-06-30"
+  },
+  "PA/47370": {
+   "stamp": "1ty7x3w|13019",
+   "fdid": "13019",
+   "name": "LEHIGH AND LAUSANNE RURAL VOLUNTEER FIRE COMPANY",
+   "contact": "2008-06-27"
+  },
+  "PA/47389": {
+   "stamp": "1oagh1y",
+   "fdid": "39015",
+   "name": "MACUNGIE FIRE COMPANY 1 STATION 15",
+   "contact": "2008-06-24"
+  },
+  "PA/47415": {
+   "stamp": "159o465",
+   "fdid": "46232",
+   "name": "SPRING MILL FIRE COMPANY",
+   "contact": "2008-06-24",
+   "neris": {
+    "id": "FD42091404S000",
+    "oid": 3488,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/47421": {
+   "stamp": "1owgmax",
+   "fdid": "46429",
+   "name": "ABINGTON TOWNSHIP FIRE DEPARTMENT / EDGE HILL FIRE COMPANY",
+   "contact": "2008-06-23"
+  },
+  "PA/47427": {
+   "stamp": "1aakk5x",
+   "fdid": "46183",
+   "name": "PENNSBURG FIRE COMPANY",
+   "contact": "2008-06-24"
+  },
+  "PA/47438": {
+   "stamp": "gw8pb",
+   "fdid": "46189",
+   "name": "NEW HANOVER FIRE COMPANY",
+   "contact": "2008-06-20",
+   "neris": {
+    "id": "FD42091228S001",
+    "oid": 52993,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/47473": {
+   "stamp": "16imocb",
+   "fdid": "48054",
+   "name": "EAST LAWN VOLUNTEER FIRE COMPANY 1 STATION 54",
+   "contact": "2008-07-01",
+   "neris": {
+    "id": "FD42095193S000",
+    "oid": 4760,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/47479": {
+   "stamp": "9pznf5",
+   "fdid": "06001",
+   "name": "MOUNT PENN FIRE COMPANY",
+   "contact": "2008-06-25"
+  },
+  "PA/47513": {
+   "stamp": "nwnvlb",
+   "fdid": "23008",
+   "name": "PROSPECT PARK FIRE COMPANY STATION 8",
+   "contact": "2008-07-07"
+  },
+  "PA/47539": {
+   "stamp": "1es54sn",
+   "fdid": "39013",
+   "name": "LOWER MILFORD TOWNSHIP FIRE COMPANY 1 STATION 13 / LOWER MILFORD AMBULANCE CORPS STATION 65",
+   "contact": "2008-06-25",
+   "neris": {
+    "id": "FD42077762S000",
+    "oid": 26220,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/47541": {
+   "stamp": "1ohogoq",
+   "fdid": "09033",
+   "name": "TULLYTOWN FIRE COMPANY STATION 33",
+   "contact": "2008-06-23",
+   "neris": {
+    "id": "FD42017651S001",
+    "oid": 22908,
+    "text": false,
+    "same": false
+   }
+  },
+  "PA/47545": {
+   "stamp": "bs0djz",
+   "fdid": "09056",
+   "name": "RICHLAND TOWNSHIP FIRE AND RESCUE STATION 56",
+   "contact": "2008-06-26",
+   "neris": {
+    "id": "FD42017912S000",
+    "oid": 27733,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/47552": {
+   "stamp": "1kype4b",
+   "fdid": "39033",
+   "name": "HANOVER-LEHIGH COUNTY VOLUNTEER FIRE AND RESCUE STATION 33",
+   "contact": "2008-06-26",
+   "neris": {
+    "id": "FD42077588S000",
+    "oid": 48573,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/47556": {
+   "stamp": "1ba0cl0",
+   "fdid": "39005",
+   "name": "COPLAY FIRE COMPANY 1 STATION 5",
+   "contact": "2008-06-24",
+   "neris": {
+    "id": "FD42077148S000",
+    "oid": 19053,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/47563": {
+   "stamp": "ju1f0j",
+   "fdid": "39011",
+   "name": "GREENAWALDS FIRE AND RESCUE STATION 11",
+   "contact": "2008-06-25",
+   "neris": {
+    "id": "FD42077088S000",
+    "oid": 4860,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/47605": {
+   "stamp": "1uoobxy",
+   "fdid": "06045",
+   "name": "FLEETWOOD VOLUNTEER FIRE COMPANY AND AMBULANCE SERVICE",
+   "contact": "2008-06-20",
+   "neris": {
+    "id": "FD42011877S000",
+    "oid": 10581,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/47764": {
+   "stamp": "1mxencr|23051",
+   "fdid": "23051",
+   "name": "SOUTH MEDIA FIRE COMPANY STATION 51",
+   "contact": "2008-07-07"
+  },
+  "PA/47765": {
+   "stamp": "ddjy1c",
+   "fdid": "23038",
+   "name": "OAKMONT FIRE COMPANY STATION 38",
+   "contact": "2008-07-03",
+   "neris": {
+    "id": "FD42045231S000",
+    "oid": 21951,
+    "text": true,
+    "same": true
+   }
+  },
+  "PA/47915": {
+   "stamp": "yaw5s",
+   "fdid": "39003",
+   "name": "CETRONIA FIRE DEPARTMENT STATION 3",
+   "contact": "2007-02-23",
+   "neris": {
+    "id": "FD42077273S000",
+    "oid": 21438,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/49516": {
+   "stamp": "xtqql8",
+   "fdid": "52039",
+   "name": "WESTFALL VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-30",
+   "neris": {
+    "id": "FD42103406S000",
+    "oid": 32343,
+    "text": true,
+    "same": false
+   }
+  },
+  "PA/49824": {
+   "stamp": "8yo4zc|52026",
+   "fdid": "52026",
+   "name": "DINGMAN TOWNSHIP VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-06-30"
+  },
+  "PA/50032": {
+   "stamp": "hn6n38",
+   "fdid": "35006",
+   "name": "DUNMORE FIRE DEPARTMENT - HEADQUARTERS",
+   "contact": "2008-06-20"
+  },
+  "RI/51946": {
+   "stamp": "7ngi49",
+   "fdid": "00304",
+   "name": "OAKLAND-MAPLEVILLE FIRE DEPARTMENT STATION 1",
+   "contact": "2007-01-02"
+  },
+  "RI/52420": {
+   "stamp": "183ogkp",
+   "fdid": "01101",
+   "name": "EXETER FIRE DEPARTMENT 1 STATION 1",
+   "contact": "2007-02-12",
+   "neris": {
+    "id": "FD44009041S000",
+    "oid": 36736,
+    "text": true,
+    "same": false
+   }
+  },
+  "SC/42942": {
+   "stamp": "1cc1vy9",
+   "fdid": "42324",
+   "name": "NORTH SPARTANBURG FIRE AND EMERGENCY SERVICES DISTRICT - HEADQUARTERS",
+   "contact": "2008-03-21"
+  },
+  "SC/43016": {
+   "stamp": "j405x0",
+   "fdid": "23233",
+   "name": "CLEAR SPRINGS FIRE AND RESCUE DEPARTMENT STATION 1 - HEADQUARTERS",
+   "contact": "2008-03-12"
+  },
+  "SC/43034": {
+   "stamp": "mkedh3",
+   "fdid": "39305",
+   "name": "LIBERTY FIRE DEPARTMENT",
+   "contact": "2008-03-21",
+   "neris": {
+    "id": "FD45077738S000",
+    "oid": 29297,
+    "text": true,
+    "same": true
+   }
+  },
+  "SC/43054": {
+   "stamp": "17kynwe",
+   "fdid": "42130",
+   "name": "SPARTANBURG CITY FIRE DEPARTMENT - CENTRAL STATION - HEADQUARTERS",
+   "contact": "2008-03-21"
+  },
+  "SC/43075": {
+   "stamp": "19vri3e",
+   "fdid": "42216",
+   "name": "HILLTOP FIRE DISTRICT",
+   "contact": "2008-05-12"
+  },
+  "SC/43097": {
+   "stamp": "t89zd8",
+   "fdid": "04205",
+   "name": "ANDERSON COUNTY FIRE PROTECTION - DOUBLE SPRINGS STATION 5",
+   "contact": "2008-02-27",
+   "neris": {
+    "id": "FD45007422S000",
+    "oid": 34056,
+    "text": false,
+    "same": false
+   }
+  },
+  "SC/43103": {
+   "stamp": "1g68064",
+   "fdid": "04203",
+   "name": "ANDERSON COUNTY FIRE PROTECTION - HOMELAND PARK STATION 3",
+   "contact": "2008-02-28"
+  },
+  "SC/43105": {
+   "stamp": "nj9co0",
+   "fdid": "36204",
+   "name": "NEWBERRY COUNTY RURAL FIRE CONTROL STATION 4 - POMARIA",
+   "contact": "2008-03-20",
+   "neris": {
+    "id": "FD45071213S005",
+    "oid": 30299,
+    "text": true,
+    "same": false
+   }
+  },
+  "SC/43163": {
+   "stamp": "184lhf7|46210",
+   "fdid": "46210",
+   "name": "MCCONNELLS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-03-31"
+  },
+  "SC/43354": {
+   "stamp": "nosn20",
+   "fdid": "30221",
+   "name": "WATT MILLS FIRE DEPARTMENT",
+   "contact": "2008-04-17",
+   "neris": {
+    "id": "FD45059713S026",
+    "oid": 36661,
+    "text": true,
+    "same": false
+   }
+  },
+  "SC/43394": {
+   "stamp": "1fwnulw|30205",
+   "fdid": "30205",
+   "name": "HICKORY TAVERN FIRE DEPARTMENT",
+   "contact": "2008-03-31"
+  },
+  "SC/43737": {
+   "stamp": "1u1m5od",
+   "fdid": "02209",
+   "name": "GRANITEVILLE-VAUCLUSE-WARRENVILLE VOLUNTEER FIRE DEPARTMENT - HEADQUARTERS",
+   "contact": "2008-02-27",
+   "neris": {
+    "id": "FD45003978S001",
+    "oid": 6605,
+    "text": true,
+    "same": false
+   }
+  },
+  "SC/44118": {
+   "stamp": "39hpgy",
+   "fdid": "08315",
+   "name": "MONCKS CORNER CITY FIRE DEPARTMENT",
+   "contact": "2008-03-07",
+   "neris": {
+    "id": "FD45015481S002",
+    "oid": 1967,
+    "text": true,
+    "same": false
+   }
+  },
+  "SC/44498": {
+   "stamp": "1killu9|13209",
+   "fdid": "13209",
+   "name": "RUBY-MOUNT CROGHAN VOLUNTEER FIRE DEPARTMENT STATION 1",
+   "contact": "2008-05-09",
+   "usfa": {
+    "row": 6109,
+    "same": false
+   }
+  },
+  "SC/44547": {
+   "stamp": "1rs01oa",
+   "fdid": "28211",
+   "name": "KERSHAW COUNTY FIRE SERVICE STATION 17 - SHEPARD FIRE DEPARTMENT",
+   "contact": "2008-03-14"
+  },
+  "SC/45182": {
+   "stamp": "btj3p1",
+   "fdid": "17209",
+   "name": "FLOYD DALE FIRE AND RESCUE",
+   "contact": "2008-05-09",
+   "neris": {
+    "id": "FD45033360S000",
+    "oid": 208,
+    "text": true,
+    "same": false
+   }
+  },
+  "SC/45215": {
+   "stamp": "atcvoh",
+   "fdid": "13214",
+   "name": "BAY SPRINGS FIRE DEPARTMENT",
+   "contact": "2008-03-27"
+  },
+  "SC/45764": {
+   "stamp": "m3ch74",
+   "fdid": "28204",
+   "name": "KERSHAW COUNTY FIRE SERVICE STATION 22 - BUFFALO-MOUNT PISGAH VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-03-12"
+  },
+  "TN/18998": {
+   "stamp": "11jz471",
+   "fdid": "50131",
+   "name": "NEW PROSPECT FIRE DEPARTMENT",
+   "contact": "2008-04-04",
+   "neris": {
+    "id": "FD47099570S000",
+    "oid": 36276,
+    "text": true,
+    "same": true
+   }
+  },
+  "TN/19002": {
+   "stamp": "1svp2xv",
+   "fdid": "20821",
+   "name": "DECATUR COUNTY VOLUNTEER FIRE DEPARTMENT STATION 4",
+   "contact": "2008-04-09"
+  },
+  "TN/19098": {
+   "stamp": "1sf06ls|91831",
+   "fdid": "91831",
+   "name": "BEECH CREEK VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-13",
+   "neris": {
+    "id": "FD47181548S000",
+    "oid": 33792,
+    "text": true,
+    "same": true
+   }
+  },
+  "TN/19543": {
+   "stamp": "86st32",
+   "fdid": "75133",
+   "name": "LA VERGNE FIRE DEPARTMENT STATION 1 - HEADQUARTERS",
+   "contact": "2008-04-08",
+   "form": "spacing",
+   "usfa": {
+    "row": 3898,
+    "same": false
+   }
+  },
+  "TN/19702": {
+   "stamp": "cl4b0q",
+   "fdid": "94743",
+   "name": "WILLIAMSON COUNTY RESCUE SQUAD STATION 14",
+   "contact": "2008-05-13"
+  },
+  "TN/27003": {
+   "stamp": "11qx035|48113",
+   "fdid": "48113",
+   "name": "RIDGELY FIRE DEPARTMENT",
+   "contact": "2008-05-08",
+   "neris": {
+    "id": "FD47095540S000",
+    "oid": 53536,
+    "text": true,
+    "same": true
+   }
+  },
+  "TN/29339": {
+   "stamp": "2hg5r8",
+   "fdid": "83171",
+   "name": "NUMBER 1 VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-04-10",
+   "form": "number",
+   "neris": {
+    "id": "FD47165604S000",
+    "oid": 13199,
+    "text": true,
+    "same": true
+   }
+  },
+  "TN/29478": {
+   "stamp": "1xhcxrn",
+   "fdid": "13121",
+   "name": "NEW TAZEWELL FIRE DEPARTMENT",
+   "contact": "2008-05-13",
+   "neris": {
+    "id": "FD47025132S000",
+    "oid": 29127,
+    "text": true,
+    "same": true
+   }
+  },
+  "TN/29520": {
+   "stamp": "1oyl1bz|07999",
+   "fdid": "07999",
+   "name": "WHITE OAK VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-07",
+   "neris": {
+    "id": "FD47013516S000",
+    "oid": 53528,
+    "text": true,
+    "same": true
+   }
+  },
+  "TN/31801": {
+   "stamp": "ckoywf",
+   "fdid": "30861",
+   "name": "UNITED VOLUNTEER FIRE STATION 14",
+   "contact": "2008-03-20",
+   "neris": {
+    "id": "FD47059381S000",
+    "oid": 5732,
+    "text": true,
+    "same": true
+   }
+  },
+  "TN/32369": {
+   "stamp": "1ugyyeo",
+   "fdid": "82851",
+   "name": "AREA 421 EMERGENCY SERVICES",
+   "contact": "2008-03-28",
+   "neris": {
+    "id": "FD47163063S001",
+    "oid": 51170,
+    "text": true,
+    "same": false
+   }
+  },
+  "TN/41952": {
+   "stamp": "1hdhyr3",
+   "fdid": "73611",
+   "name": "FIRST DISTRICT VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-21"
+  },
+  "TN/42468": {
+   "stamp": "1kypwi9",
+   "fdid": "62191",
+   "name": "CONSAUGA VALLEY FIRE DEPARTMENT",
+   "contact": "2007-02-07"
+  },
+  "TX/12211": {
+   "stamp": "epcy7e|GD408",
+   "fdid": "GD408",
+   "name": "OAK DALE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-20"
+  },
+  "TX/12214": {
+   "stamp": "13o28h4|KS305",
+   "fdid": "KS305",
+   "name": "LIPAN VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-20",
+   "neris": {
+    "id": "FD48221407S000",
+    "oid": 7203,
+    "text": true,
+    "same": true
+   }
+  },
+  "TX/13444": {
+   "stamp": "1jwmzb9|GD403",
+   "fdid": "GD403",
+   "name": "HUCKABAY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-21"
+  },
+  "TX/13458": {
+   "stamp": "1hzgk14|CN217",
+   "fdid": "CN217",
+   "name": "WESTMINSTER VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-01-10"
+  },
+  "TX/13698": {
+   "stamp": "1vr2exs|AP402",
+   "fdid": "AP402",
+   "name": "LAKESHORE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-11"
+  },
+  "TX/13815": {
+   "stamp": "1mbgjje",
+   "fdid": "AW538",
+   "name": "JARRET FIRE AND RESCUE",
+   "contact": "2007-01-08"
+  },
+  "TX/13921": {
+   "stamp": "4vf7cx|AW402",
+   "fdid": "AW402",
+   "name": "BALCONES HEIGHTS FIRE DEPARTMENT",
+   "contact": "2007-01-08",
+   "neris": {
+    "id": "FD48029635S001",
+    "oid": 11354,
+    "text": true,
+    "same": false
+   }
+  },
+  "TX/13991": {
+   "stamp": "1lgr3es",
+   "fdid": "WX501",
+   "name": "VAL VERDE COUNTY RURAL VOLUNTEER FIRE DEPARTMENT STATION 1",
+   "contact": "2008-01-23"
+  },
+  "TX/14053": {
+   "stamp": "1ta0hg7|NX208",
+   "fdid": "NX208",
+   "name": "ELM PASS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-18"
+  },
+  "TX/14097": {
+   "stamp": "uzk9ay",
+   "fdid": "XV305",
+   "name": "HUTTO COMMUNITY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-01-16",
+   "usfa": {
+    "row": 3444,
+    "same": false
+   }
+  },
+  "TX/14152": {
+   "stamp": "1w4yk1r|HC301",
+   "fdid": "HC301",
+   "name": "DOSS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-12-12"
+  },
+  "TX/15057": {
+   "stamp": "m52m6p",
+   "fdid": "KA417",
+   "name": "EASTEX FREEWAY VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-01-26"
+  },
+  "TX/15061": {
+   "stamp": "121ocge",
+   "fdid": "KA431",
+   "name": "JERSEY VILLAGE EMERGENCY SERVICES",
+   "contact": "2007-01-09"
+  },
+  "VA/35825": {
+   "stamp": "ps90e3",
+   "fdid": "16508",
+   "name": "MCGAHEYSVILLE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-11"
+  },
+  "VA/35828": {
+   "stamp": "1npor46",
+   "fdid": "16308",
+   "name": "WALKERS CREEK VOLUNTEER FIRE DEPARTMENT COMPANY 80",
+   "contact": "2008-08-05",
+   "neris": {
+    "id": "FD51163448S000",
+    "oid": 24350,
+    "text": true,
+    "same": false
+   }
+  },
+  "VA/35829": {
+   "stamp": "1mgfbzx",
+   "fdid": "16307",
+   "name": "SOUTH RIVER VOLUNTEER FIRE DEPARTMENT COMPANY 7",
+   "contact": "2008-08-06",
+   "neris": {
+    "id": "FD51163275S000",
+    "oid": 48209,
+    "text": true,
+    "same": false
+   }
+  },
+  "VA/35852": {
+   "stamp": "yun1ps",
+   "fdid": "67800",
+   "name": "LEXINGTON VOLUNTEER FIRE DEPARTMENT COMPANY 9",
+   "contact": "2008-08-06"
+  },
+  "VA/35857": {
+   "stamp": "1xi4wmo",
+   "fdid": "04504",
+   "name": "NEW CASTLE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-03",
+   "neris": {
+    "id": "FD51045558S000",
+    "oid": 65744,
+    "text": false,
+    "same": false
+   }
+  },
+  "VA/35886": {
+   "stamp": "19tokcx",
+   "fdid": "06710",
+   "name": "FRANKLIN COUNTY DEPARTMENT OF PUBLIC SAFETY - FIRE COMPANY 6 - SNOW CREEK",
+   "contact": "2008-07-15"
+  },
+  "VA/36177": {
+   "stamp": "rz77ng",
+   "fdid": "17118",
+   "name": "SHENANDOAH COUNTY DEPARTMENT OF FIRE AND RESCUE STATION 18 / ORKNEY SPRINGS FIRE AND RESCUE INCORPORATED",
+   "contact": "2008-08-06",
+   "neris": {
+    "id": "FD51171670S000",
+    "oid": 60010,
+    "text": true,
+    "same": false
+   }
+  },
+  "VA/36416": {
+   "stamp": "696tbz",
+   "fdid": "16502",
+   "name": "BERGTON VOLUNTEER FIRE COMPANY",
+   "contact": "2008-07-10",
+   "neris": {
+    "id": "FD51165150S001",
+    "oid": 44994,
+    "text": true,
+    "same": false
+   }
+  },
+  "VA/37397": {
+   "stamp": "mqf28z",
+   "fdid": "18730",
+   "name": "CONSERVATION AND RESEARCH CENTER FIRE BRIGADE",
+   "contact": "2008-08-11"
+  },
+  "VA/37793": {
+   "stamp": "1q2rsof",
+   "fdid": "06103",
+   "name": "MARSHALL VOLUNTEER FIRE DEPARTMENT COMPANY 3",
+   "contact": "2008-07-03"
+  },
+  "VA/37795": {
+   "stamp": "1qmnooo",
+   "fdid": "04706",
+   "name": "LITTLE FORK VOLUNTEER FIRE AND RESCUE DEPARTMENT",
+   "contact": "2008-07-02",
+   "neris": {
+    "id": "FD51047227S000",
+    "oid": 65819,
+    "text": true,
+    "same": false
+   }
+  },
+  "VA/37817": {
+   "stamp": "1lpgtvc",
+   "fdid": "10706",
+   "name": "LOUDOUN COUNTY DEPARTMENT OF FIRE RESCUE AND EMERGENCY MANAGEMENT STATION 6 / ASHBURN VOLUNTEER FIRE AND RESCUE DEPARTMENT",
+   "contact": "2008-08-08"
+  },
+  "VA/37823": {
+   "stamp": "16hf6zx",
+   "fdid": "10716",
+   "name": "LOUDOUN COUNTY DEPARTMENT OF FIRE RESCUE AND EMERGENCY MANAGEMENT STATION 16 / NEERSVILLE VOLUNTEER FIRE AND RESCUE COMPANY",
+   "contact": "2008-08-08"
+  },
+  "VA/38771": {
+   "stamp": "1t0yhv",
+   "fdid": "67030",
+   "name": "HONEYWELL INTERNATIONAL - HOPEWELL PLANT",
+   "contact": "2008-07-09",
+   "neris": {
+    "id": "FD51670942S000",
+    "oid": 12583,
+    "text": true,
+    "same": false
+   }
+  },
+  "VA/38932": {
+   "stamp": "w15sbn",
+   "fdid": "03304",
+   "name": "CAROLINE COUNTY FIRE AND RESCUE - SPARTA VOLUNTEER FIRE DEPARTMENT COMPANY 4",
+   "contact": "2008-07-01"
+  },
+  "VA/38941": {
+   "stamp": "1xsd0wo",
+   "fdid": "13303",
+   "name": "FAIRFIELDS VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-11",
+   "neris": {
+    "id": "FD51133806S000",
+    "oid": 46313,
+    "text": true,
+    "same": true
+   }
+  },
+  "VA/38945": {
+   "stamp": "1v1817m",
+   "fdid": "00320",
+   "name": "DEPARTMENT OF FIRE RESCUE - EAST RIVANNA VOLUNTEER FIRE COMPANY STATION 2",
+   "contact": "2008-06-26"
+  },
+  "VA/39019": {
+   "stamp": "1c66zkw",
+   "fdid": "17901",
+   "name": "STAFFORD COUNTY FIRE AND RESCUE DEPARTMENT FIRE AND RESCUE STATION 1 - FALMOUTH",
+   "contact": "2008-08-06"
+  },
+  "VA/46670": {
+   "stamp": "xohmp3",
+   "fdid": "00101",
+   "name": "NEW CHURCH VOLUNTEER FIRE AND RESCUE",
+   "contact": "2008-06-26",
+   "neris": {
+    "id": "FD51001180S001",
+    "oid": 757,
+    "text": true,
+    "same": false
+   }
+  },
+  "VT/50599": {
+   "stamp": "o3chz8|09693",
+   "fdid": "09693",
+   "name": "WASHINGTON VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-02-08"
+  },
+  "VT/50641": {
+   "stamp": "1ndfp64|12675",
+   "fdid": "12675",
+   "name": "WAITSFIELD FAYSTON FIRE DEPARTMENT",
+   "contact": "2007-02-09",
+   "neris": {
+    "id": "FD50023599S000",
+    "oid": 50316,
+    "text": true,
+    "same": false
+   }
+  },
+  "VT/51289": {
+   "stamp": "z74nt6",
+   "fdid": "14768",
+   "name": "WINDSOR FIRE AND AMBULANCE SERVICE",
+   "contact": "2008-07-03",
+   "neris": {
+    "id": "FD50027978S000",
+    "oid": 27349,
+    "text": true,
+    "same": false
+   }
+  },
+  "VT/52338": {
+   "stamp": "tm2b6l|13722",
+   "fdid": "13722",
+   "name": "WEST DUMMERSTON VOLUNTEER FIRE DEPARTMENT - MAIN STATION",
+   "contact": "2007-02-09"
+  },
+  "WA/5024": {
+   "stamp": "4gcbc7",
+   "fdid": "38M05",
+   "name": "WHITMAN COUNTY FIRE PROTECTION DISTRICT 3 - GARFIELD FIRE DEPARTMENT",
+   "contact": "2008-06-02"
+  },
+  "WA/5089": {
+   "stamp": "1kz7ijz",
+   "fdid": "02M02",
+   "name": "CLARKSTON FIRE DEPARTMENT",
+   "contact": "2008-05-15",
+   "neris": {
+    "id": "FD53003485S000",
+    "oid": 64757,
+    "text": true,
+    "same": true
+   }
+  },
+  "WA/5763": {
+   "stamp": "135071z",
+   "fdid": "31D24",
+   "name": "SNOHOMISH COUNTY FIRE PROTECTION STATION 39 / DARRINGTON FIRE DEPARTMENT",
+   "contact": "2007-05-17",
+   "usfa": {
+    "row": 1983,
+    "same": false
+   }
+  },
+  "WA/5996": {
+   "stamp": "1g1j8f7",
+   "fdid": "38D05",
+   "name": "WHITMAN COUNTY FIRE PROTECTION DISTRICT 5 - LAMONT FIRE DEPARTMENT",
+   "contact": "2007-02-12"
+  },
+  "WI/23379": {
+   "stamp": "zh7ggp",
+   "fdid": "09030",
+   "name": "CADOTT AREA FIRE AND AMBULANCE",
+   "contact": "2007-06-01"
+  },
+  "WI/23687": {
+   "stamp": "18v3cxp",
+   "fdid": "62050",
+   "name": "GENOA VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-07-11",
+   "neris": {
+    "id": "FD55123417S000",
+    "oid": 604,
+    "text": true,
+    "same": true
+   }
+  },
+  "WI/24394": {
+   "stamp": "xidid",
+   "fdid": "09020",
+   "name": "BOYD - EDSON - DELMAR VOLUNTEER FIRE DEPARTMENT AMBULANCE",
+   "contact": "2007-06-01",
+   "neris": {
+    "id": "FD55017807S001",
+    "oid": 65363,
+    "text": true,
+    "same": false
+   }
+  },
+  "WI/24593": {
+   "stamp": "41f4vr",
+   "fdid": "48070",
+   "name": "FREDERIC VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-05-31"
+  },
+  "WI/24909": {
+   "stamp": "1kjosuv",
+   "fdid": "13190",
+   "name": "DEERFIELD VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-05-25"
+  },
+  "WI/24961": {
+   "stamp": "1qx3o5x",
+   "fdid": "13030",
+   "name": "DANE VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-05-25",
+   "neris": {
+    "id": "FD55025081S001",
+    "oid": 32644,
+    "text": true,
+    "same": false
+   }
+  },
+  "WI/24981": {
+   "stamp": "1eunlno",
+   "fdid": "13110",
+   "name": "TOWN OF MADISON FIRE DEPARTMENT",
+   "contact": "2008-07-07"
+  },
+  "WI/24989": {
+   "stamp": "sc3f88",
+   "fdid": "53050",
+   "name": "EDGERTON AREA FIRE DISTRICT",
+   "contact": "2008-07-10",
+   "neris": {
+    "id": "FD55105571S003",
+    "oid": 22545,
+    "text": true,
+    "same": false
+   }
+  },
+  "WI/25263": {
+   "stamp": "1uxb6a6",
+   "fdid": "49080",
+   "name": "VILLAGE OF PLOVER FIRE DEPARTMENT",
+   "contact": "2007-05-31",
+   "neris": {
+    "id": "FD55097856S000",
+    "oid": 21083,
+    "text": true,
+    "same": false
+   }
+  },
+  "WI/25265": {
+   "stamp": "8jelr3",
+   "fdid": "10080",
+   "name": "GREENWOOD AREA VOLUNTEER FIRE DEPARTMENT / GREENWOOD AREA AMBULANCE SERVICE",
+   "contact": "2008-07-07",
+   "neris": {
+    "id": "FD55019663S000",
+    "oid": 36102,
+    "text": true,
+    "same": false
+   }
+  },
+  "WI/25284": {
+   "stamp": "3uyp7z",
+   "fdid": "70090",
+   "name": "TOWN OF ALGOMA FIRE DEPARTMENT",
+   "contact": "2007-06-06",
+   "neris": {
+    "id": "FD55139469S001",
+    "oid": 20634,
+    "text": true,
+    "same": false
+   }
+  },
+  "WI/25291": {
+   "stamp": "19smjzr",
+   "fdid": "62080",
+   "name": "ONTARIO FIRE DEPARTMENT",
+   "contact": "2007-05-30"
+  },
+  "WI/25300": {
+   "stamp": "udnqaz",
+   "fdid": "63030",
+   "name": "EAGLE RIVER JOINT MUNICIPAL FIRE COMMISSION",
+   "contact": "2008-07-16",
+   "usfa": {
+    "row": 2176,
+    "same": false
+   }
+  },
+  "WI/25364": {
+   "stamp": "1pbohor",
+   "fdid": "34060",
+   "name": "LANGLADE COUNTY RURAL FIRE CONTROL",
+   "contact": "2008-07-09",
+   "neris": {
+    "id": "FD55067479S000",
+    "oid": 50665,
+    "text": true,
+    "same": true
+   }
+  },
+  "WI/25621": {
+   "stamp": "1l0ohds",
+   "fdid": "31010",
+   "name": "ALGOMA FIRE DEPARTMENT / ALGOMA RESCUE SQUAD",
+   "contact": "2008-07-25",
+   "neris": {
+    "id": "FD55061476S000",
+    "oid": 61504,
+    "text": true,
+    "same": false
+   }
+  },
+  "WI/25917": {
+   "stamp": "bntegv",
+   "fdid": "30100",
+   "name": "SOMERS FIRE DEPARTMENT STATION 1 / SOMERS RESCUE SQUAD",
+   "contact": "2008-07-09",
+   "neris": {
+    "id": "FD55059646S003",
+    "oid": 23296,
+    "text": true,
+    "same": false
+   }
+  },
+  "WI/26857": {
+   "stamp": "1ybv1ip",
+   "fdid": "30010",
+   "name": "TWIN LAKES VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-05-30"
+  },
+  "WV/31886": {
+   "stamp": "o8ef44|40103",
+   "fdid": "40103",
+   "name": "ELEANOR VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-08-24"
+  },
+  "WV/37154": {
+   "stamp": "1au0rft",
+   "fdid": "21101",
+   "name": "JACKSON MILL VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-08-24",
+   "neris": {
+    "id": "FD54041486S000",
+    "oid": 61805,
+    "text": true,
+    "same": true
+   }
+  },
+  "WV/37241": {
+   "stamp": "i7f5li|31114",
+   "fdid": "31114",
+   "name": "WESTOVER VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2008-05-23"
+  },
+  "WV/37254": {
+   "stamp": "1h4g2yf|35103",
+   "fdid": "35103",
+   "name": "MOZART VOLUNTEER FIRE DEPARTMENT",
+   "contact": "2007-05-01",
+   "neris": {
+    "id": "FD54069548S000",
+    "oid": 48037,
+    "text": true,
+    "same": true
+   }
+  },
+  "WV/37258": {
+   "stamp": "jz23x9|24108",
+   "fdid": "24108",
+   "name": "GRANT TOWN VOLUNTEER FIRE DEPARTMENT STATION 37",
+   "contact": "2007-04-27"
+  },
+  "WY/8242": {
+   "stamp": "nrn2u0",
+   "fdid": "25511",
+   "name": "EVANSVILLE FIRE DEPARTMENT",
+   "contact": "2008-08-04",
+   "neris": {
+    "id": "FD56025896S001",
+    "oid": 56069,
+    "text": false,
+    "same": false
+   }
+  }
+ }
+}

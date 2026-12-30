@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App.tsx';
 import './index.css';
 import './components/NationalAgencyImportPanel.css';
+import './components/PublicRetainedProviderFactsPanel.css';
 import {startPwaLifecycle} from './pwa/lifecycle';
 import OpeningSplash from './components/OpeningSplash';
 

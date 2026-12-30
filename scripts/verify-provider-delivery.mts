@@ -11,6 +11,12 @@ const routes=new Set<string>(),urls=new Set<string>();
 const totals:Record<string,number>={};
 const supported=new Map<string,number>();
 const add=(k:string,v:number|boolean)=>{totals[k]=(totals[k]??0)+Number(v)};
+// A change in the competing Missouri identities requires review before
+// publishing the pinned public role warnings and field decisions.
+const conflicts=load('official-eligibility-reconciliation').states.MO.filter((r:{type:string;status:string})=>
+ r.type==='credential'&&r.status==='hold_reviewed_credential_identity_conflict');
+assert.deepEqual(conflicts.map((r:{id:string})=>r.id).sort(),['ground:189014','ground:189065','ground:189201']);
+assert.ok(conflicts.every((r:{candidates:string[]})=>new Set(r.candidates).size>1));
 const national=load('reconciliation-national').national;
 assert.equal(states.length,51);
 for(const state of states){

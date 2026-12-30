@@ -20,3 +20,17 @@
 .prf-disclosure { grid-column: 1 / -1; margin: 0; padding-top: 0.45rem; border-top: 1px solid #e7edf2; color: #68788a; font-size: 0.72rem; }
 .prf-panel--compact .prf-body { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 650px) { .prf-panel { padding: 0.75rem; } .prf-body { grid-template-columns: minmax(0, 1fr); } }
+.prf-panel, .prf-checks { min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.prf-panel h2, .prf-panel h3 { font-weight: 700; }
+.prf-panel .prf-section > p + p { margin-top: 0.4rem; }
+.prf-checks { margin: 0.8rem 0; border-color: #c8dae2; background-color: #f7fafb; color: #16344a; }
+.prf-checks details { border-color: #d2dfe5; }
+.prf-checks summary { min-height: 2rem; padding-block: 0.25rem; line-height: 1.4; color: #134e4a; }
+.prf-checks details > p { margin-block: 0.45rem; line-height: 1.5; }
+.prf-checks details > p:first-of-type { font-size: 0.94rem; font-weight: 600; margin-top: 0.15rem; }
+.prf-checks a { display: inline-block; padding-block: 0.25rem; color: #0f625c; }
+.prf-checks :is(a, summary):focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+@media (max-width: 420px) {
+  .prf-panel { padding: 0.75rem; }
+  .prf-panel > .prf-section { padding: 0; border: 0; }
+}

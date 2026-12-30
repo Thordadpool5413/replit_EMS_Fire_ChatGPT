@@ -3,7 +3,10 @@ import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 import {readSourceHistory} from '../services/privateSourceHistory';
 import {providerPanel} from '../services/privateProviderPanel';
 import {register} from '../services/providerReviewRegister';
-import {PrivateProviderPanel} from './PrivateProviderPanel';
+import {formatProviderMetric} from '../services/providerCardIntelligence';
+import {clinicalCounts} from '../services/clinicalCounts';
+import {oversightByRole} from '../services/oversightReview';
+import {PrivateProviderPanel,ProviderChecks} from './PrivateProviderPanel';
 import {HistoryView} from './PrivateSourceReview';
 
 // These loaders read published editions only. There are no member or review requests.
@@ -29,15 +32,16 @@ export function ProviderEvidenceSummary({record}:{record:ProviderProfileRef}){
  return <section className="prf-section break-words" aria-label="Linked registry evidence">
   <h3>What the sources report</h3>
   <p className="font-semibold">{s?.conflictingMedicalScope?'Care level disputed. Check the current roster.':designation||'Confirm current care level and transport status.'}</p>
+  <ProviderChecks panel={panel}/>
   {facts.map((row,i)=><p key={i}>{row.label} · <strong>{row.value}</strong> <small>{row.source}</small></p>)}
   {grants.slice(0,3).map((g,i)=><p key={i}>{g.fiscalYear?'FY '+g.fiscalYear+' · ':g.awardedOn} {g.title}
    {g.amount!=null&&<strong> · {g.amount.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2})}</strong>} · {g.source.label}</p>)}
   {grants.length>0&&<small>Historical funding. Check delivery and ownership with the agency.</small>}
-  {e?.medicalOversight?.map(m=><p key={m.id}>{m.role} · {m.person.name} · {m.scope} · observed {m.observedOn}</p>)}
+  {oversightByRole(e?.medicalOversight).map(m=><p key={m.id}>{panel.heldRoles.includes(m.id)&&<strong>Service identity disputed · </strong>}{m.role} · {m.person.name} · {m.scope} · observed {m.observedOn}</p>)}
   {e?.quality?.map((q,i)=>{
     const o=q.clinicalObservation;
     if(!o||o.scope!=='provider')return null;
-    return <p key={i}><strong>{q.label}</strong> · {q.reportingPeriod??'Period unavailable'} · {o.cohort} · {o.numerator??'Count unavailable'} / {o.denominator??'Denominator unavailable'} · {q.source.label}</p>;
+    return <p key={i}><strong>{q.label} · {formatProviderMetric(q)}</strong> · {q.reportingPeriod??'Period unavailable'} · {o.cohort} · {clinicalCounts(o)} · {q.source.label}</p>;
   })}
   {e?.equipment?.map((a,i)=><p key={i}>{[a.category,a.manufacturer||a.brand,a.model,a.status,a.quantity!=null?'Quantity '+a.quantity:'',a.owner&&'Owner '+a.owner,a.lastPurchasedOn&&'Purchased '+a.lastPurchasedOn,a.warrantyEnds&&'Warranty ends '+a.warrantyEnds,a.serviceEnds&&'Service ends '+a.serviceEnds,a.source.label,a.source.date].filter(Boolean).join(' · ')}</p>)}
   {e?.equipment?.map((a,i)=>{

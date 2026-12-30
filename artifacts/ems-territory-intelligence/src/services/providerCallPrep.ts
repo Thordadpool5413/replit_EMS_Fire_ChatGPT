@@ -1,5 +1,6 @@
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 import type {ProviderServiceClassification} from './providerServiceClassification';
+import {heldOversightCredential,oversightByRole} from './oversightReview';
 import {retainedAccountReview,type CallInputs,type CallBrief} from './retainedAccountReview';
 import {departmentAliases,profileSourceKey} from './departmentIdentity';
 import {retainedMedicaidRows} from './retainedOrganizationBilling';
@@ -132,7 +133,7 @@ export function providerCallPrep(ref:ProviderProfileRef,s:ProviderServiceClassif
  const existing=!!lead;
  const selected=lead??review?.lead;
  if(!selected)return undefined;
- const physician=e?.medicalOversight?.[0];
+ const physician=oversightByRole(e?.medicalOversight).find(r=>!heldOversightCredential(r));
  const oversight=physician?{name:physician.person.name,role:physician.role,date:physician.observedOn,url:physician.source.url}:undefined;
  return {...selected,existing,review,contact:directoryEntry(ref,b,keys),oversight,billing,documents,award,rescue,clinical,
   issue:tier?.issue,reports:tier?s?.observations??[]:[],assetSource:asset?.source};

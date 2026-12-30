@@ -462,3 +462,7 @@ Next work requires documented historical operator and recipient crosswalks, purc
 Based on 3b11ac1. The signed-out and staff provider checklists now display dated NERIS staffing, the reporting year of a matched NFIRS incident pair, named Florida operational roles, one department's documented leadership and station assignments, and a single board-authorized agreement ceiling. No new data acquisition, identity link, permission change, database update or provider route. The existing source ledger and API contracts remain authoritative.
 
 Across 45,581 routes, 23,008 gained at least one source field. Of these, 18,643 gained only the reporting year. Among the 16,425 with no Phase 15 gain, 8,850 improved and 7,575 still need evidence. Review the 104 operator conflicts and 19 missing-ID leads that intersect the unchanged group first. Require dated independent confirmation before any assignment.
+
+### Phase 16 · Preserve the operating-agency question
+
+The GitHub department workflow audit on PR 600 caught a lost Discovery question on the Alabama 05203 profile. Restore the route-specific question for Discovery and coaching, with the additional headquarters check in source context. Verify this correction independently before Replit synchronization.

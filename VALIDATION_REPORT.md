@@ -772,3 +772,7 @@ Run the following checks from the repository root with Node and the scripts work
 - scripts/check-mobile-field-polish.mjs, scripts/check-profile-redesign.mjs and scripts/check-evidence-cycle.mjs passed, including 60 responsive topic checks and 234 rendered evidence checks. Separate guest checks at 390 and 1,366 pixels covered four provider routes, grant and station filtering, and CSV content. Local browser widths do not establish physical phone behavior.
 
 GitHub verification and deployed application checks remain separate release steps. No database migration or authentication change is included.
+
+### Phase 16 · Follow-up to PR 600
+
+GitHub run 52679921921 failed its department workflow assertion on AL/registry/usfa:AL:05203. The new headquarters check took priority over the route-specific operator question in Discovery and coaching. Restored the original question and kept the headquarters check alongside the source summary. Added a regression using a real held Alabama row that checks both question paths and the retained explanation. All 17 focused candidate, station and depth tests passed. No source data, coverage math, mappings or permission changes were needed for this correction. PR 600 merged while CI was still running. Its revision was withheld from the Replit deployment.

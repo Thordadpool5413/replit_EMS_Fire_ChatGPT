@@ -419,3 +419,5 @@ Of 7,575 without a gain across either of the last two rounds, 3,209 are USFA, 2,
 * Three inactive rules still require a confirmed replacement year, actual equipment-to-station allocation or a provider outcome cohort with an explicit age group. Keep operational staffing distinct from equipment assignment. The reviewed outcome series and regional age groups cannot be combined.
 
 The two queues are a subset of 100,771 nationwide pending source records. The remaining 25,714 consist of 9,554 archived contacts, 4,886 official enrollments, 4,754 organization billing records, 2,986 NFIRS and 16 NERIS incident groups, 1,404 public assistance records, 741 other funding records, 458 practices, 306 Washington rates, 252 geography cases, 184 credentials, 134 state EMS funding records and 39 Washington contractors. These counts describe records, not distinct providers.
+
+The station review question correction adds no identities. Keep all 493 matching headquarters with unresolved operating names in the operator queue, even when a profile already has a specific follow-up question.

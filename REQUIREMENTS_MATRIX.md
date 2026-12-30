@@ -428,3 +428,5 @@ Seven additional automatic fields have a supported value on a single profile eac
 Native NERIS headcounts and dated NFIRS report counts remain agency observations. These do not populate shift size, annual EMS calls, patient cohorts or transport counts. The roster contact must name a qualifying role on the same Florida license edition. General telephone numbers and license inboxes do not identify an individual. Seven new mappings leave 11 without an automatic source and three with no qualifying values. The 91-field denominator is unchanged.
 
 Source review for the existing 75,057 records has 1,959 additional explanations and follow-up questions. Existing candidate profiles show scoped review context. Missing-ID leads stay in source review. No candidate became a provider fact. Historical open records remain unassigned and do not count toward a purchase opportunity.
+
+The provider conversation retains its specific operating-agency question and request for a dated roster. The new headquarters explanation and follow-up are supplemental context only. Source review continues to show the additional check directly.

@@ -1,3 +1,4 @@
+import {researchCandidateSummary} from './providerResearchCandidates';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {historicSites,historicStationObservation} from '../../build/stationHistory';
@@ -80,4 +81,16 @@ test('the compact index stores no source names, addresses, phone numbers or cand
     assert.match(id,/^[A-Z]{2}\/\d+$/);
     assert.match(value,/^[a-z0-9]{1,7}(?:\|[-A-Z0-9.]+)?$/);
   }
+});
+
+test('headquarters context preserves the account operator question in Discovery and coaching',async()=>{
+  const r=await row('AL/19366');
+  const review=stationReviewDepth(r)!;
+  const candidate={dataset:'historical-stations',row:r,label:'Station history',section:'stations'};
+  const reviewQuestion='Which operator staffed this station on the archive date? Request · Dated operator roster';
+  const result=researchCandidateSummary({...candidate,reviewQuestion});
+  assert.equal(result.question,reviewQuestion);
+  assert.ok(result.detail.includes(review.summary));
+  assert.ok(result.detail.includes(review.check));
+  assert.equal(researchCandidateSummary(candidate).question,review.check);
 });

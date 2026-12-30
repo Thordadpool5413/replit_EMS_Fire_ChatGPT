@@ -6,10 +6,12 @@ import {MASSACHUSETTS_EMS_SOURCE_URL} from './massachusettsEmsRoster';
 import {NERIS_DEPARTMENT_LAYER} from './nerisDepartmentFactsContract';
 import type {PublicProviderProfile} from './publicProviderProfile';
 import type {loadUsfaProfileOperations} from './usfaProfileOperations';
+import {departmentAliases} from './departmentIdentity';
+import {loadNerisStateCatalog,nerisObjectUrl,nerisAddressText,type NerisCatalogDepartment} from './nerisStationCatalog';
 import type {DepthFact} from './retainedDepth';
 
 export type VerificationCheck={
- topic:'Station review'|'Medical oversight'|'Clinical outcome'|'Equipment'|'Organization'|'Service roster';
+ topic:'Clinical workload'|'Clinical process'|'Roster review'|'Physician identity'|'Station review'|'Medical oversight'|'Clinical outcome'|'Equipment'|'Organization'|'Service roster';
  value:string;question:string;source:ProviderEvidenceSource;
 };
 const registry='https://apps.usfa.fema.gov/registry/search';
@@ -56,7 +58,7 @@ export function directoryDepth(ref:ProviderProfileRef,records:PublicProviderProf
  if(ref.source==='regional-ems'&&ref.state==='NY'&&key.startsWith('NY-WREMSCO:row:')&&url===regional){
   const code=field('Regional agency code');
   if(allowed&&field('Code status')==='unique-as-reported'&&code&&/^\d+$/.test(code)&&
-   r.recordedAddress?.endsWith(', '+r.city+', NY, '+r.zip)&&r.locationLabel?.startsWith('Headquarters as reported by the regional council.'))addHq(r.recordedAddress);
+   ['NY','New York','NEW YORK'].some(state=>r.recordedAddress?.endsWith(', '+r.city+', '+state+', '+r.zip))&&r.locationLabel?.startsWith('Headquarters as reported by the regional council.'))addHq(r.recordedAddress!);
   checks.push({topic:'Organization',value:r.name+' · '+r.identifier+' · '+(field('Code status')??'Code unverified'),
     question:'Which state credential covers this regional listing, and which bases does it operate?',source});
   return result;
@@ -104,4 +106,44 @@ export function directoryDepth(ref:ProviderProfileRef,records:PublicProviderProf
     id.licenseExpiresAt&&'Listed expiration '+id.licenseExpiresAt].filter(Boolean).join(' · '),
   question:'Which response bases and medical director does this license cover today? Ask for the current roster and equipment custodian at each base.',source});
  return result;
+}
+
+// A second NERIS address line can contain a mailbox. Use the structured
+// first line only. The reported HQ role never supplies a pin or a station.
+export function structuredHeadquarters(ref:ProviderProfileRef,r:PublicProviderProfile,d:NerisCatalogDepartment):DepthFact[] {
+ const id=r.identity,key=profileSourceKey(ref),[line,mail,city,state,postal]=d.address;
+ if(!id||!d.exportDate||!Number.isFinite(new Date(d.exportDate).getTime())||id.deactivatedAt||
+    r.withholdGeography||!line||!street(line)||!city||!postal||!zip(postal)||!zip(r.zip)||
+    state!==ref.state||d.state!==state||r.stateCode!==state||id.stateCode!==state||
+    !Number.isSafeInteger(d.oid)||d.oid<1||!/^FD\d{8}$/.test(d.id)||
+    r.name!==id.name||id.sourceUrl!==r.source.url||id.sourceDate!==r.source.date||
+    !id.sourceDate||!validDate(id.sourceDate)||id.city!==r.city||id.address!==r.recordedAddress||
+    d.name.toUpperCase()!==id.name.toUpperCase()||city.toUpperCase()!==r.city?.toUpperCase()||
+    postal.slice(0,5)!==r.zip?.slice(0,5)||mail&&!/^P\.?\s*O\.?\s*Box\s+[-\w]+$/i.test(mail))return [];
+ const date=new Date(d.exportDate).toISOString().slice(0,10);
+ const url=nerisObjectUrl(0,d.oid);
+ if(ref.source==='neris'){
+  if(!mail||r.registryKey!==key||d.id!==ref.id||id.identifier!==d.id||id.sourceName!=='NERIS'||
+     r.locationLabel!=='NERIS reported headquarters'||id.sourceUrl!==url||id.sourceDate!==date||
+     r.recordedAddress!==nerisAddressText(d.address)||r.zip!==postal)return [];
+ }else{
+  const linked=departmentAliases(ref.state,key).filter(k=>k.startsWith('NERIS:'));
+  if(ref.source!=='registry'||key!=='FDID:'+state+':'+id.identifier||r.registryKey!==key.toUpperCase()||
+     id.sourceName!=='USFA NFDR'||id.sourceUrl!==registry||linked.length!==1||linked[0]!=='NERIS:'+d.id||
+     (r.recordedAddress&&street(r.recordedAddress)))return [];
+ }
+ return [{key:'organization.relationship',value:'NERIS lists headquarters for '+d.name,
+  scope:[line,city,state,postal].join(', ')+' · NERIS:'+d.id+' · Confirm the response base before visiting.',
+  source:{label:'NERIS department directory · '+d.id,date,url}}];
+}
+
+export async function additionalHeadquarters(ref:ProviderProfileRef,records:PublicProviderProfile[]){
+ const key=profileSourceKey(ref);
+ const rows=records.filter(r=>r.registryKey===(key.startsWith('FDID:')?key.toUpperCase():key));
+ if(rows.length!==1||rows[0].withholdGeography)return [];
+ const keys=ref.source==='neris'?[key]:departmentAliases(ref.state,key).filter(k=>k.startsWith('NERIS:'));
+ if(keys.length!==1)return [];
+ const catalog=await loadNerisStateCatalog(ref.state);
+ const department=catalog.departments.find(d=>'NERIS:'+d.id===keys[0]);
+ return department?structuredHeadquarters(ref,rows[0],department):[];
 }

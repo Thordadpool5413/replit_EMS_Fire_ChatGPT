@@ -46,7 +46,7 @@ function licensePhone(ref:ProviderProfileRef,b:Brief){
   label:source.name,date:source.date,url:source.url};
 }
 
-function directoryEntry(ref:ProviderProfileRef,b:Brief,keys:Set<string>){
+export function directoryEntry(ref:ProviderProfileRef,b:Brief,keys:Set<string>){
  const c=b.contacts.find(row=>!row.billingOnly&&row.state===ref.state&&keys.has(row.key)&&row.phone?.trim());
  if(c)return {name:c.agency,role:c.key.startsWith('FDID:')?'Headquarters':'Practice location',phone:c.phone,
   label:c.label,date:c.date,url:c.sourceUrl};

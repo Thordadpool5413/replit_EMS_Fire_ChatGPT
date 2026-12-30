@@ -22,7 +22,8 @@ const operationalTitles = new Set([
   'Division Chief Of Rescue', 'Ems/Fire Operations Chief', 'Director Of Operations',
   'Dir. Of Medical Operations', 'Operations Manager', 'Operations Mgr.',
   'Operations Supervisor', 'Chief Operating Officer', 'Chief Operations Officer',
-  'Nurse Operations Manager',
+  'Nurse Operations Manager', 'Clinical Ops Manager', 'Medical Transport Manager',
+  'Dep. Health/Ems Director', 'Div. Chief Ems, Health', 'Assist Fire Chief', 'Ems Officer',
 ]);
 
 function rosterFacts(profile: PublicProviderProfile, edition: ContactEdition): DepthFact[] {
@@ -36,9 +37,11 @@ function rosterFacts(profile: PublicProviderProfile, edition: ContactEdition): D
   const row = edition.records?.[id.identifier];
   if (!row || !Number.isSafeInteger(row.sourcePage) || row.sourcePage <= 0 ||
       typeof row.rosterContact !== 'string') return [];
-  const parts = row.rosterContact.trim().split(/,\s*/);
-  const [name, role] = parts;
-  if (parts.length !== 2 || !operationalTitles.has(role) ||
+  // One explicit division title contains a comma. Require the entire title,
+  // including any trailing text, to be in the reviewed set.
+  const [name, ...title] = row.rosterContact.trim().split(/,\s*/);
+  const role = title.join(', ');
+  if (!operationalTitles.has(role) ||
       !/^[\p{L}][\p{L}.'’"()-]*(?: [\p{L}.'’"()-]+)+$/u.test(name) ||
       /\b(?:unknown|unavailable|vacant|pending|unassigned|not reported)\b/i.test(name)) return [];
 

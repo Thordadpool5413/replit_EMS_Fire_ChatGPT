@@ -100,8 +100,83 @@ test('Miami-Dade memo separates the model used on its date from the planned retr
   const ref = {state:'FL', source:'state-ems' as const, id:'1312'};
   const p = {registryKey:profileSourceKey(ref), name:'Miami-Dade County Fire Rescue Department', stateCode:'FL'} as PublicProviderProfile;
   const facts = equipmentDepth(ref, [p]);
-  assert.deepEqual(facts.map(f => f.value), ['Monitor / defibrillator', 'LIFEPAK-15', 'Stryker']);
+  assert.deepEqual(facts.map(f => f.value), ['Monitor / defibrillator', 'LIFEPAK-15', 'Stryker', 'Use reported in October 2026']);
   assert.ok(facts.every(f => f.source.url.endsWith('/261567.pdf') && f.source.date === '2026-10-06'));
   assert.deepEqual(equipmentDepth(ref, [{...p, name:'Other'}]), []);
   assert.deepEqual(equipmentChecks({...ref, id:'1313'}), []);
+});
+
+test('record the competing manufacturer only with explicit historical use, allocation or ownership', () => {
+  for (const [state, id] of [['FL','19182'], ['FL','07252'], ['MA','23052'], ['OH','25009'], ['MI','04117'], ['WY','39405']]) {
+    const {facts} = fixture(state, 'usfa:' + state + ':' + id);
+    const rows = facts().filter(f => f.key === 'fleet.competitor');
+    assert.equal(rows.length, 1);
+    assert.match(rows[0].value, /Stryker/);
+    assert.ok(rows[0].source.url.startsWith('https://') && rows[0].source.date && rows[0].scope);
+  }
+  // Payment, approvals, an unverified exchange and an already credited incumbent.
+  for (const provider of [fixture('MN','FD27003711','neris'), fixture('AZ','usfa:AZ:08183'),
+    fixture('FL','usfa:FL:10082'), fixture('RI','usfa:RI:03500'), fixture('WA','usfa:WA:17M04')])
+    assert.deepEqual(provider.values('competitor'), []);
+});
+
+test('Elgin identifies one model in a broader municipal program without assigning the entire count', () => {
+  const {facts, values, evidence} = fixture('IL', 'usfa:IL:KA191');
+  assert.deepEqual(values('manufacturer'), ['ZOLL']);
+  assert.deepEqual(values('model'), ['AED 3']);
+  assert.ok(facts().every(f => /subset only/.test(f.scope) && f.source.date === '2025-09-24'));
+  assert.deepEqual(values('units'), []);
+  assert.deepEqual(facts({...evidence, equipment:evidence.equipment?.filter(a => a.status !== 'In service reported')}), []);
+});
+
+test('use and installation observations do not become acquisition dates, station assignments or inventories', () => {
+  const brevard = fixture('FL', 'usfa:FL:19182');
+  assert.match(brevard.values('deployment')[0], /2016.*April 2022/);
+  assert.match(fixture('IL','nppes:1730186271').values('deployment')[0], /2022-09/);
+  assert.doesNotMatch(fixture('FL', 'usfa:FL:52021').values('deployment')[0], /primary rescue/i);
+  for (const id of ['FL:42082', 'MA:21317']) {
+    const site = fixture(id.slice(0,2), 'usfa:' + id);
+    assert.match(site.values('deployment')[0], /Public-access/);
+    for (const field of ['deployed', 'station', 'units', 'owner', 'purchased', 'replaceDate']) assert.deepEqual(site.values(field), []);
+  }
+});
+
+test('retain order, approval, purchase, payment, service and planned fiscal periods separately', () => {
+  const text = (state: string, id: string) => fixture(state, 'usfa:' + state + ':' + id).checks.map(c => c.value).join('\n');
+  assert.match(text('UT','05002'), /Ordered 2021 · Received 2022 · Paid 2022/);
+  assert.match(text('WA','17M04'), /Philips · HeartStart FR3 · Purchased 2014/);
+  assert.match(text('WA','17M04'), /Stryker · LIFEPAK 15 · Purchase order 2025-09/);
+  assert.doesNotMatch(text('WA','17M04'), /Purchased (September )?2025/);
+  assert.match(text('FL','07252'), /Reported warranty end 2025-07-30.*Reported service end 2025-07-30/);
+  assert.match(text('FL','61091'), /Replacement reported 2023/);
+  assert.match(text('FL','10082'), /Replacement authorized 2026-08-05/);
+  assert.match(text('FL','10132'), /Replacement proposed 2025-07 · Planning year FY2028/);
+  assert.deepEqual(fixture('FL','usfa:FL:10132').values('replacement'), []);
+});
+
+test('Gadsden award permits one source-specific prompt only on the reviewed grant recipient', () => {
+  const {ref, evidence, facts, checks} = fixture('FL', '2001', 'state-ems');
+  assert.equal(checks.length, 1);
+  assert.match(checks[0].value, /Video Laryngoscopes.*Gadsden County EMS.*2026 awards.*row-11.*Award only/);
+  assert.equal(checks[0].source.date, 'Publication date not reported');
+  assert.deepEqual(facts(), []);
+  const a = evidence.funding![0];
+  assert.deepEqual(equipmentChecks(ref, {...evidence, funding:[a,a]}), checks);
+  for (const altered of [{...a, supersededBy:['new']}, {...a, identityReview:undefined},
+      {...a, equipmentSource:{...a.equipmentSource!, text:'LIFEPAK 35'}}])
+    assert.deepEqual(equipmentChecks(ref, {...evidence, funding:[altered]}), []);
+  assert.deepEqual(equipmentChecks({...ref, state:'VA'}, evidence), []);
+  const va = fixture('VA', 'nppes:1437215704');
+  assert.ok(va.checks.some(c => /1 Lucas 3/.test(c.value)));
+  assert.deepEqual(equipmentChecks({...va.ref, state:'FL'}, va.evidence), []);
+  assert.deepEqual(va.facts(), []);
+});
+
+test('retain each Chicago payment period and the award ceiling separately, without unit prices or installed models', () => {
+  const {checks, facts} = fixture('IL','usfa:IL:CS931');
+  const payments = checks.filter(c => c.value.includes('reported expenditure'));
+  assert.deepEqual(payments.map(c => c.source.date).sort(), ['CY2024', 'CY2025', 'through 2026-10-15']);
+  assert.ok(payments.every(c => c.value.includes('Unit price unverified') && c.source.url.endsWith('/243444/payments')));
+  assert.equal(checks.filter(c => c.source.url.endsWith('/contracts/243444')).length, 1);
+  assert.deepEqual(facts(), []);
 });

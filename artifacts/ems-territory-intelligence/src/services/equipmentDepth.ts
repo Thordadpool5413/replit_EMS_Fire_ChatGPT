@@ -3,6 +3,7 @@ import {
   type ProviderEquipmentEvidence,
   type ProviderEvidence,
   type ProviderEvidenceSource,
+  type ProviderFundingEvidence,
 } from '../data/providerProfileEvidence';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 import {profileSourceKey} from './departmentIdentity';
@@ -10,6 +11,7 @@ import {providerEquipmentLabels} from './providerCardIntelligence';
 import type {PublicProviderProfile} from './publicProviderProfile';
 import {observationKey, uniqueObservations} from './reconcileProviderEvidence';
 import type {DepthFact} from './retainedDepth';
+import {reviewedStateAwardEvidence} from './stateEmsAwards';
 
 // NPI and NERIS keys do not contain the directory state abbreviation.
 const reviewedStates: Record<string, string> = {
@@ -91,6 +93,30 @@ const miamiMemo = {
 };
 const miami = (ref: ProviderProfileRef) => ref.state === 'FL' && ref.source === 'state-ems' && ref.id === '1312';
 
+// A dated manufacturer associated with actual use is distinct from a bidder,
+// proposed trade-in, or planned purchase. Other incumbents are already carried
+// by exact-project evidence in privateProviderPanel.
+function reportedUse(key: string, a: ProviderEquipmentEvidence): DepthFact[] {
+  if (a.status !== 'In service reported') return [];
+  const {source} = a;
+  if (key === 'FDID:IL:KA191' && source.date === '2025-09-24' &&
+      source.url === 'https://elginil.gov/Archive/ViewFile/Item/9437' &&
+      a.assetContext?.scope === 'municipal-mixed' && a.details.includes('ZOLL AED 3 units in the program')) {
+    const scope = 'Elgin municipal program · model identified for a subset only · count by model unknown';
+    return [{key:'fleet.manufacturer', value:'ZOLL', scope, source}, {key:'fleet.model', value:'AED 3', scope, source}];
+  }
+  const use = key === 'FDID:MI:04117' && source.date === '2026-06-04' && a.model === 'LIFEPAK CR2'
+    ? 'Crew use reported for May 2026'
+    : key === 'FDID:OH:25009' && source.date === '2026-06-22' && a.model === 'LUCAS'
+      ? 'Council reported the LUCAS product family as the EMS standard'
+      : key === 'FDID:WY:39405' && source.date === '2026-10-06' && a.model === 'LUCAS'
+        ? 'Staff reported ambulance use of the LUCAS product family'
+        : undefined;
+  return use && a.manufacturer?.startsWith('Stryker') ? [{
+    key:'fleet.competitor', value:a.manufacturer, scope:use + ' · ' + a.model + ' · historical observation', source,
+  }] : [];
+}
+
 export function equipmentDepth(ref: ProviderProfileRef, records: PublicProviderProfile[], e?: ProviderEvidence): DepthFact[] {
   const key = profileSourceKey(ref);
   const matches = records.filter(p => p.registryKey === key);
@@ -99,10 +125,11 @@ export function equipmentDepth(ref: ProviderProfileRef, records: PublicProviderP
   if (miami(ref) && matches[0].name === 'Miami-Dade County Fire Rescue Department') {
     const scope = 'LIFEPAK-15 use at the memo date · LIFEPAK-35 installation unverified';
     for (const [key, value] of [['fleet.equipment', providerEquipmentLabels.monitor],
-      ['fleet.model', 'LIFEPAK-15'], ['fleet.manufacturer', 'Stryker']])
+      ['fleet.model', 'LIFEPAK-15'], ['fleet.manufacturer', 'Stryker'], ['fleet.deployment', 'Use reported in October 2026']])
       facts.push({key, value, scope, source:miamiMemo});
   }
   for (const a of retainedRows(e?.equipment, exactProvider(ref, e)?.equipment)) {
+    facts.push(...reportedUse(key, a));
     const history = historicalScope(key, a);
     if (!history) continue;
     const type = providerEquipmentLabels[a.category];
@@ -114,6 +141,25 @@ export function equipmentDepth(ref: ProviderProfileRef, records: PublicProviderP
     add('manufacturer', a.manufacturer);
     if (a.model && !/\bfamily\b|not stated/i.test(a.model)) add('model', a.model);
     if (key === 'FDID:FL:07252' || key === 'FDID:GA:05702') add('owner', a.owner);
+    // Keep public sites, historical apparatus allocations and reported use
+    // separate from station assignments, deployment dates and active counts.
+    const c = a.assetContext;
+    const inService = c?.events?.find(event => event.kind === 'in-service');
+    if (a.status === 'Documented historically' && inService)
+      add('deployment', 'Use reported for ' + inService.date + (a.deployment ? ' · ' + a.deployment : ''));
+    else if (a.deployment && c?.scope === 'public-access' && c.events?.some(event => event.kind === 'installed'))
+      add('deployment', 'Public-access installation reported · ' + a.deployment);
+    else if (key === 'FDID:FL:52021' && a.status === 'Documented historically' && a.model === 'LIFEPAK 15' &&
+        a.details.includes('then-current LIFEPAK 15'))
+      add('deployment', 'Use reported in February 2026 · replacement placement unverified');
+    else if (a.status === 'Documented historically' && c?.scope === 'response-fleet' &&
+        (c.quantityBasis === 'allocation' || c.quantityBasis === 'dated-inventory') &&
+        c.allocations?.some(r => r.kind === 'apparatus' || r.kind === 'apparatus-group'))
+      add('deployment', a.deployment);
+    if ((key === 'FDID:FL:19182' && inService?.date === '2016') ||
+        (key === 'FDID:FL:07252' && c?.quantityBasis === 'dated-inventory') ||
+        (key === 'FDID:MA:23052' && c?.events?.some(event => event.kind === 'allocated' && event.date === '2024-01-24')))
+      add('competitor', a.manufacturer);
     // Preserve explicit year precision. Cache County reports an order year
     // and a separate receipt/payment year, neither an exact purchase date.
     if (a.status === 'Purchase documented' && ['FDID:GA:05702', 'FDID:VA:84000', 'FDID:WA:17M04'].includes(key))
@@ -123,6 +169,102 @@ export function equipmentDepth(ref: ProviderProfileRef, records: PublicProviderP
 }
 
 type EquipmentCheck = {topic:'Equipment'; value:string; question:string; source:ProviderEvidenceSource};
+
+// These dates identify a document or event at its reported precision. A
+// budget year, service end or order date never becomes a replacement date.
+function equipmentDetail(a: ProviderEquipmentEvidence): string {
+  const c = a.assetContext, p = c?.capitalProject;
+  const maker = a.manufacturer || a.brand;
+  const device = [providerEquipmentLabels[a.category], maker && !a.model?.startsWith(maker + ' ') ? maker : undefined, a.model];
+  const event = c?.events?.find(r => r.kind.startsWith('replacement-'));
+  const replacement = event?.kind === 'replacement-reported' ? 'Replacement reported'
+    : event?.kind === 'replacement-authorized' ? 'Replacement authorized'
+    : event?.kind === 'replacement-proposed' ? 'Replacement proposed'
+    : p?.purpose === 'replacement' && p.stage === 'authorization' ? 'Replacement authorized'
+    : p?.purpose === 'replacement' && p.documentKind === 'capital-plan' ? 'Replacement plan'
+    : p?.purpose === 'replacement' && p.stage === 'proposal' ? 'Replacement proposed'
+    : undefined;
+  const stage: string[] = [];
+  if (replacement) {
+    stage.push([replacement, event?.date || p?.eventOn].filter(Boolean).join(' '));
+    if (p?.plannedFiscalYear) stage.push('Planning year FY' + p.plannedFiscalYear);
+  } else if (a.status === 'Purchase documented') {
+    if (a.paidOn) stage.push('Paid ' + a.paidOn);
+    else if (p?.stage === 'ordered') stage.push('Purchase order ' + p.eventOn);
+    else if (c?.quantityBasis === 'ordered-bundles') stage.push('Bundles ordered · receipt unverified');
+    else if (c?.events?.some(r => r.kind === 'received')) {
+      for (const r of c.events) {
+        if (r.kind === 'ordered') stage.push('Ordered ' + r.date);
+        if (r.kind === 'received') stage.push('Received ' + r.date);
+        if (r.kind === 'paid') stage.push('Paid ' + r.date);
+      }
+    } else if (a.lastPurchasedOn) stage.push('Purchased ' + a.lastPurchasedOn);
+    else if (a.details.includes('quoted package')) stage.push('Quoted model · project expenditure reported separately');
+    else stage.push('Purchase reported');
+  } else if (a.status === 'Service agreement') {
+    stage.push(c?.scope === 'leased-assets' ? 'Lease reported' : 'Service record');
+    if (a.warrantyEnds) stage.push('Reported warranty end ' + a.warrantyEnds);
+    if (a.serviceEnds) stage.push('Reported service end ' + a.serviceEnds);
+  } else if (a.status === 'Purchase approved') stage.push(['Approval', a.approvedOn].filter(Boolean).join(' '));
+  else if (a.status === 'Proposed purchase') stage.push('Proposal');
+  else if (a.status === 'In service reported') {
+    stage.push('Use reported');
+    if (a.lastPurchasedOn) stage.push('Purchased ' + a.lastPurchasedOn);
+  }
+  if (p?.relationship === 'exact-project' && p.incumbentManufacturer)
+    stage.push(['Reported incumbent', p.incumbentManufacturer, p.incumbentModel].filter(Boolean).join(' '));
+  if (a.owner) stage.push('Reported owner at source date · ' + a.owner);
+  if (a.maintainedBy) stage.push('Reported maintainer · ' + a.maintainedBy);
+  return [...device, ...stage, a.details].filter(Boolean).join(' · ');
+}
+
+// A reviewed grant recipient can be asked about delivery. An award line
+// cannot identify a purchasing agent, supplier or installed asset. Keep
+// source-native truncation and counts intact without parsing them as devices.
+const clinicalItem = /\b(?:AEDs?|life\s*pak|lucas|autopulse|mechanical CPR|monitor|ventilat|z-vent|x-series|laryngoscop|glidescope|stretcher|stair[ -]?(?:pro|chair)|power[ -]?(?:pro|load)|gurney|IV pumps|infusion pumps|oximeter|suction units|blood warmer)/i;
+const grantsByKey = new Map(reviewedStateAwardEvidence.map(p => [p.registryKey, p.funding]));
+function grantChecks(ref: ProviderProfileRef, e?: ProviderEvidence): EquipmentCheck[] {
+  const key = profileSourceKey(ref);
+  if (!e || key !== e.registryKey || !grantsByKey.has(key) ||
+      (ref.source === 'registry' && !ref.id.startsWith('nppes:') && !ref.id.startsWith('usfa:' + ref.state + ':')) ||
+      ref.source === 'regional-ems') return [];
+  const rows = e.funding?.filter(a => a.equipmentSource?.field === 'stateEmsObservation.purpose');
+  const checks: EquipmentCheck[] = [];
+  for (const a of retainedRows(rows, grantsByKey.get(key))) {
+    const g = a.equipmentSource;
+    if (!g || g.role !== 'grant-recipient' || a.status !== 'Awarded' || a.supersededBy?.length ||
+        !a.awardCycle || !a.recipient || !a.rowId || !a.documentId?.startsWith(ref.state + ':sha256:') ||
+        g.recordId !== a.documentId + ':' + a.rowId || g.recordId !== a.evidenceId ||
+        key !== a.identityReview?.providerKey || a.identityReview.recordId !== g.recordId ||
+        !clinicalItem.test(g.text)) continue;
+    checks.push({topic:'Equipment', source:a.source,
+      value:['Grant purpose', g.text, a.recipient, a.awardCycle, a.rowId,
+        'Award only. Purchase, delivery and use remain unverified.'].join(' · '),
+      question:'Did this award fund a purchase? Check the final invoice and receiving record for the model, recipient and delivery date.'});
+  }
+  return checks;
+}
+
+// These amounts retain the entire documented expenditure scope. They are
+// neither unit prices nor additions to the amount of a related award.
+function expenditureChecks(key: string, rows: ProviderFundingEvidence[]): EquipmentCheck[] {
+  const checks: EquipmentCheck[] = [];
+  for (const a of rows) {
+    if (a.status !== 'Reported expenditure' || a.supersededBy?.length || a.amount === undefined || !Number.isFinite(a.amount)) continue;
+    const question = key === 'FDID:IL:CS931' && a.transactionId === 'chicago-243444'
+      ? 'Which invoices and receiving reports distinguish device purchases from service or supplies under contract 243444?'
+      : key === 'FDID:FL:19111' && a.source.label === 'Malabar Town Council packet, project 22-07'
+        ? 'Which model did the town actually receive for project 22-07? Compare the receiving report with the quoted package.'
+        : key === 'FDID:MA:23052' && a.title === 'Townwide public safety AED project'
+          ? 'Which line items apply to the fire department allocation? Check the distribution record before assigning any cost.'
+          : undefined;
+    if (!question) continue;
+    const amount = a.amount.toLocaleString('en-US', {style:'currency', currency:'USD'});
+    checks.push({topic:'Equipment', source:a.source, question,
+      value:[a.title, amount + ' reported expenditure', a.basis, 'Unit price unverified.'].join(' · ')});
+  }
+  return checks;
+}
 
 function nextQuestion(a: ProviderEquipmentEvidence): string {
   const context = a.assetContext;
@@ -156,8 +298,12 @@ export function equipmentChecks(ref: ProviderProfileRef, e?: ProviderEvidence): 
   });
   const retained = exactProvider(ref, e);
   for (const a of retainedRows(e?.equipment, retained?.equipment)) {
-    const device = [providerEquipmentLabels[a.category], a.model || a.manufacturer || a.brand].filter(Boolean).join(' · ');
-    checks.push({topic:'Equipment', value:device + ' · ' + a.details, question:nextQuestion(a), source:a.source});
+    checks.push({topic:'Equipment', value:equipmentDetail(a), question:nextQuestion(a), source:a.source});
+  }
+  checks.push(...grantChecks(ref, e));
+  if (retained?.funding?.some(a => a.status === 'Reported expenditure')) {
+    const payments = e?.funding?.filter(a => a.status === 'Reported expenditure');
+    checks.push(...expenditureChecks(retained.registryKey, retainedRows(payments, retained.funding)));
   }
   // These three decisions have no device-level observations. Keep them out of
   // the checklist even when the contract includes a dated term or ceiling.

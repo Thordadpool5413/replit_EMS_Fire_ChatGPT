@@ -32,10 +32,17 @@ export function sha256(text:string){
   let [a,b,c,d,e,f,g,z]=h;for(let i=0;i<64;i++){const t1=(z+(rot(e,6)^rot(e,11)^rot(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((rot(a,2)^rot(a,13)^rot(a,22))+((a&b)^(a&c)^(b&c)))>>>0;z=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}[a,b,c,d,e,f,g,z].forEach((v,i)=>h[i]=(h[i]+v)>>>0);
  }return h.map(n=>n.toString(16).padStart(8,'0')).join('');
 }
-const digest=(value:unknown)=>sha256(JSON.stringify(value));
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 const typed=(v:Scalar)=>[typeof v,v];
-export function canonicalFields(fields:readonly FieldValue[]){return fields.map(v=>[v.field,v.path,...typed(v.value)]).sort((a,b)=>cmp(JSON.stringify(a),JSON.stringify(b)));}
+export function canonicalFields(fields:readonly FieldValue[]){
+ // Compute the exact serialized sort key once per field, including type and path.
+ // Never cache across calls: the independent delivery audit must see edits.
+ const keyed=fields.map(v=>{
+  const tuple=[v.field,v.path,...typed(v.value)];
+  return {key:JSON.stringify(tuple),tuple};
+ });
+ return keyed.sort((a,b)=>cmp(a.key,b.key)).map(entry=>entry.tuple);
+}
 export function normalizedSourceKey(key:string){
  if(/^FDID:[A-Z]{2}:[-A-Za-z0-9]+$/.test(key))return key.toUpperCase();
  if(/^NERIS:[-A-Za-z0-9]+$/.test(key))return key.toUpperCase();
@@ -266,7 +273,8 @@ export function displayDetail(fields:FieldValue[]){
  // Bound the summary, not the original values. Retain complete individual typed fields in the detail view.
  const parts:string[]=[];let length=0;for(const f of selected){const part=f.path+': '+String(f.value);if(part.length>400||length+part.length+3>950)continue;parts.push(part);length+=part.length+3;}return parts.join(' | ')||'See retained source values.';
 }
-export function makeContext(ref:ProviderRef,route:string,projections:readonly Projection[],unavailable:readonly string[]=[]):SourceContext{
+export function makeContext(ref:ProviderRef,route:string,projections:readonly Projection[],unavailable:readonly string[]=[],hashText:typeof sha256=sha256):SourceContext{
+ const digest=(value:unknown)=>hashText(JSON.stringify(value));
  if(!/^[A-Z]{2}$/.test(ref.state)||!ref.id||!route.startsWith('?profile=')||new URLSearchParams(route.slice(1)).get('profile')!==routeKey(ref))throw Error('Invalid canonical source context route');
  const groups=projections.flatMap(p=>p.groups),observations:SourceObservation[]=[];
  const counts={mapped:{} as Record<string,number>,unmapped:{} as Record<string,number>};
@@ -304,9 +312,11 @@ export function makeContext(ref:ProviderRef,route:string,projections:readonly Pr
 }
 export function assertProjectionDelivery(context:SourceContext,projections:readonly Projection[]){
  // Independent multiset comparison against every registered projection row, including duplicates.
- const bag=(rows:{groupId:string;fields:FieldValue[]}[])=>{const m=new Map<string,number>();for(const r of rows){const k=JSON.stringify([r.groupId,canonicalFields(r.fields)]);m.set(k,(m.get(k)??0)+1);}return [...m].sort((a,b)=>cmp(a[0],b[0]));};
+ const bag=(rows:{groupId:string;fields:FieldValue[]}[])=>{const m=new Map<string,number>();for(const r of rows){const k=JSON.stringify([r.groupId,canonicalFields(r.fields)]);m.set(k,(m.get(k)??0)+1);}return m;};
  const expected=projections.flatMap(p=>p.groups.flatMap(g=>g.rows.map(fields=>({groupId:g.id,fields}))));
- if(JSON.stringify(bag(expected))!==JSON.stringify(bag(context.observations)))throw Error('Changed, missing, extra or duplicated original projection row');
+ const before=bag(expected),after=bag(context.observations);
+ if(before.size!==after.size||[...before].some(([key,count])=>after.get(key)!==count))
+  throw Error('Changed, missing, extra or duplicated original projection row');
  for(const item of context.preparation){const match=context.observations.find(o=>o.observationId===item.observationId);if(!match||JSON.stringify(match)!==JSON.stringify(item))throw Error('Preparation item differs from its supporting observation');}
  if(new Set(context.preparation.map(o=>o.revisionId+'/'+o.scope)).size!==context.preparation.length)throw Error('Duplicate preparation evidence');
  const opKeys=context.preparation.flatMap(o=>{const key=operationalPreparationKey(o);return key?[key]:[];});

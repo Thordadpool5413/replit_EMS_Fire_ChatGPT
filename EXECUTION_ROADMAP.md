@@ -472,3 +472,9 @@ The GitHub department workflow audit on PR 600 caught a lost Discovery question 
 Start with 123 unconfirmed station records within the 7,575 providers unchanged in Phases 15 and 16. Compare historical names and dates against the retained USFA and NERIS station catalogs. Keep open questions separate from the operator ledger. Check the other 7,452 profiles against their own source records and rerun the same projections across all 45,581 provider routes.
 
 Carry dated evidence into the registry and saved-account views. Keep service disputes visible, retain explicit clinical periods and distinguish purchases from delivery and replacement. The next checkpoint requires dated operator records, provider-specific outcomes and inventory evidence where these sources stop.
+
+### Phase 18 · Provider visit planning
+
+Review the 730 Ohio, 297 Massachusetts and 15 Florida service profiles first. Continue with the remaining 1,072 USFA, NERIS, location and regional entries. For each canonical route, show the dated reason for a call, a contact path where one exists and the next document to request. Expose the same six visit topics on public and saved views. Preserve the original observations and the separate 91-field denominator.
+
+The catalog builder now computes each typed sort key once, compares duplicate counts directly, and uses the standard Node implementation for content IDs. The portable browser implementation remains in place. Recheck identity parity, changed counts and every source delivery file on each catalog release.

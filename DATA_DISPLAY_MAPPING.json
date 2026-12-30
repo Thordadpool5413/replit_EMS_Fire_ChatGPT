@@ -5433,8 +5433,10 @@
   "publicProviderDelivery": {
     "providerChecks": {
       "directoryDepth.ts": ["organization.relationship", "operations.staffing"],
-      "clinicalDepth.ts": ["outcome.start", "outcome.end", "outcome.unit"],
-      "equipmentDepth.ts": ["fleet.equipment", "fleet.manufacturer", "fleet.model", "fleet.owner", "fleet.purchased"],
+      "stateEmsDepth.ts": ["organization.relationship"],
+      "clinicalDepth.ts": ["outcome.start", "outcome.end", "outcome.unit", "leadership.leader", "leadership.role", "leadership.contact"],
+      "equipmentDepth.ts": ["fleet.equipment", "fleet.manufacturer", "fleet.model", "fleet.owner", "fleet.purchased", "fleet.deployment", "fleet.competitor"],
+      "visitPlan": "ProviderVisit reads providerVisitPlan on exact public and saved routes. Directory phone, clinical processes, unassigned Ohio roster leads, grant purposes, contract milestones and verification questions carry no independent field credit.",
       "display": "ProviderEvidenceSummary and PrivateProviderPanel share dated questions. Named fire capabilities, reported headquarters roles, exact calendar months and historical transactions retain their source scope.",
       "review": "stationReviewDepth.ts keeps station comparisons outside scoring. Conflicting Missouri service identities withhold uncorroborated direction and scope. Device orders do not prove delivery or a replacement date."
     },

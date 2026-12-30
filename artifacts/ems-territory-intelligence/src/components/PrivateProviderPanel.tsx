@@ -1,8 +1,11 @@
+import {ProviderVisit} from './ProviderVisit';
 import {oversightByRole} from '../services/oversightReview';
 import {fieldCoverage,sourceFields,type History,type Register,type ReviewRow,type Panel,type Core} from '../services/privateProviderPanel';
 
 export function ProviderChecks({panel:p}:{panel:Panel}){
- return !!p.checks?.length&&<section data-testid="provider-verification" className="prf-checks rounded-lg border border-slate-200 bg-white p-3">
+ return <>
+  {p.visit&&<ProviderVisit key={p.visit.route} plan={p.visit} partial={p.issues.length>0}/>}
+  {!!p.checks?.length&&<section data-testid="provider-verification" className="prf-checks rounded-lg border border-slate-200 bg-white p-3">
    <h4 className="font-bold">What to confirm with this provider</h4>
    <p className="text-sm text-slate-600">Check the date and scope with the agency. Questions don’t count toward coverage.</p>
    {p.checks.map((c,i)=><details key={i} open={i===0} className="mt-2 border-t pt-2">
@@ -15,7 +18,7 @@ export function ProviderChecks({panel:p}:{panel:Panel}){
     <p className="mt-1">{c.value}</p>
     <a className="text-sm underline" href={c.source.url} target="_blank" rel="noopener noreferrer">{c.source.label} · {c.source.date}</a>
    </details>)}
-  </section>;
+  </section>}</>;
 }
 
 export type Context={register:Register;core:Core[];reviews:ReviewRow[]|null};

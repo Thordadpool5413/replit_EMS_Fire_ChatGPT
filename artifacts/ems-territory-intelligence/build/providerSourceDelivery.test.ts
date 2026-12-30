@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {receipt} from './providerSourceDelivery';
-import {makeContext,type Projection} from '../src/services/providerSourceContextCore';
+import {catalogSha256,receipt} from './providerSourceDelivery';
+import {canonicalFields,makeContext,sha256,type Projection} from '../src/services/providerSourceContextCore';
 import {bindArchivedContact} from '../src/services/departmentBrief';
 import {projectPublicFields,type PublicBrief} from '../src/services/publicFieldLineage';
 import {mergeDiscoverySourceContext,serializeDiscoveryCoachFacts} from '../src/services/discoverySourceContextCore';
@@ -104,4 +104,30 @@ test('documentary purchasing receipt retains original source ordinal and registe
  assert.deepEqual(actual.documentaryPurchasingSourceDigests?.funding,funding.rows.map(row=>sha256(JSON.stringify(canonicalFields(row)))));
  assert.notEqual(actual.documentaryPurchasingSourceDigests?.funding[0],actual.documentaryPurchasingSourceDigests?.funding[1]);
  assert.equal(receipt(makeContext(ref,route,[p]),p).documentaryPurchasingSourceDigests,undefined);
+});
+
+test('catalog and browser preserve the same typed order, identities and duplicate counts',()=>{
+ const fields=[
+  {field:'label',path:'label',value:'Équipe 🚑 "3"'},
+  {field:'amount',path:'amount',value:'0'},
+  {field:'amount',path:'amount',value:0},
+  {field:'flag',path:'flag',value:false},
+  {field:'amount',path:'amount',value:0},
+ ];
+ const expected=fields.map(v=>[v.field,v.path,typeof v.value,v.value])
+  .sort((a,b)=>JSON.stringify(a)<JSON.stringify(b)?-1:JSON.stringify(a)>JSON.stringify(b)?1:0);
+ assert.deepEqual(canonicalFields(fields),expected);
+ assert.deepEqual(canonicalFields([...fields].reverse()),expected);
+ const fixture=structuredClone(p);
+ const rows=fixture.groups[0].rows;
+ rows.push(structuredClone(rows[0]),fields);
+ fixture.counts.mapped={amount:5,quantity:2,label:1,flag:1};
+ const browser=makeContext(ref,route,[fixture]);
+ const catalog=makeContext(ref,route,[fixture],[],catalogSha256);
+ assert.deepEqual(catalog,browser);
+ assert.equal(receipt(catalog,fixture).valueDigest,sha256(JSON.stringify(
+  browser.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))));
+ // Change multiplicities while leaving both the set of keys and row count intact.
+ catalog.observations[1]=structuredClone(catalog.observations[2]);
+ assert.throws(()=>receipt(catalog,fixture),/duplicated original/);
 });

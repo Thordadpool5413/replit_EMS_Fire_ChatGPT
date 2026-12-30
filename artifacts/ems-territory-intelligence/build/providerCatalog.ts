@@ -75,6 +75,10 @@ export function providerCatalog(root: string): Plugin {
       }
       const output = await mkdtemp(path.join(tmpdir(), 'ems-provider-directory-'));
       temporaryDirectories.add(output);
+      const started=Date.now();
+      const progress=!dev && (process.env.REPL_ID || process.env.REPLIT_DEPLOYMENT)
+        ? setInterval(()=>console.info('ATLAS provider catalog running', Math.round((Date.now()-started)/1000), 's'), 60_000)
+        : undefined;
       try {
         const workspaceScripts = path.resolve(root, '../../scripts');
         const require = createRequire(path.join(workspaceScripts, 'package.json'));
@@ -96,6 +100,8 @@ export function providerCatalog(root: string): Plugin {
         temporaryDirectories.delete(output);
         directory = undefined;
         throw error;
+      } finally {
+        clearInterval(progress);
       }
     })());
   const cleanup = async () => {

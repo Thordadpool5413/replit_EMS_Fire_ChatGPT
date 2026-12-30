@@ -81,3 +81,16 @@ test('Texas DSHS mail cannot establish a medical base or a station',()=>{
  assert.deepEqual(retainedDepth(tx,[record]).map(f=>f.key),['organization.parent','organization.relationship']);
  assert.deepEqual(retainedDepth({...tx,id:tx.id+'4'},[record]),[]);
 });
+
+test('only the expressly delegated agreement ceiling can supply an approval limit',async()=>{
+ const {municipalProcurementDecisions}=await import('../data/municipalProcurementDecisions');
+ const agency=municipalProcurementDecisions.find(p=>p.registryKey==='FDID:CA:07090')!;
+ const item=agency.procurement![0];
+ const get=(procurement:typeof agency.procurement)=>retainedDepth({...ref,state:'CA',id:'usfa:CA:07090'},[],{...agency,procurement})
+  .filter(f=>['purchasing.limitAmount','purchasing.currency'].includes(f.key));
+ assert.deepEqual(get([item]).map(f=>f.value),['Up to $100,900','USD']);
+ assert.ok(get([item]).every(f=>f.scope.includes('one LIFEPAK maintenance agreement')));
+ for(const change of [{status:'Proposed' as const},{amount:100901},{details:'Package approval'},{supplier:'Another'},{eventDate:'2025-02-24'}])
+  assert.deepEqual(get([{...item,...change} as typeof item]),[]);
+ assert.deepEqual(get([item,item]),[]);
+});

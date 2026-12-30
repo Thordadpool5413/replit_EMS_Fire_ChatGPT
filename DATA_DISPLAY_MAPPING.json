@@ -5415,6 +5415,13 @@
     ]
   },
   "publicProviderDelivery": {
+    "reviewEvidence": {
+      "retainedDepth.ts": ["purchasing.role", "purchasing.scope", "purchasing.limitAmount", "purchasing.currency"],
+      "operationalDepth.ts": ["operations.staffing", "operations.year"],
+      "documentDepth.ts": ["leadership.leader", "leadership.role", "leadership.contact", "leadership.authority", "leadership.effective", "leadership.through", "operations.area", "operator.operator", "operator.site", "purchasing.contact", "purchasing.scope"],
+      "display": "PrivateProviderPanel shows dated department counts, incident reporting years, roster roles report-specific staff assignments and the one-agreement execution ceiling in file 25-683. Crew size, annual calls and standing spending limits require separate evidence.",
+      "sourceOnly": "awardReviewDepth.ts and stationReviewDepth.ts supply HeldSourceReview, CSV and existing profile review questions. Obligation changes, headquarters leads and operating-name conflicts have no effect on assignment or coverage."
+    },
     "retainedDepth": {
       "projection": "artifacts/ems-territory-intelligence/src/services/retainedDepth.ts",
       "display": "PrivateProviderPanel / Dated sources and what they cover / Review fields and gaps",

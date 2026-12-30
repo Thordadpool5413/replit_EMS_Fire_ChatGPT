@@ -1,3 +1,4 @@
+import {documentDepth} from './documentDepth';
 import {archivedContactRegistryUrl,providerContactReviewText} from './professionalContacts';
 import {qualifyProviderOpportunities,qualificationText,commercialLabels} from './opportunityQualification';
 import {authorityLinkText,providerAuthorityLinks} from './procurementAuthorityInventory';
@@ -424,5 +425,5 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: primary.source.name,
       note: primary.source.date ?? undefined,
     });
-  return { geographyCandidates: reviewedProviderGeography(ref), facts, records, contacts, billingContacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, ...(nerisDepartmentFacts?.native ? {nerisDepartmentNative: nerisDepartmentFacts.native} : {}), evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, publicAssistanceCoverage:awardEdition?.counters.publicAssistance, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
+  return { documents: documentDepth(ref,records,contactEdition), geographyCandidates: reviewedProviderGeography(ref), facts, records, contacts, billingContacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, ...(nerisDepartmentFacts?.native ? {nerisDepartmentNative: nerisDepartmentFacts.native} : {}), evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, publicAssistanceCoverage:awardEdition?.counters.publicAssistance, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
 }

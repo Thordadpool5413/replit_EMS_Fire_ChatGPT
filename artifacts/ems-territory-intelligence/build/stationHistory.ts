@@ -525,3 +525,6 @@ export function historicStationObservation(row:HistoricStationSite):StationSourc
   measurements:{NUMTRKS:row.NUMTRKS??null,NUMABUL:row.NUMABUL??null,TOTAL_VEHI:row.TOTAL_VEHI??null,FRST_MBRS:row.FRST_MBRS??null,EMS_MBRS:row.EMS_MBRS??null,TOTALPERS:row.TOTALPERS??null},
   sourceUrl:stationHistorySource+'/'+row.OBJECTID,archiveCollectionDate:'2026-11-26'};
 }
+
+// Reuse the matcher's comparisons in the offline, review-only station audit.
+export {words,siteKey,exactHeadquartersOperator,historicOperator,distinctiveFireOperator,fireFamily,firePlace};

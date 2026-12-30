@@ -1,3 +1,5 @@
+import {awardReviewDepth} from './awardReviewDepth';
+import {stationReviewDepth} from './stationReviewDepth';
 import type {LedgerRecord} from './reconciliationRecord';
 import {archiveLegalName} from './retainedFederalGrantArchive';
 import {stationGapLabels,stationGapQuestions} from './stationHistory';
@@ -13,7 +15,7 @@ export const reviewLabels={
  stationNone:'Find a dated operator record',
 };
 type Task=keyof typeof reviewLabels;
-const prompts:Record<Task,string>={
+export const reviewQuestions:Record<Task,string>={
  recipient:'Which signed award document connects this recipient and award number to the named operating department?',
  conflict:'Check the original award number, recipient, state and federal identifier across editions before assigning a recipient.',
  grantMultiple:'Which applicant appears on the signed award? Verify the grant administrator and operating department separately.',
@@ -23,12 +25,16 @@ const prompts:Record<Task,string>={
  stationMultiple:'Which department staffed the site on the listed date? Check co-location, consolidation and changes of operator.',
  stationNone:'Find the department and station identifiers on a dated roster. Verify the site independently of its mailing address.',
 };
-// Return a question about a source. This path cannot generate a provider key,
-// establish a new route, or contribute to reported field coverage.
+type ReviewDetail={summary:string;check:string;category:string;lead?:string;links?:string[]};
+// A lead is text for source review only. It cannot enter the ledger's
+// candidates, routes, equipment, field totals or funding opportunities.
 export function heldSourceReview(r:LedgerRecord){
  if(!open.has(r.status)||r.routes?.length)return;
  const count=r.candidates?.length??0;
- const item=(task:Task,uei='')=>({task,uei,question:prompts[task],count});
+ const item=(task:Task,uei='')=>{
+  const detail:ReviewDetail|undefined=r.fundingObservation?awardReviewDepth(r,{task,uei}):stationReviewDepth(r);
+  return {task,uei,question:detail?.check??reviewQuestions[task],count,detail};
+ };
  const o=r.fundingObservation;
  if(o){
   const a=o.federalGrantArchive,d=o.federalGrantDetail;
@@ -47,18 +53,23 @@ export function heldSourceReview(r:LedgerRecord){
  if(r.stationObservation)return item(count===1?r.stationReviewGap??'stationOne':count?'stationMultiple':'stationNone');
  return undefined;
 }
+export function reviewSearch(r:LedgerRecord){
+ const t=heldSourceReview(r);
+ return [t?.uei,t?.detail?.category,t?.detail?.summary,t?.detail?.lead,t?.detail?.check].filter(Boolean).join(' ');
+}
 export function reviewCsv(records:LedgerRecord[]){
  const row=(cells:unknown[])=>cells.map(v=>{
   const s=String(v??'');
   return '"'+(/^[\s\u0000-\u001f]*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
  }).join(',');
- const lines=[row(['Original ID','Status','State','Source county','Label','Award or FDID','FY','Award USD','Recipient UEI','Observed or archived','Reason','Candidates only','Next check','Question','Source'])];
+ const lines=[row(['Original ID','Status','State','Source county','Label','Award or FDID','FY','Award USD','Recipient UEI','Observed or archived','Reason','Candidates only','Next check','Question','Source','Review category','Source evidence','Unconfirmed lead only','Additional sources'])];
  for(const r of records){
   const t=heldSourceReview(r);
   if(!t)continue;
   const g=r.fundingObservation,s=r.stationObservation;
   lines.push(row([r.id,r.status,r.sourceState,r.sourceCounty,r.label,g?.awardNumber??s?.reportedFdid,g?.fiscalYear,g?.awardAmount,t.uei,
-    g?.observedOn??s?.archiveCollectionDate,r.reason,r.candidates?.map(c=>c.state+'/'+c.route).join(' | '),reviewLabels[t.task],t.question,g?.sourceUrl??s?.sourceUrl]));
+    g?.observedOn??s?.archiveCollectionDate,r.reason,r.candidates?.map(c=>c.state+'/'+c.route).join(' | '),reviewLabels[t.task],t.question,g?.sourceUrl??s?.sourceUrl,
+    t.detail?.category,t.detail?.summary,t.detail?.lead,t.detail?.links?.join(' | ')]));
  }
  return lines.join('\r\n');
 }

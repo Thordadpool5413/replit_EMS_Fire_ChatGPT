@@ -456,3 +456,9 @@ The restored development archive is populated. Compare the current checked revis
 Resume from 63 automatic fields out of 91, including nine with no values. Prioritize the 28 unmapped fields, the nine inactive rules and the 75,057 open AFG and station records. The new projection uses dated register identities, explicit business names, reviewed successions, corroborated sites, licensed services, fiscal reports, reviewed purchasing roles and historical equipment events. Reuse the public and staff checklists. Keep fieldwork, credentials and source history distinct. Preserve every unresolved relationship until evidence establishes it. No permissions, source snapshots, account links, schema or edits change.
 
 Next work requires documented historical operator and recipient crosswalks, purchase records, replacement authorizations or provider-level clinical cohorts with explicit age bands. Keep the other source families and Phase 14 obligations open.
+
+## Phase 16 · Provider evidence and source review · 2026-12-29
+
+Based on 3b11ac1. The signed-out and staff provider checklists now display dated NERIS staffing, the reporting year of a matched NFIRS incident pair, named Florida operational roles, one department's documented leadership and station assignments, and a single board-authorized agreement ceiling. No new data acquisition, identity link, permission change, database update or provider route. The existing source ledger and API contracts remain authoritative.
+
+Across 45,581 routes, 23,008 gained at least one source field. Of these, 18,643 gained only the reporting year. Among the 16,425 with no Phase 15 gain, 8,850 improved and 7,575 still need evidence. Review the 104 operator conflicts and 19 missing-ID leads that intersect the unchanged group first. Require dated independent confirmation before any assignment.

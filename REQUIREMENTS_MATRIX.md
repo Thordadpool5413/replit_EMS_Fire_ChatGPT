@@ -438,3 +438,11 @@ The provider conversation retains its specific operating-agency question and req
 - The clinical view preserves provider cohorts, zero values and calendar month precision. Medical direction shows the reported role and observation date. Call preparation favors a director over a deputy. Three Missouri credentials have competing provider routes. Uncorroborated director and oversight fields are disputed.
 - The equipment view distinguishes historical model, manufacturer, dated owner and purchase year from current possession. Payment alone cannot establish delivery. A proposal, contract ceiling, trade-in provision or warranty date cannot establish replacement timing.
 - Public and saved-account views use the same retained observations. Review questions have no effect on coverage or assignments. Field verification, credential review, live procurement evidence and current installation dates remain open.
+
+### Phase 18 · Evidence boundaries on individual profiles
+
+- Keep Ohio headquarters locality, Massachusetts registered service address and Florida trade names tied to their roster editions. Withhold disputed dates and unexplained city marks. Never route from those inferences.
+- Accept a separate NERIS street only from the retained department record, with exact identity or the existing unique department crosswalk and corroborating locality. Preserve geography holds and primary source text.
+- Distinguish medical direction from operations staff, individual credential references, workload, process metrics and unassigned roster comparisons. Only an exact service report supplies an outcome.
+- Present the documented asset scope, procurement status, dated incumbents and replacement events. Do not infer current ownership or an approved replacement date from a grant, service period, proposal, approval or invoice.
+- The visit brief reads the current canonical provider only. Contact and verification suggestions carry no field credit and are copied only on request. Source displays remain available without a session.

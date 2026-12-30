@@ -429,3 +429,10 @@ The station review question correction adds no identities. Keep all 493 matching
 - Seek provider-level numerators, denominators, applicable periods and explicit age bands. No pediatric split can be recovered from the available aggregate cohorts.
 - Check receiving records, device serials and dated asset lists for paid invoices. Require a signed replacement schedule and a named device for any replacement date. Verify equipment at response bases separately from a headquarters or mailing address.
 - All 40,262 unresolved grants and 34,795 historical stations remain on hold. The 75,057 records are part of the 100,771 pending source rows. No new acquisitions or provider links were used.
+
+### Phase 18 · Direct evidence still needed
+
+- Resolve the 28 marked headquarters entries in the Ohio priority roster and competing medical direction listings across 17 Ohio agency codes. Verify signed scope and effective dates. Establish the role of the extra digits in the Hubbardston license phone before dialing it.
+- Check renewals for Massachusetts AMB-3443 and AMB-3933 and the county discrepancy for Florida license 10095. Request current operating-base rosters independently of postal records.
+- Compare the Gadsden County video laryngoscope grant with the final spending statement, receiving report and equipment inventory. Check the end user and source dates separately.
+- Request provider-level aggregate outcomes with cohort definitions and reporting periods, an active inventory including owner and model, purchase and receipt documents and the approved capital schedule. Continue holding unconfirmed grant beneficiaries and historical operators.

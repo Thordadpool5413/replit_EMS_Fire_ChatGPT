@@ -1,5 +1,7 @@
 import {heldOversightCredential} from './oversightReview';
-import {directoryDepth,type VerificationCheck} from './directoryDepth';
+import {stateEmsDepth} from './stateEmsDepth';
+import {providerVisitPlan} from './providerVisitPlan';
+import {additionalHeadquarters,directoryDepth,type VerificationCheck} from './directoryDepth';
 import {clinicalChecks,clinicalDepth} from './clinicalDepth';
 import {equipmentChecks,equipmentDepth} from './equipmentDepth';
 import {stationChecks} from './stationReviewDepth';
@@ -61,12 +63,19 @@ export async function providerPanel(ref:ProviderProfileRef,h:History){
  const checks:VerificationCheck[]=row?stationChecks(ref):[];
  if(row&&detail){
   const directory=directoryDepth(ref,detail.records,detail.ops);
-  depth.push(...detail.documents,...operationalDepth(ref,detail.nerisDepartmentNative,detail.publicActivity,service?.conflictingMedicalScope),
+  const state=stateEmsDepth(ref,detail.records,detail.evidence);
+  if(!directory.facts.some(d=>d.key==='organization.relationship')&&
+     (ref.source==='neris'||(ref.source==='registry'&&ref.id.startsWith('usfa:')))){
+    try{directory.facts.push(...await additionalHeadquarters(ref,detail.records));}
+    catch{issues.push('Department headquarters edition');}
+  }
+  depth.push(...state.facts,...detail.documents,...operationalDepth(ref,detail.nerisDepartmentNative,detail.publicActivity,service?.conflictingMedicalScope),
    ...directory.facts,...clinicalDepth(ref,detail.records,detail.evidence),...equipmentDepth(ref,detail.records,detail.evidence));
-  checks.push(...clinicalChecks(ref,detail.evidence),...equipmentChecks(ref,detail.evidence),...directory.checks);
+  checks.push(...clinicalChecks(ref,detail.evidence),...equipmentChecks(ref,detail.evidence),...(state.checks.length?state.checks:directory.checks));
  }
  const heldRoles=detail?.evidence?.medicalOversight?.filter(heldOversightCredential).map(m=>m.id)??[];
- return {comparisons,service,review,issues,detail,record,depth,checks,heldRoles,credentialDate:ledger?.credentialObservedOn,enrollmentDate:ledger?.enrollmentExtractDate};
+ const visit=row&&detail?providerVisitPlan(ref,detail,depth,checks,!!service?.conflictingMedicalScope):undefined;
+ return {visit,comparisons,service,review,issues,detail,record,depth,checks,heldRoles,credentialDate:ledger?.credentialObservedOn,enrollmentDate:ledger?.enrollmentExtractDate};
 }
 export type Panel=Awaited<ReturnType<typeof providerPanel>>;
 

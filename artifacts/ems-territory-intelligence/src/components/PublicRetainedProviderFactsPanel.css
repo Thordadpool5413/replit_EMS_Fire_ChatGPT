@@ -34,3 +34,27 @@
   .prf-panel { padding: 0.75rem; }
   .prf-panel > .prf-section { padding: 0; border: 0; }
 }
+
+.visit-plan { min-width:0; overflow-wrap:anywhere; color:#122e42; border:1px solid #bed4d9; border-radius:12px; margin:.85rem 0; background:#fff; font-size:.9rem; line-height:1.48 }
+.visit-plan .visit-intro { padding:14px; background:#edf8f6; border-radius:12px 12px 0 0 }
+.visit-plan .visit-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+.visit-plan h4 { font-weight:750; font-size:1.04rem }
+.visit-plan button { padding:8px 12px; border-radius:8px; color:#fff; background:#105d59; font-weight:650; font-size:.8rem }
+.visit-plan .visit-contact { margin-top:.55rem }
+.visit-plan .visit-number, .visit-plan .visit-source { color:#395666; font-size:.79rem; margin-top:.35rem }
+.visit-plan a { color:#0c605b; text-decoration:underline; text-underline-offset:3px }
+.visit-plan a[href^="tel"] { font-weight:750; white-space:nowrap; font-size:.91rem }
+.visit-plan .visit-label { color:#12605d; font-size:.75rem; font-weight:750; margin:1rem 0 .25rem; letter-spacing:.04em; text-transform:uppercase }
+.visit-plan .visit-question { font-size:.97rem; font-weight:650; line-height:1.45 }
+.visit-plan details { border-top:1px solid #dce6e9; min-width:0 }
+.visit-plan summary { display:flex; align-items:center; gap:.5rem; cursor:pointer; flex-wrap:wrap; padding:11px 14px; min-height:46px; font-size:.87rem; font-weight:650 }
+.visit-plan summary span { flex:1 1 9rem }
+.visit-plan summary::after { content:'+'; color:#11615a; font-size:1.06rem }
+.visit-plan details[open] summary::after { content:'−' }
+.visit-plan summary small { color:#586d7e; font-size:.76rem }
+.visit-plan summary .visit-reported { color:#0f645e }
+.visit-plan .visit-item { margin:0 14px 8px; font-size:.78rem; color:#43576a; padding-bottom:6px }
+.visit-plan .visit-ask { margin:0 14px 14px; padding-left:10px; border-left:3px solid #118079; font-size:.9rem; font-weight:600 }
+.visit-plan .visit-note { color:#495e70; font-size:.76rem; padding:12px 14px; border-top:1px solid #dce6e9 }
+.visit-plan :is(button, summary,a):focus-visible { outline:2px solid #0f766e; outline-offset:2px }
+.visit-plan textarea { display:block; width:100%; color:#16344a; background:white }

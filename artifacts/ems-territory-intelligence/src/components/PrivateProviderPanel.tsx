@@ -15,9 +15,18 @@ export function PrivateProviderPanel({panel:p,history:h,context,publicOnly=false
    <p>{publicOnly?'Source documentation only':score.confirmed===null?'TM history unavailable':score.confirmed+' TM confirmed ('+percent(score.confirmed)+')'} · {score.disputed} disputed fields</p>
    <p>This checklist counts each documented field once, including optional and historical fields. Values may refer to different records. Check the original observation for paired counts, dates and ownership.</p>
    {!!missing.length&&<p role="status">Partial evidence · unavailable sources include {missing.join(', ')}</p>}
+   {!!p.depth?.length&&<details className="my-3" data-testid="scoped-source-facts">
+    <summary className="cursor-pointer font-semibold">Dated sources and what they cover ({p.depth.length})</summary>
+    <p>Historical sites and awards can guide a conversation. Verify current station assignments, staffing and purchasing authority with the agency. Each field counts once.</p>
+    {p.depth.map((d,i)=><article key={i} className="py-2 border-t break-words">
+     <strong>{context.register.topics[d.key.split('.')[0]]} · {d.key==='purchasing.leader'?'Decision body':context.register.labels[d.key.split('.')[1]]}</strong>
+     <p>{d.value} · {d.scope}</p>
+     <a className="underline text-sm" target="_blank" rel="noopener noreferrer" href={d.source.url}>{d.source.label} · {d.source.date}</a>
+    </article>)}
+   </details>}
    <details><summary className="cursor-pointer font-semibold">Review fields and gaps</summary>
     {score.groups.map(g=><details key={g.topic}><summary className="cursor-pointer">{g.title} · {g.fields.filter(f=>f.status==='Gap').length} gaps</summary>
-     {g.fields.map(f=><p key={f.key}>{f.label} · {f.status}{f.separateDispute?' · A separate report is disputed':''}
+     {g.fields.map(f=><p key={f.key}>{f.key==='purchasing.leader'?'Decision body or lead':f.label} · {f.status}{f.separateDispute?' · A separate report is disputed':''}
       {f.status==='Source reported'&&<span className="block text-xs">{[...(values.get(f.key)??[])].join(' · ')}</span>}</p>)}</details>)}
    </details>
   </section>

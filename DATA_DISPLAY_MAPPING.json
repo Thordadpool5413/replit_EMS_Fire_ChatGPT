@@ -5415,6 +5415,15 @@
     ]
   },
   "publicProviderDelivery": {
+    "retainedDepth": {
+      "projection": "artifacts/ems-territory-intelligence/src/services/retainedDepth.ts",
+      "display": "PrivateProviderPanel / Dated sources and what they cover / Review fields and gaps",
+      "identity": ["organization.parent", "organization.relationship", "organization.site", "organization.effective", "organization.legalId"],
+      "service": ["operations.station", "operations.calls", "operations.transports", "operations.year", "operations.area", "vehicles.assignment", "vehicles.frontline", "medical.base"],
+      "project": ["finance.fiscalYear", "purchasing.leader", "purchasing.role", "purchasing.contact", "fleet.competitor", "fleet.apparatusId", "fleet.station", "fleet.warranty", "fleet.serviceEnd"],
+      "scope": "Dated registration, linked historical sites, agency reports, credentials and project evidence. No current asset, delegation or operating role inferred.",
+      "reviewOnly": "heldSourceReview.ts / NationalReconciliationPanel / providerResearchCandidates. Separate award recipient and historical operator review. No score or route changes."
+    },
     "projectScope": "ProviderEvidenceSummary displays dated project contacts and named incumbents. Source checks credit reported competitors and approved project scope only at that project. Directory sites, active counts and reserve assignments preserve distinct evidence. Calendar periods and valid ISO ranges retain their source precision.",
     "visitorHealth": "Data health checks the original CMS enrollment example identifiers without exposing example records as provider matches. A new browser has no private directory to retry.",
     "retainedEdition": "GET /api/public-agencies/retained/{state} and /{encodedSlug} supply projected map points and imported provider sections. RetainedWorkspace displays guest editions in the map, registry and saved-account views. Review history, workspace credentials and staff edits use separate authenticated routes.",

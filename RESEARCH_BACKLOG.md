@@ -396,3 +396,15 @@ The retained national reconciliation reports 100,771 open source records, includ
 All 45,581 profiles and 51 map envelopes matched the required production shape. There are 60,657 profile location entries and 68,457 state map entries. Different scope prevents treating the difference as unassigned locations without a key comparison.
 
 December 29, Phase 14 verification. Keep the 11,051 unmatched profiles, 100,771 unresolved national source records, 7,800 unassigned points and 28 remaining automatic field rules separate. Recheck dated native keys, provider-specific clinical cohorts and documented inventory before populating those fields. The 40,262 open AFG and 34,795 historical station records need recipient or operator evidence.
+
+## Phase 15 · Retained sources only · 2026-12-29
+
+Of 40,262 open FEMA AFG awards, 1,368 carry one consistent recipient UEI across applicable retained observations (1,279 distinct UEIs). This includes 1,364 archive records and four additional award details. The other 38,894 split into 37,637 without candidates and 1,257 with competing names. Verify a dated beneficiary or subaward record for the specific award. Never transfer an award by name, county, parent or neighboring award. Of 34,795 open historical stations, 26,416 lack candidates, 440 have several, and 7,939 have one. Check operating names (5,551), direct lines (759), localities (267), physical sites (163) and other original roster conflicts (1,199). A historical site does not establish an operator today.
+
+The following fields still need attributable sources. Keep all 45,581 profiles eligible for review and never use a default zero.
+
+- Organization end date, crew size, mutual aid, staffing agency and staffed site need dated rosters or operating agreements.
+- Purchasing delegation start, end, limit and currency need the signed delegation. A project budget or board vote cannot establish them.
+- Medical contact and end date, leadership authority, start and end need explicit business directories or appointment records. Omit mailboxes and Texas mailing locations as service bases.
+- Custodian, confirmed replacement date, unit purchase price and currency need delivered inventory or itemized transactions. Quotes and total contract amounts are insufficient.
+- Existing approved replacement year, equipment station assignment and outcome age group rules remain empty. Request the original authorization, device-to-site assignment, or provider cohort definition. Avoid age assumptions from program or registry names.

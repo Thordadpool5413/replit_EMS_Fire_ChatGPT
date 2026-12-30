@@ -414,3 +414,9 @@ Provider delivery is partial. Saved identity and directory URLs now join on a si
 The public map and account plan now have separate read-only contracts. Shared payer histories remain visible but do not count toward the provider checklist. Search results can open a provider from fieldwork. Independent production delivery remains open.
 
 Phase 14 visitor delivery remains partial. The shared 91-field register has 63 directly mapped source keys. Department sites, units in service, reserve counts, reserve assignment, dated incumbent manufacturers and approved project scope retain their distinct contexts. Unreported ownership, current inventory, spending limits and effective periods remain open. The visitor health view checks only example identifiers, separately from the public accounts.
+
+### Phase 15 · Provider depth remains partial
+
+Ten additional keys have observed values. Organization adds registered legal entity, relationship, effective date and federal legal ID. Operations and finance add front-line rescue count and reported fiscal year. The medical roster adds service and roster address. Historical procurement adds decision body, role and project contact. Six existing rules now return annual EMS calls, annual transports, reporting year, warranty end, service end and apparatus ID. The remaining 18 unmapped keys and three inactive rules remain open. Counts include documentation with its original date. They cannot certify that a team, fleet or provider relationship is current.
+
+The public profile and staff workspace share the same dated projection. The national and geographic source inspector groups held records by the next evidence needed and exports the active selection. Candidate prompts stay separate from the verified register. See DATA_DISPLAY_MAPPING.json, publicProviderDelivery.retainedDepth.

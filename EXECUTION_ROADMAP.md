@@ -450,3 +450,9 @@ The December 29 request opens visitor access to provider intelligence and fieldw
 The production shape check supports a guest edition of retained state maps and profile sections. Reuse the map and provider components, keep raw records off the guest routes, and recheck production after deployment.
 
 The restored development archive is populated. Compare the current checked revision with the live release, preserve the three development-only accounts and verify browser entry without a member session. New visitor storage must not signal a failed directory request. Keep genuine request failures retriable.
+
+## Phase 15 · Retained evidence depth · 2026-12-29
+
+Resume from 63 automatic fields out of 91, including nine with no values. Prioritize the 28 unmapped fields, the nine inactive rules and the 75,057 open AFG and station records. The new projection uses dated register identities, explicit business names, reviewed successions, corroborated sites, licensed services, fiscal reports, reviewed purchasing roles and historical equipment events. Reuse the public and staff checklists. Keep fieldwork, credentials and source history distinct. Preserve every unresolved relationship until evidence establishes it. No permissions, source snapshots, account links, schema or edits change.
+
+Next work requires documented historical operator and recipient crosswalks, purchase records, replacement authorizations or provider-level clinical cohorts with explicit age bands. Keep the other source families and Phase 14 obligations open.

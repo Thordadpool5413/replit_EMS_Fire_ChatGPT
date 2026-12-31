@@ -1,3 +1,4 @@
+import {accountResearch,strokeIndex} from './accountResearch';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 import type {ProviderEvidenceSource} from '../data/providerProfileEvidence';
 import type {DepthFact} from './retainedDepth';
@@ -17,15 +18,30 @@ const usable=(s:Source)=>!!(s.label.trim()&&s.date.trim()&&professionalSource(s.
 const entry=(text:string,source:Source):Entry=>({text,source:{label:source.label,date:source.date,url:source.url}});
 const distinct=(items:Entry[])=>[...new Map(items.filter(r=>r.text&&usable(r.source)).map(r=>[JSON.stringify(r),r])).values()];
 
-// Visit topics are a reading aid. They never write to the checklist, change
-// eligibility or join a saved account to a possible directory candidate.
-export function providerVisitPlan(ref:ProviderProfileRef,b:CallBrief,depth:DepthFact[],checks:VerificationCheck[],conflict=false){
+// Each caller supplies a per-profile collection of dated public observations.
+// Add only exact, source-qualified facts after building the visit. Prompts,
+// CRM notes, unassigned evidence and comparison links never enter the collection.
+export function providerVisitPlan(ref:ProviderProfileRef,b:CallBrief,publicFacts:DepthFact[],checks:VerificationCheck[],conflict=false){
+ const plan=buildVisit(ref,b,publicFacts,checks,conflict);
+ if(plan?.research.facts.length){
+  const seen=new Set(publicFacts.map(f=>JSON.stringify(f)));
+  for(const fact of plan.research.facts){
+   const key=JSON.stringify(fact);
+   if(!seen.has(key)){publicFacts.push(fact);seen.add(key);}
+  }
+ }
+ return plan;
+}
+
+function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[],checks:VerificationCheck[],conflict:boolean){
  const key=profileSourceKey(ref),keys=new Set([key,...departmentAliases(ref.state,key)]);
  const location=ref.source==='registry'&&ref.id.startsWith('usfa:'+ref.state+':location-');
  const direct=(b.records??[]).filter(r=>r.stateCode===ref.state&&(location?!r.registryKey&&!r.identity:
    r.registryKey===(key.startsWith('FDID:')?key.toUpperCase():key)));
  if(direct.length!==1)return;
  const record=direct[0];
+ const route=[ref.state,ref.source,ref.id].join('/');
+ const research=accountResearch(ref,b.records??[],record.name);
  const listed=location?undefined:directoryEntry(ref,b,keys);
  const dial=professionalPhone(listed?.phone)?.replace(/[ .()+-]/g,'').replace(/^1(?=\d{10}$)/,'');
  const contact=listed&&dial&&/^[2-9]\d{2}[2-9]\d{6}$/.test(dial)&&listed.date&&professionalSource(listed.url)
@@ -105,7 +121,7 @@ export function providerVisitPlan(ref:ProviderProfileRef,b:CallBrief,depth:Depth
  const rosterCheck=match('Service roster','Organization')[0];
  const disputed=conflict||record.withholdGeography||location||ref.source==='regional-ems'||
     (ref.source==='state-ems'&&((ref.state==='OH'&&(!record.identity?.serviceLevel||record.city?.startsWith('*')))||
-    !!record.identity?.licenseExpiresAt&&record.identity.licenseExpiresAt<(record.source.date??'')));
+    ref.state!=='MA'&&!!record.identity?.licenseExpiresAt&&record.identity.licenseExpiresAt<(record.source.date??'')));
  const first=disputed?undefined:roster??grant??equipment[0]??director??outcome??process;
  const initial=first??rosterCheck;
  const ask=conflict?'Which credential resolves the conflicting medical and transport reports for this service?':
@@ -116,7 +132,39 @@ export function providerVisitPlan(ref:ProviderProfileRef,b:CallBrief,depth:Depth
   director&&first===director?director.value.split(' · ')[0]+' · verify the listed role':first?'Clinical coordinator':
   lead?join(lead.value,role?.value,'verify the listed role'):'Operations lead';
  const fallback={label:record.source.name,url:record.source.url,date:record.source.date??''};
- return {name:record.name,route:[ref.state,ref.source,ref.id].join('/'),contact,start,who,ask,topics,
+ const priority=research.follow;
+ const operational:Entry[]=[];
+ if(priority&&b.ops?.registryKey===key&&key.startsWith('FDID:')&&!location&&b.ops.retrievedAt){
+  const staff=b.ops.metrics.filter(m=>m.label.includes('firefighters')&&Number.isSafeInteger(m.value)&&m.value>0);
+  if(staff.length)operational.push(entry('Department headcount · '+staff.map(m=>m.label+' '+m.value).join(' · ')+'. Verify on-duty crews separately.',
+   {label:'USFA · '+key,date:b.ops.retrievedAt,url:b.ops.sourceUrl}));
+ }
+ if(priority)for(const m of b.nerisActivity??[]){
+  const o=m.nativeOperationalSource;
+  if(o?.kind==='neris-incidents'&&o.jurisdiction===ref.state&&o.nativeKey===key&&o.reportRows>0&&usable(m.source)){
+   operational.push(entry(join(o.reportRows.toLocaleString('en-US')+' NERIS report rows',m.reportingPeriod,
+    'May include revisions. Confirm EMS calls and transports separately.'),m.source));
+  }
+ }
+ for(const [i,t] of topics.entries()){
+  const docs=research.readings.filter(row=>row.topic===i);
+  if(!docs.length)continue;
+  t.records=distinct([...docs.map(row=>entry(join(row.finding,row.scope),row.source)),...t.records]);
+  if(!roster||i!==0)t.ask=docs[0].ask;
+  if(t.status==='Ask'||(i===0&&t.status==='Operations contact')||(i===2&&t.status==='Unit list only')){
+   t.status=['Check scope','Source report','Check deployment','Device reference','Check stage','Budget review'][i];
+  }
+ }
+ const chief=research.facts.find(f=>f.key==='leadership.leader');
+ const question=research.readings.find(row=>row.topic!==6&&row.source.url!==strokeIndex);
+ const verifiedQuestion=question??research.readings.find(row=>row.topic!==6);
+ const next=disputed?undefined:roster?
+  research.readings.find(row=>row.topic===0):verifiedQuestion;
+ const queueAsk=location?'Which department operates this location? Request its official department ID before assigning a crew or equipment.':
+  operational.length?'Which crews cover these reports today? Can we review the roster, active equipment by unit and next budget meeting?':ask;
+ return {name:record.name,route,contact,start,who:chief&&!disputed&&!first&&!lead?chief.value+' · verify the listed chief':who,
+   ask:!conflict&&priority&&(location||(!next&&!disputed&&!first))?queueAsk:ask,topics,research,operational,
+   nextQuestion:next&&next.ask!==ask?next.ask:undefined,
    context:initial?entry(initial.value,initial.source):usable(fallback)?entry(join(record.name,record.identifier,record.city),fallback):undefined};
 }
 export type VisitPlan=NonNullable<ReturnType<typeof providerVisitPlan>>;
@@ -124,6 +172,10 @@ export function visitPlanText(plan:VisitPlan){
  return [plan.name,plan.route,plan.start,'Ask for '+plan.who,
   plan.contact&&[plan.contact.phone,plan.contact.role,plan.contact.source.date,plan.contact.source.url].join(' · '),
   plan.context&&join(plan.context.text,plan.context.source.date,plan.context.source.url),plan.ask,
+  plan.nextQuestion,plan.research.follow?.crmRow&&'Ohio CRM row '+plan.research.follow.crmRow+' · Verify the account and service identifier.',
+  plan.research.follow?.compare&&'Separate candidate to verify · '+plan.research.follow.compare,...plan.operational.map(r=>join(r.text,r.source.date,r.source.url)),
+  ...plan.research.readings.filter(x=>x.topic===6).map(x=>join(x.finding,x.scope,x.source.date,x.source.url)),
   ...plan.topics.flatMap(t=>['',t.label+' · '+t.status,...t.records.map(r=>join(r.text,r.source.date,r.source.url)),t.ask]),
+  ...plan.research.notes.map(n=>join('Review only',n.label,n.account,n.detail,n.action,n.ref,n.url)),
   'Confirm current use and authority. A service date or grant does not establish replacement timing.'].filter(v=>v!==undefined).join('\n');
 }

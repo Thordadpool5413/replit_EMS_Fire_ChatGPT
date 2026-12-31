@@ -40,3 +40,12 @@ export function ohioRosterReview(ref:ProviderProfileRef):VerificationCheck[] {
       url:'https://ohiohealthems.com/medical-command/medical-direction'},
   }];
 }
+
+// Return the competing route for side-by-side review only.
+export function ohioComparisonRoute(ref:ProviderProfileRef) {
+  if (ref.state !== 'OH' || ref.source !== 'state-ems' || !Object.hasOwn(review,ref.id)) return;
+  const other = review[ref.id][3];
+  if (other.startsWith('FDID:OH:')) return 'OH/registry/usfa:OH:' + other.slice(8);
+  if (other.startsWith('NPI:')) return 'OH/registry/nppes:' + other.slice(4);
+  return undefined;
+}

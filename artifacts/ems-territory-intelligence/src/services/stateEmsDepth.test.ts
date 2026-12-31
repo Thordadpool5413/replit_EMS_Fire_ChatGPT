@@ -64,7 +64,7 @@ test('Massachusetts preserves organization address, ownership category and crede
   for(const id of ['AMB-3443','AMB-3933']){
     const stale=await fixture('MA',id);
     const review=stateEmsDepth(stale.ref,[stale.row]);
-    assert.deepEqual(review.facts,[]);
+    assert.equal(review.facts[0].key,'organization.relationship');assert.match(review.checks[0].question,/operational at the export date/);
     assert.match(review.checks[0].question,/“Current” after the listed expiration/);
     assert.ok(review.checks[0].value.includes(stale.row.identity!.licenseExpiresAt!));
   }

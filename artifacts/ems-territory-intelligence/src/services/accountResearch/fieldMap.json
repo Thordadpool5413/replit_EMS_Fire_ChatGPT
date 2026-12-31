@@ -1,0 +1,37 @@
+{
+  "sources": {
+    "documents.json": [
+      "fleet.competitor",
+      "fleet.deployment",
+      "fleet.equipment",
+      "fleet.manufacturer",
+      "fleet.model",
+      "fleet.purchased",
+      "fleet.units",
+      "outcome.cohort",
+      "outcome.definition",
+      "outcome.denominator",
+      "outcome.end",
+      "outcome.measure",
+      "outcome.numerator",
+      "outcome.population",
+      "outcome.registry",
+      "outcome.start",
+      "outcome.unit"
+    ],
+    "ohioDirectory.json": [
+      "leadership.leader",
+      "leadership.role"
+    ],
+    "awards.json": [
+      "grant.recipient",
+      "grant.award",
+      "grant.amount",
+      "grant.currency"
+    ],
+    "crm.json": [],
+    "notes.json": [],
+    "studies.json": [],
+    "followUp.json": []
+  }
+}

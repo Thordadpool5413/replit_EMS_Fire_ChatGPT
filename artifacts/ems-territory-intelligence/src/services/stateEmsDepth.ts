@@ -80,12 +80,12 @@ export function stateEmsDepth(ref:ProviderProfileRef,records:readonly PublicProv
     const ownership=type&&['Municipal','Private','Private Non-Profit'].includes(type)?type:undefined;
     const term='Last issue or renewal '+issued+' · Listed expiration '+expires;
     const mismatch=expires<edition.date;
-    if(ownership&&listed&&!r.withholdGeography&&!mismatch){
+    if(ownership&&listed&&!r.withholdGeography){
       relationship('Organization address for '+r.name+' · Reported service ownership type '+ownership,
         [id.address,id.city,'MA',id.postalCode].join(', ')+' · '+term+
         ' · Registration only. Confirm service bases and equipment ownership separately.');
     }
-    const review=mismatch?'The export says “Current” after the listed expiration. Request a renewal or correction before relying on this license.':
+    const review=mismatch?'The export says “Current” after the listed expiration. Massachusetts treats this status as operational at the export date. Ask for the latest credential.':
       box?'Which response bases are separate from the mailing address? Request the dated base roster and medical direction agreement.':
       'Which bases and medical director does this license cover? Request the current base roster and signed appointment.';
     ask([r.name,'MA '+ref.id,ownership&&'Service ownership type '+ownership,term].filter(Boolean).join(' · '),

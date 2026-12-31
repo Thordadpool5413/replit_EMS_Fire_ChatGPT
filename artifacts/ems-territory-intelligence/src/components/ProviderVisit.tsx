@@ -1,3 +1,5 @@
+import {VisitResearch} from './AccountResearch';
+import {VisitCheck} from './VisitCheck';
 import {useState} from 'react';
 import {visitPlanText,type VisitPlan} from '../services/providerVisitPlan';
 
@@ -28,6 +30,7 @@ export function ProviderVisit({plan,partial}:{plan:VisitPlan;partial:boolean}){
    <p className="visit-label">{plan.start}</p>
    <p className="visit-question">{plan.ask}</p>
    {plan.context&&<p className="visit-source">{plan.context.text} · <Citation source={plan.context.source}/></p>}
+   {plan.nextQuestion&&<p className="visit-next"><strong>Follow up</strong> {plan.nextQuestion}</p>}
   </div>
   <div className="visit-topics">
    {plan.topics.map(t=><details key={t.label}>
@@ -36,6 +39,8 @@ export function ProviderVisit({plan,partial}:{plan:VisitPlan;partial:boolean}){
     <p className="visit-ask">{t.ask}</p>
    </details>)}
   </div>
+  <VisitResearch key={plan.route} plan={plan}/>
+  <VisitCheck key={"check"+plan.route} plan={plan}/>
   <p className="visit-note">Open a topic for the evidence and the next question. Confirm what is in use today. A warranty end or a grant does not set a replacement date.</p>
  </section>;
 }

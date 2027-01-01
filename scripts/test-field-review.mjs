@@ -42,6 +42,9 @@ const evidence={source:'Fixture',observed:'2025-12-31',note:'Verified entry'};
 test('Keep replacement, warranty and deployment distinct',()=>{
  const fleet={...evidence,topic:'fleet',status:'confirmed',equipment:'Sample',units:'1',custodian:'Unit',replacement:'2028',replaceDate:'2028-01-01',warranty:'2027-07-01'};
  assert.ok(valid(fleet));
+ const {replaceDate,...yearOnly}=fleet;
+ assert.ok(!valid({...yearOnly,purchased:'2025-04-01',deployed:'2025-05-01',replacement:'2020'}));
+ assert.ok(valid({...yearOnly,purchased:'2025-04-01',deployed:'2025-05-01',replacement:'2025'}));
  for(const x of [{replacement:'unknown'},{replacement:'2029'},{purchased:'2026-01-01'},{deployed:'2025-02-29'}])assert.ok(!valid({...fleet,...x}));
 });
 test('Open decisions never retain a confirmed value',()=>{
@@ -55,7 +58,7 @@ test('Financial periods, operations, fleet and authority stay separate',()=>{
  const base={...evidence,status:'confirmed'};
  const finance={...base,topic:'finance',entity:'Unit',category:'Budget',currency:'USD',amount:'0.00',start:'2025-01-01',end:'2025-12-31'};
  assert.ok(valid(finance));
- for(const patch of [{currency:'$'},{amount:'2.345'},{end:'2026-01-01'}])assert.ok(!valid({...finance,...patch}));
+ for(const patch of [{currency:'$'},{currency:'ZZZ'},{amount:'2.345'},{end:'2026-01-01'}])assert.ok(!valid({...finance,...patch}));
  for(const [topic,props] of Object.entries({
   operations:{service:'EMS',level:'BLS',staffing:'Two',area:'District',transport:'Yes'},
   organization:{parent:'City',site:'Station',relationship:'Operator',effective:'2025-01-01'},

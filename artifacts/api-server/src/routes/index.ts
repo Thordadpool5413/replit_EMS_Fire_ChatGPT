@@ -1,3 +1,4 @@
+import { publicVisits } from './publicVisitChecks';
 import coachRouter from './discovery-coach';
 import { Router, type IRouter } from "express";
 import discoveryRouter from './public-intelligence-discovery';
@@ -18,6 +19,7 @@ import brandingRouter from './branding';
 const router: IRouter = Router();
 
 router.use(brandingRouter);
+router.use('/public-visit-checks', publicVisits());
 router.use(coachRouter);
 router.use(discoveryRouter);
 router.use(fireRegistryRouter);

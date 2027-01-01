@@ -10,7 +10,7 @@ import type { Agency } from '../../types';
 import type { loadDepartmentBrief } from '../../services/departmentBrief';
 import { buildProviderCardFacts, formatProviderMetric, providerCurrency } from '../../services/providerCardIntelligence';
 import { billedTier, transportBillingRows, publishedCmsTransportUnits } from '../../services/cmsAmbulanceEvidence';
-import { retainedPaymentSummary, retainedMedicaidRows } from '../../services/retainedOrganizationBilling';
+import { formatUsdCents, retainedPaymentSummary, retainedMedicaidRows } from '../../services/retainedOrganizationBilling';
 
 type Loaded = Awaited<ReturnType<typeof loadDepartmentBrief>>;
 type Brief = Pick<Loaded,'medicare'|'payments'|'unavailable'> & Partial<Pick<Loaded,'facts'|'billingContacts'>>;
@@ -90,17 +90,17 @@ export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed
     const perLine = (row: typeof latest) => row.claimLines > 0
       ? ' · '+providerCurrency.format(row.paidCents/(100*row.claimLines))+' per claim line' : '';
     return [<div key={npi} className="min-w-0 break-words">
-      <strong>Medicaid &amp; CHIP {latest.year}</strong> · {latest.claimLines.toLocaleString('en-US')} claim lines · {providerCurrency.format(latest.paidCents/100)} paid{perLine(latest)}
+      <strong>Medicaid &amp; CHIP {latest.year}</strong> · {latest.claimLines.toLocaleString('en-US')} claim lines · {formatUsdCents(latest.paidCents,0)} paid{perLine(latest)}
       {latest.lineChange!==undefined&&<span className="block text-xs">Claim lines vs. {Number(latest.year)-1} · {percentChange.format(latest.lineChange)}</span>}
       {latest.paymentChange!==undefined&&<span className="block text-xs">Payments vs. {Number(latest.year)-1} · {percentChange.format(latest.paymentChange)}</span>}
       <span className="block text-xs opacity-80">HHS · NPI {npi}</span>
       {older.length>0 && <details className="mt-1 text-xs">
         <summary className="cursor-pointer py-2 font-medium">Earlier Medicaid &amp; CHIP years for NPI {npi}</summary>
-        {history&&<p className="mb-2 font-medium">Across {older.length+1} reported years · {history.lines.toLocaleString('en-US')} lines · {providerCurrency.format(history.cents/100)} paid
+        {history&&<p className="mb-2 font-medium">Across {older.length+1} reported years · {history.lines.toLocaleString('en-US')} lines · {formatUsdCents(history.cents,0)} paid
           {history.perLine!==undefined?' · '+providerCurrency.format(history.perLine)+' weighted average per line':''}</p>}
         <ul className="divide-y divide-current/10">
           {older.map(row=><li key={row.year} className="py-2 tabular-nums">
-            <strong>{row.year}</strong> · {row.claimLines.toLocaleString('en-US')} claim lines · {providerCurrency.format(row.paidCents/100)} paid{perLine(row)}
+            <strong>{row.year}</strong> · {row.claimLines.toLocaleString('en-US')} claim lines · {formatUsdCents(row.paidCents,0)} paid{perLine(row)}
           </li>)}
         </ul>
       </details>}

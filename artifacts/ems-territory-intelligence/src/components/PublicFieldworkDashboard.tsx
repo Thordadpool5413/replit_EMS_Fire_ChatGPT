@@ -32,6 +32,7 @@ import type {
 } from '../services/publicFieldwork';
 import { PublicProviderSearch } from './PublicProviderSearch';
 import './PublicFieldworkDashboard.css';
+import {WeeklyVisits} from './WeeklyVisits';
 
 export type {
   DeviceFieldworkFollowUp,
@@ -243,18 +244,19 @@ export const PublicFieldworkDashboard = ({
     <main className="pfd" data-testid="workspace-public-fieldwork">
       <header className="pfd__hero">
         <div className="pfd__hero-copy">
-          <div className="pfd__eyebrow"><span aria-hidden="true" /> Public directory / personal fieldwork</div>
+          <div className="pfd__eyebrow"><span aria-hidden="true" /> Public directory / fieldwork</div>
           <h1>Keep the next conversation<br /><em>close at hand.</em></h1>
-          <p>Find EMS and fire providers, then keep your own notes and next steps on this device.</p>
+          <p>Plan your calls, open the provider record and prepare field checks for review.</p>
         </div>
         <div className="pfd__hero-stamp" aria-hidden="true"><ClipboardList size={30} strokeWidth={1.5} /><span>FIELD<br />DESK</span></div>
       </header>
 
+      <WeeklyVisits/>
       <section className="pfd__privacy" data-testid="status-device-privacy">
         <ShieldCheck size={20} aria-hidden="true" />
         <div>
-          <strong>Your fieldwork stays in this browser.</strong>
-          <p>Notes and follow-ups never sync to staff or the cloud. Do not enter patient information.</p>
+          <strong>Device drafts below · Your fieldwork stays in this browser.</strong>
+          <p>Provider visit plans have separate options for sharing field checks. Do not enter patient information.</p>
         </div>
       </section>
 

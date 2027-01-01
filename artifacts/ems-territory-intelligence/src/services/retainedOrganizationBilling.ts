@@ -24,10 +24,20 @@ export function retainedMedicaidRows(years:MedicaidYears){
   return {year,claimLines,paidCents,lineChange:change(claimLines,previous?.[0]),paymentChange:change(paidCents,previous?.[1])};
  });
 }
+// Converting the entire amount to fractional dollars can merge adjacent safe cent values.
+export function formatUsdCents(cents:number,minimumFractionDigits:0|2=2):string{
+ if(!Number.isSafeInteger(cents))return 'Unavailable';
+ const amount=Math.abs(cents);
+ const remainder=amount%100;
+ const dollars=(amount-remainder)/100;
+ const fraction=String(remainder).padStart(2,'0');
+ const visible=minimumFractionDigits===0?fraction.replace(/0+$/,''):fraction;
+ return (cents<0?'-$':'$')+dollars.toLocaleString('en-US')+(visible?'.'+visible:'');
+}
 export function medicaidDiscoveryFacts(npi:string,years:MedicaidYears){
  if(!validateNpiCheckDigit(npi).isValid)return [];
  return retainedMedicaidRows(years).map(({year,claimLines,paidCents})=>({
-  topic:'Medicaid',detail:'Billing NPI '+npi+' · '+claimLines.toLocaleString('en-US')+' published transport and mileage claim lines · '+(paidCents/100).toLocaleString('en-US',{style:'currency',currency:'USD'})+' paid. Small cells suppressed; not operating-provider revenue or unique transports.',
+  topic:'Medicaid',detail:'Billing NPI '+npi+' · '+claimLines.toLocaleString('en-US')+' published transport and mileage claim lines · '+formatUsdCents(paidCents)+' paid. Small cells suppressed; not operating-provider revenue or unique transports.',
   source:{date:year,label:'HHS Medicaid provider spending',url:retainedMedicaidSource},
   fields:[
    {field:'npi',path:'Billing NPI',value:npi},

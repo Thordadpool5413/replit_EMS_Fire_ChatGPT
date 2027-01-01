@@ -1,6 +1,6 @@
 import React from 'react';
 import type {ProviderCallPlan} from '../../services/providerCallPrep';
-import {retainedMedicaidSource} from '../../services/retainedOrganizationBilling';
+import {formatUsdCents,retainedMedicaidSource} from '../../services/retainedOrganizationBilling';
 import {publicSourceUrl} from '../../services/providerSourceContextCore';
 
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
@@ -83,7 +83,7 @@ export function ProviderCallPrep({plan}:{plan:ProviderCallPlan}){
        ].filter(Boolean).join(' · ')} billed service units · {g.codes.join(', ')}</p>
       {g.other.map(r=><p key={r.code+'/'+r.place}>Separate {r.code==='A0434'?'specialty care transport':'air transport'} billing · {r.code} · Place of service {r.place} · {r.units.toLocaleString('en-US')} service units</p>)}
       {!!g.medicaid.length&&<p>Medicaid payment years for this NPI · {g.medicaid.join(', ')}</p>}
-      {g.paid&&<p><Source label="HHS Medicaid" date={g.paid.year} url={retainedMedicaidSource}/> · {g.paid.lines.toLocaleString('en-US')} published transport and mileage claim lines · {dollars.format(g.paid.cents/100)} paid to this billing identity. Small cells may be suppressed.</p>}
+      {g.paid&&<p><Source label="HHS Medicaid" date={g.paid.year} url={retainedMedicaidSource}/> · {g.paid.lines.toLocaleString('en-US')} published transport and mileage claim lines · {formatUsdCents(g.paid.cents)} paid to this billing identity. Small cells may be suppressed.</p>}
      </div>)}
      {rescue&&<p>{rescue.count.toLocaleString('en-US')} rescue and EMS incident reports · {rescue.period} · <Source {...rescue.source}/> · NFIRS participation varies.</p>}
      {award&&<div><strong>{award.title}</strong> · {award.id} · {award.date} · {award.status}

@@ -4,6 +4,8 @@ import stationArt from '../../assets/provider-station-art.webp';
 import fireArt from '../../assets/provider-fire-art.webp';
 import emsArt from '../../assets/provider-ems-art.webp';
 import { DiscoveryEvidenceChart, factsInCategory } from './DiscoveryEvidenceChart';
+import { DiscoveryPractice, practiceRoles, type PracticeRole } from './DiscoveryPractice';
+import { useAuth } from '@workspace/replit-auth-web';
 import './DiscoveryCoach.css';
 import { useDiscoverySources } from '../../services/useDiscoverySources';
 import { linkedBillingOrganization, providerEvidenceNerisId } from '../../data/providerProfileEvidence';
@@ -24,7 +26,7 @@ import { discoveryLibrary } from '../../data/discoveryLibrary';
 
 type Turn = {role:'user'|'assistant'; content:string};
 type Mode = 'ask' | 'practice' | 'coach';
-function Session({facts,agency, stakeholder, topic, objection, mode}: {facts:DiscoveryContextFact[];agency:string;stakeholder:string;topic:string;objection:string;mode:Mode}) {
+function Session({facts,agency, stakeholder, topic, objection, mode, onUnavailable}: {facts:DiscoveryContextFact[];agency:string;stakeholder:string;topic:string;objection:string;mode:Mode;onUnavailable:()=>void}) {
   const [history,setHistory]=useState<Turn[]>([]);
   const [input,setInput]=useState(''), [busy,setBusy]=useState(false), [error,setError]=useState('');
   async function send(message:string) {
@@ -34,6 +36,7 @@ function Session({facts,agency, stakeholder, topic, objection, mode}: {facts:Dis
     try {
       const response=await fetch('/api/discovery/coach',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({facts:serializeDiscoveryCoachFacts(facts,message),agency,stakeholder,topic,objection,mode,history:turns.slice(-15)})});
+      if (response.status===401 || response.status===403) {onUnavailable();return;}
       const data=await response.json();
       if (!response.ok || !data.text) throw Error(data.error || 'Coaching unavailable.');
       setHistory([...turns,{role:'assistant',content:data.text}]);setInput('');
@@ -48,7 +51,10 @@ function Session({facts,agency, stakeholder, topic, objection, mode}: {facts:Dis
   </div>;
 }
 export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}:{agency:string;billingNpi?:string|null;evidence?:ProviderEvidence;identity?:RegistryIdentity;providerRef?:ProviderProfileRef}) {
-  const [index,setIndex]=useState(0),[role,setRole]=useState('Training captain'),[mode,setMode]=useState<Mode>('ask');
+  const [index,setIndex]=useState(0),[role,setRole]=useState<PracticeRole>('Training captain'),[mode,setMode]=useState<Mode>('ask');
+  const {isAuthenticated,isLoading}=useAuth();
+  const [unavailable,setUnavailable]=useState(false);
+  const live=isAuthenticated && !unavailable;
   const binding=discoveryInputBinding(providerRef,identity,evidence);
   const {ref,key}=binding;
   const safeIdentity=binding.identity,safeEvidence=binding.evidence;
@@ -72,7 +78,7 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
   const device=selectedDevice?.detail??'';
   const [topic,question,objection,more,empathy]=discoveryLibrary[index];
   return <section className="pr-panel space-y-3 discovery-room"><header className="discovery-banner"><div><MessagesSquare size={28} aria-hidden="true"/><h2>Discovery</h2><p>{agency}</p></div><img src={artwork} alt="" /></header>
-    <h3 className="discovery-heading"><FileSearch aria-hidden="true"/>Ask this profile</h3>
+    <h3 className="discovery-heading"><FileSearch aria-hidden="true"/>{live?'Ask this profile':'Explore profile evidence'}</h3>
     <DiscoveryEvidenceChart facts={allFacts} category={category} select={value=>{setCategory(value);setSelected('all');}}/>
     {(binding.identityConflict||binding.evidenceConflict)&&<p role="status">Some source records were withheld because their provider identity did not agree with this profile.</p>}
     {sources.loading && <p role="status">Loading matched sources…</p>}
@@ -83,7 +89,7 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
     {sources.partial && <p>Partial purchasing results.</p>}
     <label className="block">Find retained evidence <input value={evidenceSearch} maxLength={180} placeholder="Source ID, model, contract, field or value" onChange={e=>{setEvidenceSearch(e.target.value);setSelected('all');}} /></label>
     <label className="block">Public evidence <select value={selected} onChange={e=>setSelected(e.target.value)}><option value="all">{category || 'All available records'} ({facts.length})</option>{catalogMatches.map((f,i)=><option key={i} value={factKey(f)}>{f.topic} · {f.detail.slice(0,70)} · {f.source.date}</option>)}</select></label>
-    {evidenceSearch.trim()&&<p role="status">{catalogMatches.length} matching records. Select a record to focus the assistant on its retained fields.</p>}
+    {evidenceSearch.trim()&&<p role="status">{catalogMatches.length} matching records. Select a record to review its source fields.</p>}
     {facts.length ? <section key={selected} aria-label={selected==='all'?(evidenceSearch.trim()?'Matching source evidence':'Latest dated evidence'):'Selected public evidence'} data-testid="discovery-visible-source-evidence" className="space-y-2 min-w-0"><h4>{selected==='all'?(evidenceSearch.trim()?'Matching source evidence':'Latest dated evidence'):'Selected record'}</h4>{(selected==='all'?catalogMatches.slice(0,5):facts.filter(f=>factKey(f)===selected)).map((f,i)=>{
       const link=safeLineageLink(f.source.url),context=f.sourceContext;
       return <div key={factKey(f)+':'+i} className="space-y-1 break-words" data-discovery-source-record={context?.sourceRecordId} data-observation-id={context?.observationId} data-revision-id={context?.revisionId}>
@@ -91,7 +97,7 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
         {context&&<p className="text-xs">{context.limitation}</p>}
         {selected!=='all'&&!!f.fields?.length&&<details open><summary>Retained source values</summary><dl>{f.fields.map(field=><div key={field.path} data-source-field={field.field}><dt>{field.path}</dt><dd className="break-all">{String(field.value)}</dd></div>)}</dl></details>}
       </div>;
-    })}</section>:<p>No matched public evidence is loaded for this assistant.</p>}
+    })}</section>:<p>No matched public evidence is loaded for this profile.</p>}
     {boundContext&&<p><a href={boundContext.provider.route+'#sources'}>Open all provider source observations</a>. Related physician records, billing identities and geographic context retain their own scope.</p>}
 
     <ProviderFieldChecks record={ref} context={boundContext}/>
@@ -110,10 +116,12 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
       <p>Compare weights with the same installed accessories. Confirm mount, power supply and cables for each vehicle.</p></div>}
     {task && product && device && <p>Use the same setup and crew-defined task on both configurations: <strong>{task}</strong>. Record the steps, accessories required, and crew observations for each. Confirm installed options on both devices.</p>}</details>
     <label className="block">Conversation topic <select value={index} onChange={e=>setIndex(Number(e.target.value))}>{discoveryLibrary.map(([label],i)=><option value={i} key={label}>{label}</option>)}</select></label>
-    <h3 className="discovery-question"><Quote aria-hidden="true"/>{question}</h3><details className="discovery-fold"><summary><Headphones aria-hidden="true"/>Practice objection · “{objection}”</summary>
+    <h3 className="discovery-question"><Quote aria-hidden="true"/>{question}</h3>
+    <label className="block"><UserRound size={16} aria-hidden="true"/> Stakeholder <select value={role} onChange={e=>setRole(e.target.value as PracticeRole)}>{practiceRoles.map(r=><option key={r}>{r}</option>)}</select></label>
+    {isLoading?<p role="status">Preparing practice…</p>:live?<><details className="discovery-fold"><summary><Headphones aria-hidden="true"/>Practice objection · “{objection}”</summary>
     <p><strong>Tell me more</strong> · {more}</p><p><strong>Feel, felt, found</strong> · {empathy}</p></details>
-    <label className="block"><UserRound size={16} aria-hidden="true"/> Stakeholder <select value={role} onChange={e=>setRole(e.target.value)}>{['Chief','Training captain','Frontline medic','Fleet manager','Medical director','Purchasing officer'].map(r=><option key={r}>{r}</option>)}</select></label>
     <label className="block">AI mode <select value={mode} onChange={e=>setMode(e.target.value as typeof mode)}><option value="ask">Ask this profile</option><option value="coach">Ask a discovery coach</option><option value="practice">Practice with a stakeholder</option></select></label>
-    <Session facts={selected==='all'?facts:facts.filter(f=>factKey(f)===selected)} key={[agency,role,index,mode,category,selected].join('|')} agency={agency} stakeholder={role} topic={topic} objection={objection} mode={mode}/>
+    <Session facts={selected==='all'?facts:facts.filter(f=>factKey(f)===selected)} key={[agency,role,index,mode,category,selected].join('|')} agency={agency} stakeholder={role} topic={topic} objection={objection} mode={mode} onUnavailable={()=>setUnavailable(true)}/>
+    </>:<DiscoveryPractice key={[agency,key,role,index].join('|')} role={role} scenario={discoveryLibrary[index]} source={facts.find(f=>factKey(f)===selected)?.source}/>}
   </section>;
 }

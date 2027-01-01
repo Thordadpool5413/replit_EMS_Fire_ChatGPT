@@ -1,0 +1,1562 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ATLAS discovery and registry supplement",
+    "version": "1.0.0",
+    "description": "Companion to the core ATLAS API. Paths include /api. Source records support research. A procurement notice, award or billing record alone cannot establish deployment, ownership or clinical outcomes. Error responses describe requests handled by each route."
+  },
+  "paths": {
+    "/api/discovery/fema": {
+      "get": {
+        "operationId": "discoverFemaGrants",
+        "summary": "Find Assistance to Firefighters grants",
+        "description": "OpenFEMA firefighter grants by vendor state and fiscal year. Only the listed filters are accepted. Follow nextOffset while present. A fiscal year does not specify an award date.",
+        "responses": {
+          "200": {
+            "description": "Up to 50 OpenFEMA grant candidates.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FemaPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {"name": "state", "in": "query", "required": true, "schema": {"$ref": "#/components/schemas/StateCode"}},
+          {
+            "name": "fromYear",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "integer", "minimum": 2010},
+            "description": "Through the next UTC calendar year."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 0, "maximum": 950, "multipleOf": 50, "default": 0},
+            "description": "Number of source rows to skip, in steps of 50."
+          }
+        ]
+      }
+    },
+    "/api/discovery/federal": {
+      "get": {
+        "operationId": "discoverFederalAwards",
+        "summary": "Search USAspending awards",
+        "description": "USAspending assistance listing 97.044 grants or topic-specific contracts. Only the listed filters are accepted. Follow nextPage while present.",
+        "responses": {
+          "200": {
+            "description": "Up to 25 federal award candidates.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FederalPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "schema": {"$ref": "#/components/schemas/StateOrAll"},
+            "description": "Use all only with awardId or an explicit geography."
+          },
+          {
+            "name": "fromYear",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "integer", "minimum": 2008},
+            "description": "2010 or later, or 2008 or later with awardId. Upper bound is the current UTC year."
+          },
+          {
+            "name": "topic",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["grants", "defibrillator", "resuscitation", "ventilator", "ambulance", "epcr"]
+            }
+          },
+          {"name": "page", "in": "query", "required": false, "schema": {"$ref": "#/components/schemas/PageNumber"}},
+          {
+            "name": "awardId",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 /_.-]{0,119}$"},
+            "description": "Exact grant award identifier. Requires topic=grants."
+          },
+          {
+            "name": "geography",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["recipient", "performance"]},
+            "description": "Defaults to recipient. Performance searches keep the recipient state in each candidate."
+          },
+          {
+            "name": "countyFips",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "pattern": "^[0-9]{5}$"},
+            "description": "Five digits in the specified state. County suffix 000 and state=all are invalid."
+          }
+        ]
+      }
+    },
+    "/api/discovery/municipal": {
+      "get": {
+        "operationId": "discoverMunicipalNotices",
+        "summary": "Search NYC procurement notices",
+        "description": "NYC City Record Online publication dates and due times use New York local time. Solicitation, intent and award are different notice types. Only the listed filters are accepted.",
+        "responses": {
+          "200": {
+            "description": "Up to 25 notices for the publication window.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MunicipalPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {"name": "source", "in": "query", "required": true, "schema": {"const": "nyc-city-record"}},
+          {
+            "name": "topic",
+            "in": "query",
+            "required": true,
+            "schema": {"$ref": "#/components/schemas/MunicipalTopic"}
+          },
+          {"name": "days", "in": "query", "required": true, "schema": {"$ref": "#/components/schemas/LookbackDays"}},
+          {"name": "page", "in": "query", "required": false, "schema": {"$ref": "#/components/schemas/PageNumber"}}
+        ]
+      }
+    },
+    "/api/discovery/chicago": {
+      "get": {
+        "operationId": "discoverChicagoContracts",
+        "summary": "Search Chicago contract revisions",
+        "description": "City of Chicago Contracts records use the approval window in Chicago local time. Keep contract numbers and revisions together. Only the listed filters are accepted.",
+        "responses": {
+          "200": {
+            "description": "Up to 25 orders and revisions.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ChicagoPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": true,
+            "schema": {"$ref": "#/components/schemas/MunicipalTopic"}
+          },
+          {"name": "days", "in": "query", "required": true, "schema": {"type": "integer", "enum": [90, 365, 1095]}},
+          {"name": "page", "in": "query", "required": false, "schema": {"$ref": "#/components/schemas/PageNumber"}}
+        ]
+      }
+    },
+    "/api/discovery/sam": {
+      "get": {
+        "operationId": "discoverSamNotices",
+        "summary": "Search SAM.gov opportunity titles",
+        "description": "Requires an authorized gateway. Searches the published UTC window. Only the listed filters are accepted. Check activity and deadlines with SAM.gov.",
+        "responses": {
+          "200": {
+            "description": "Up to 20 opportunity notices.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SamPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"},
+          "403": {
+            "description": "Authorized gateway required.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscoveryError"}}}
+          },
+          "429": {
+            "description": "Request budget exhausted.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscoveryError"}}}
+          },
+          "503": {
+            "description": "SAM.gov discovery unavailable.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscoveryError"}}}
+          }
+        },
+        "parameters": [
+          {"name": "state", "in": "query", "required": true, "schema": {"$ref": "#/components/schemas/StateOrAll"}},
+          {
+            "name": "topic",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "defibrillator",
+                "monitor",
+                "resuscitation",
+                "ventilator",
+                "ambulance",
+                "epcr",
+                "zoll",
+                "lifepak",
+                "lucas",
+                "autopulse"
+              ]
+            }
+          },
+          {
+            "name": "noticeType",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "enum": ["o", "k", "p", "r"]},
+            "description": "o = solicitation, k = combined synopsis and solicitation, p = presolicitation, r = sources sought."
+          },
+          {"name": "days", "in": "query", "required": true, "schema": {"$ref": "#/components/schemas/LookbackDays"}},
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "default": 0, "minimum": 0, "maximum": 9},
+            "description": "Zero-based page index. Follow nextOffset."
+          }
+        ],
+        "x-access-requirement": "authorized gateway"
+      }
+    },
+    "/api/discovery/feed": {
+      "get": {
+        "operationId": "getProcurementFeed",
+        "summary": "Read recurring, state or local research samples",
+        "description": "With neither selector, the recurring public snapshot covers Florida OpenFEMA and USAspending records, NYC City Record notices and Chicago contracts. Missing snapshots can be assembled from the same public first pages. Use state alone for a rotating sample of OpenFEMA and USAspending records. Use local alone for selected capital plans, budgets, minutes, council documents and Los Angeles awards. Read scope status and lastSuccess before interpreting an empty sample.",
+        "responses": {
+          "200": {
+            "description": "RecurringFeed without selectors, NationalSample for state or LocalSample for local.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [{"$ref": "#/components/schemas/RecurringFeed"}, {"$ref": "#/components/schemas/NationalSample"}, {"$ref": "#/components/schemas/LocalSample"}]
+                }
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"},
+          "404": {
+            "description": "The selected local jurisdiction has no direct source.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscoveryError"}}}
+          }
+        },
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {"$ref": "#/components/schemas/StateCode"},
+            "description": "Sole query parameter for NationalSample."
+          },
+          {
+            "name": "local",
+            "in": "query",
+            "required": false,
+            "schema": {"$ref": "#/components/schemas/StateCode"},
+            "description": "Sole query parameter for LocalSample. Sources currently cover CA, FL, ME, MI, NC, OK, TN and TX."
+          }
+        ]
+      }
+    },
+    "/api/discovery/provider-address": {
+      "get": {
+        "operationId": "getDiscoveryProviderAddress",
+        "summary": "Find an NPPES ambulance organization address",
+        "description": "Accepts only npi. NPPES must report an active organization with an ambulance taxonomy and one US location.",
+        "responses": {
+          "200": {
+            "description": "Registry address or null when no unique qualifying address was found.",
+            "content": {
+              "application/json": {"schema": {"oneOf": [{"$ref": "#/components/schemas/ProviderAddress"}, {"type": "null"}]}}
+            }
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {
+            "name": "npi",
+            "in": "query",
+            "required": true,
+            "schema": {"$ref": "#/components/schemas/Npi"},
+            "description": "Ten digits with a valid NPI check digit."
+          }
+        ]
+      }
+    },
+    "/api/discovery/address-location": {
+      "get": {
+        "operationId": "getDiscoveryAddressLocation",
+        "summary": "Geocode a physical street address",
+        "description": "US Census Geocoder address-range estimate. Supply only the four listed parameters. A building number is required. PO boxes and private mailboxes are excluded.",
+        "responses": {
+          "200": {
+            "description": "Coordinates or null without a single matching address.",
+            "content": {
+              "application/json": {"schema": {"oneOf": [{"$ref": "#/components/schemas/CensusLocation"}, {"type": "null"}]}}
+            }
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {
+            "name": "street",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 160}
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1, "maxLength": 100}
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z]{2}$"}
+          },
+          {
+            "name": "zip",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[0-9]{5}(-?[0-9]{4})?$"}
+          }
+        ]
+      }
+    },
+    "/api/discovery/cms-ambulance-services": {
+      "get": {
+        "operationId": "getDiscoveryAmbulanceServices",
+        "summary": "Read CMS ambulance services for a reporting year",
+        "description": "Medicare Part B provider and service data by billing NPI and HCPCS. Only listed filters are accepted. No published rows does not imply zero services. The dataset cannot supply a denial rate or clinical outcome.",
+        "responses": {
+          "200": {
+            "description": "Published service rows and explicit reporting limits.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AmbulanceServices"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {
+            "name": "npi",
+            "in": "query",
+            "required": true,
+            "schema": {"$ref": "#/components/schemas/Npi"},
+            "description": "Ten digits with a valid NPI check digit."
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "enum": [2023, 2024], "default": 2024}
+          }
+        ]
+      }
+    },
+    "/api/discovery/nppes-practice-locations": {
+      "get": {
+        "operationId": "getDiscoveryPracticeLocations",
+        "summary": "Distinguish NPPES practice and mailing addresses",
+        "description": "Accepts only npi. NPPES primary, secondary and mailing addresses require verification before linking a provider to a station.",
+        "responses": {
+          "200": {
+            "description": "NPPES eligibility, address collection status and reported rows.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/NppesLocations"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {
+            "name": "npi",
+            "in": "query",
+            "required": true,
+            "schema": {"$ref": "#/components/schemas/Npi"},
+            "description": "Ten digits with a valid NPI check digit."
+          }
+        ]
+      }
+    },
+    "/api/discovery/coach": {
+      "post": {
+        "operationId": "requestDiscoveryCoaching",
+        "summary": "Ask a profile question or practice a conversation",
+        "description": "Requires a signed-in session. Submit the relevant facts and conversation history. The ask mode uses supplied records, practice simulates a stakeholder and coach suggests discovery questions.",
+        "responses": {
+          "200": {
+            "description": "Generated coaching or practice text.",
+            "content": {
+              "application/json": {
+                "schema": {"type": "object", "required": ["text"], "properties": {"text": {"type": "string", "minLength": 1}}}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "401": {
+            "description": "Sign-in required.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscoveryError"}}}
+          },
+          "503": {
+            "description": "Coaching is unavailable or could not return a response.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscoveryError"}}}
+          }
+        },
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CoachInput"}}}},
+        "x-access-requirement": "signed-in session"
+      }
+    },
+    "/api/fire-registry/directory": {
+      "get": {
+        "operationId": "listNerisDepartments",
+        "summary": "List NERIS departments for a state",
+        "description": "The NERIS roster is deduplicated by department identifier. State codes are trimmed and uppercased. Check warning for source issues.",
+        "responses": {
+          "200": {
+            "description": "Directory and source retrieval time.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/NerisDirectory"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {
+            "name": "stateCode",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z]{2}$"}
+          }
+        ]
+      }
+    },
+    "/api/fire-registry/facilities": {
+      "get": {
+        "operationId": "listRegistryFacilities",
+        "summary": "Find facilities for an exact public department",
+        "description": "Select NERIS or USFA National Fire Department Registry and the parent department state. Unavailable or ambiguous parent identities yield 502. Facility state can differ from the parent state. Reported counts can differ from returned rows.",
+        "responses": {
+          "200": {
+            "description": "Department identity, facility records and source limitations.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DepartmentFacilities"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [
+          {
+            "name": "source",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "enum": ["NERIS", "USFA NFDR"]}
+          },
+          {
+            "name": "stateCode",
+            "in": "query",
+            "required": true,
+            "schema": {"$ref": "#/components/schemas/StateCode"}
+          },
+          {
+            "name": "identifier",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[-A-Z0-9.]{1,80}$"},
+            "description": "NERIS accepts 1 to 14 uppercase letters, digits or hyphens. USFA accepts an FDID up to 80 characters, also allowing periods. USFA excludes LOCATION- and state-prefixed FD or EMS identifiers followed by five digits."
+          }
+        ]
+      }
+    },
+    "/api/ems-registry/npi/{npi}": {
+      "get": {
+        "operationId": "lookupRegistryNpi",
+        "summary": "Retrieve a registry record by NPI",
+        "description": "Returns the NPPES 2.1 response with native fields preserved. This lookup checks the ten-digit format only. For normalized address evidence use the discovery routes.",
+        "responses": {
+          "200": {
+            "description": "NPPES payload, including the zero-result case.",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/NppesPayload"}}}
+          },
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "502": {"$ref": "#/components/responses/SourceUnavailable"}
+        },
+        "parameters": [{"name": "npi", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/Npi"}}]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DiscoveryError": {"type": "object", "required": ["error"], "properties": {"error": {"type": "string"}}},
+      "StateCode": {
+        "type": "string",
+        "enum": [
+          "AL",
+          "AK",
+          "AZ",
+          "AR",
+          "CA",
+          "CO",
+          "CT",
+          "DE",
+          "DC",
+          "FL",
+          "GA",
+          "HI",
+          "ID",
+          "IL",
+          "IN",
+          "IA",
+          "KS",
+          "KY",
+          "LA",
+          "ME",
+          "MD",
+          "MA",
+          "MI",
+          "MN",
+          "MS",
+          "MO",
+          "MT",
+          "NE",
+          "NV",
+          "NH",
+          "NJ",
+          "NM",
+          "NY",
+          "NC",
+          "ND",
+          "OH",
+          "OK",
+          "OR",
+          "PA",
+          "RI",
+          "SC",
+          "SD",
+          "TN",
+          "TX",
+          "UT",
+          "VT",
+          "VA",
+          "WA",
+          "WV",
+          "WI",
+          "WY"
+        ]
+      },
+      "StateOrAll": {
+        "type": "string",
+        "enum": [
+          "AL",
+          "AK",
+          "AZ",
+          "AR",
+          "CA",
+          "CO",
+          "CT",
+          "DE",
+          "DC",
+          "FL",
+          "GA",
+          "HI",
+          "ID",
+          "IL",
+          "IN",
+          "IA",
+          "KS",
+          "KY",
+          "LA",
+          "ME",
+          "MD",
+          "MA",
+          "MI",
+          "MN",
+          "MS",
+          "MO",
+          "MT",
+          "NE",
+          "NV",
+          "NH",
+          "NJ",
+          "NM",
+          "NY",
+          "NC",
+          "ND",
+          "OH",
+          "OK",
+          "OR",
+          "PA",
+          "RI",
+          "SC",
+          "SD",
+          "TN",
+          "TX",
+          "UT",
+          "VT",
+          "VA",
+          "WA",
+          "WV",
+          "WI",
+          "WY",
+          "all"
+        ]
+      },
+      "PageNumber": {"type": "integer", "default": 1, "minimum": 1, "maximum": 20},
+      "MunicipalTopic": {"type": "string", "enum": ["cardiac", "cpr", "ventilation", "ambulance", "software", "brands"]},
+      "LookbackDays": {"type": "integer", "enum": [30, 90, 365]},
+      "FemaCandidate": {
+        "type": "object",
+        "required": [
+          "id",
+          "awardNumber",
+          "recipient",
+          "state",
+          "program",
+          "fiscalYear",
+          "awardAmount",
+          "documentDate",
+          "sourceUrl"
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "awardNumber": {"type": "string"},
+          "recipient": {"type": "string"},
+          "state": {"$ref": "#/components/schemas/StateCode"},
+          "program": {"type": "string"},
+          "fiscalYear": {"type": "integer"},
+          "awardAmount": {"type": ["number", "null"]},
+          "documentDate": {"type": "null"},
+          "sourceUrl": {"type": "string", "format": "uri"}
+        }
+      },
+      "FemaQuery": {
+        "type": "object",
+        "required": ["state", "fromYear", "offset"],
+        "properties": {
+          "state": {"$ref": "#/components/schemas/StateCode"},
+          "fromYear": {"type": "integer", "minimum": 2010},
+          "offset": {"type": "integer", "minimum": 0, "maximum": 950, "multipleOf": 50, "default": 0}
+        }
+      },
+      "FemaPage": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "source",
+          "query",
+          "fetchedAt",
+          "sourceRows",
+          "withheld",
+          "duplicates",
+          "scopeCapped",
+          "sourceUrl",
+          "documentationUrl",
+          "nextOffset",
+          "candidates"
+        ],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "source": {"const": "openfema-afg"},
+          "query": {"$ref": "#/components/schemas/FemaQuery"},
+          "fetchedAt": {"type": "string", "format": "date-time"},
+          "sourceRows": {"type": "integer", "minimum": 0, "maximum": 50},
+          "withheld": {"type": "integer", "minimum": 0},
+          "duplicates": {"type": "integer", "minimum": 0},
+          "scopeCapped": {"type": "boolean"},
+          "sourceUrl": {"type": "string", "format": "uri"},
+          "documentationUrl": {"type": "string", "format": "uri"},
+          "nextOffset": {"type": ["integer", "null"]},
+          "candidates": {"type": "array", "items": {"$ref": "#/components/schemas/FemaCandidate"}, "maxItems": 50}
+        }
+      },
+      "FederalAwardDetails": {
+        "type": "object",
+        "required": [
+          "recipientUei",
+          "recipientDuns",
+          "recipientId",
+          "recipientCountyCode",
+          "recipientCounty",
+          "performanceCountry",
+          "performanceState",
+          "performanceCountyCode",
+          "performanceCounty",
+          "performanceCity",
+          "awardingSubAgency",
+          "fundingAgency",
+          "fundingSubAgency",
+          "assistanceListing",
+          "naicsCode",
+          "pscCode",
+          "lastModifiedDate",
+          "totalOutlays"
+        ],
+        "properties": {
+          "recipientUei": {"type": ["string", "null"]},
+          "recipientDuns": {"type": ["string", "null"]},
+          "recipientId": {"type": ["string", "null"]},
+          "recipientCountyCode": {"type": ["string", "null"]},
+          "recipientCounty": {"type": ["string", "null"]},
+          "performanceCountry": {"type": ["string", "null"]},
+          "performanceState": {"type": ["string", "null"]},
+          "performanceCountyCode": {"type": ["string", "null"]},
+          "performanceCounty": {"type": ["string", "null"]},
+          "performanceCity": {"type": ["string", "null"]},
+          "awardingSubAgency": {"type": ["string", "null"]},
+          "fundingAgency": {"type": ["string", "null"]},
+          "fundingSubAgency": {"type": ["string", "null"]},
+          "assistanceListing": {"type": ["string", "null"]},
+          "naicsCode": {"type": ["string", "null"]},
+          "pscCode": {"type": ["string", "null"]},
+          "lastModifiedDate": {"type": ["string", "null"], "format": "date"},
+          "totalOutlays": {"type": ["number", "null"]}
+        }
+      },
+      "FederalCandidate": {
+        "type": "object",
+        "required": [
+          "id",
+          "awardNumber",
+          "recipient",
+          "state",
+          "city",
+          "kind",
+          "awardingAgency",
+          "description",
+          "startDate",
+          "endDate",
+          "awardAmount",
+          "sourceUrl"
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "awardNumber": {"type": "string"},
+          "recipient": {"type": "string"},
+          "state": {"$ref": "#/components/schemas/StateCode"},
+          "city": {"type": ["string", "null"]},
+          "kind": {"type": "string", "enum": ["grant", "contract"]},
+          "awardingAgency": {"type": ["string", "null"]},
+          "description": {"type": ["string", "null"]},
+          "startDate": {"type": ["string", "null"], "format": "date"},
+          "endDate": {"type": ["string", "null"], "format": "date"},
+          "awardAmount": {"type": ["number", "null"]},
+          "sourceUrl": {"type": "string", "format": "uri"},
+          "details": {"$ref": "#/components/schemas/FederalAwardDetails"}
+        }
+      },
+      "FederalQuery": {
+        "type": "object",
+        "required": ["state", "fromYear", "topic", "page"],
+        "properties": {
+          "state": {"$ref": "#/components/schemas/StateOrAll"},
+          "fromYear": {"type": "integer", "minimum": 2008},
+          "topic": {
+            "type": "string",
+            "enum": ["grants", "defibrillator", "resuscitation", "ventilator", "ambulance", "epcr"]
+          },
+          "page": {"$ref": "#/components/schemas/PageNumber"},
+          "awardId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 /_.-]{0,119}$"},
+          "geography": {"type": "string", "enum": ["recipient", "performance"]},
+          "countyFips": {"type": "string", "pattern": "^[0-9]{5}$"}
+        }
+      },
+      "FederalPage": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "source",
+          "query",
+          "fetchedAt",
+          "sourceRows",
+          "withheld",
+          "duplicates",
+          "scopeCapped",
+          "throughDate",
+          "warnings",
+          "nextPage",
+          "candidates"
+        ],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "source": {"const": "usaspending"},
+          "query": {"$ref": "#/components/schemas/FederalQuery"},
+          "fetchedAt": {"type": "string", "format": "date-time"},
+          "sourceRows": {"type": "integer", "minimum": 0, "maximum": 25},
+          "withheld": {"type": "integer", "minimum": 0},
+          "duplicates": {"type": "integer", "minimum": 0},
+          "scopeCapped": {"type": "boolean"},
+          "throughDate": {"type": "string", "format": "date"},
+          "warnings": {"type": "integer", "minimum": 0},
+          "nextPage": {"type": ["integer", "null"]},
+          "candidates": {"type": "array", "items": {"$ref": "#/components/schemas/FederalCandidate"}, "maxItems": 25}
+        }
+      },
+      "MunicipalNotice": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "issuingAgency",
+          "noticeType",
+          "kind",
+          "publishedDate",
+          "dueLocal",
+          "pin",
+          "vendor",
+          "contractAmount",
+          "selectionMethod",
+          "sourceUrl"
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "issuingAgency": {"type": "string"},
+          "noticeType": {"type": "string"},
+          "kind": {"type": "string", "enum": ["solicitation", "award", "intent-to-award", "other"]},
+          "publishedDate": {"type": "string", "format": "date"},
+          "dueLocal": {"type": ["string", "null"]},
+          "pin": {"type": ["string", "null"]},
+          "vendor": {"type": ["string", "null"]},
+          "contractAmount": {"type": ["number", "null"]},
+          "selectionMethod": {"type": ["string", "null"]},
+          "sourceUrl": {"type": "string", "format": "uri"}
+        }
+      },
+      "MunicipalQuery": {
+        "type": "object",
+        "required": ["source", "topic", "days", "page"],
+        "properties": {
+          "source": {"const": "nyc-city-record"},
+          "topic": {"$ref": "#/components/schemas/MunicipalTopic"},
+          "days": {"$ref": "#/components/schemas/LookbackDays"},
+          "page": {"$ref": "#/components/schemas/PageNumber"}
+        }
+      },
+      "MunicipalPage": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "source",
+          "query",
+          "fetchedAt",
+          "sourceRows",
+          "withheld",
+          "duplicates",
+          "scopeCapped",
+          "windowStart",
+          "windowEnd",
+          "nextPage",
+          "notices"
+        ],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "source": {"const": "nyc-city-record"},
+          "query": {"$ref": "#/components/schemas/MunicipalQuery"},
+          "fetchedAt": {"type": "string", "format": "date-time"},
+          "sourceRows": {"type": "integer", "minimum": 0, "maximum": 25},
+          "withheld": {"type": "integer", "minimum": 0},
+          "duplicates": {"type": "integer", "minimum": 0},
+          "scopeCapped": {"type": "boolean"},
+          "windowStart": {"type": "string", "format": "date"},
+          "windowEnd": {"type": "string", "format": "date"},
+          "nextPage": {"type": ["integer", "null"]},
+          "notices": {"type": "array", "items": {"$ref": "#/components/schemas/MunicipalNotice"}, "maxItems": 25}
+        }
+      },
+      "ChicagoRecord": {
+        "type": "object",
+        "required": [
+          "key",
+          "contractNumber",
+          "revision",
+          "description",
+          "specification",
+          "contractType",
+          "approvalDay",
+          "startDay",
+          "endDay",
+          "department",
+          "vendor",
+          "amount",
+          "sourceUrl"
+        ],
+        "properties": {
+          "key": {"type": "string"},
+          "contractNumber": {"type": "string"},
+          "revision": {"type": ["string", "null"]},
+          "description": {"type": "string"},
+          "specification": {"type": ["string", "null"]},
+          "contractType": {"type": ["string", "null"]},
+          "approvalDay": {"type": "string", "format": "date"},
+          "startDay": {"type": ["string", "null"], "format": "date"},
+          "endDay": {"type": ["string", "null"], "format": "date"},
+          "department": {"type": ["string", "null"]},
+          "vendor": {"type": ["string", "null"]},
+          "amount": {"type": ["number", "null"]},
+          "sourceUrl": {"type": "string", "format": "uri"}
+        }
+      },
+      "ChicagoQuery": {
+        "type": "object",
+        "required": ["topic", "days", "page"],
+        "properties": {
+          "topic": {"$ref": "#/components/schemas/MunicipalTopic"},
+          "days": {"type": "integer", "enum": [90, 365, 1095]},
+          "page": {"$ref": "#/components/schemas/PageNumber"}
+        }
+      },
+      "ChicagoPage": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "source",
+          "query",
+          "fetchedAt",
+          "sourceRows",
+          "withheld",
+          "duplicates",
+          "scopeCapped",
+          "windowStart",
+          "windowEnd",
+          "nextPage",
+          "records"
+        ],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "source": {"const": "chicago-contracts"},
+          "query": {"$ref": "#/components/schemas/ChicagoQuery"},
+          "fetchedAt": {"type": "string", "format": "date-time"},
+          "sourceRows": {"type": "integer", "minimum": 0, "maximum": 25},
+          "withheld": {"type": "integer", "minimum": 0},
+          "duplicates": {"type": "integer", "minimum": 0},
+          "scopeCapped": {"type": "boolean"},
+          "windowStart": {"type": "string", "format": "date"},
+          "windowEnd": {"type": "string", "format": "date"},
+          "nextPage": {"type": ["integer", "null"]},
+          "records": {"type": "array", "items": {"$ref": "#/components/schemas/ChicagoRecord"}, "maxItems": 25}
+        }
+      },
+      "SamNotice": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "solicitationNumber",
+          "organization",
+          "noticeType",
+          "postedDate",
+          "deadline",
+          "active",
+          "performanceState",
+          "performanceCountry",
+          "setAside",
+          "naics",
+          "classification",
+          "sourceUrl"
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "solicitationNumber": {"type": "string"},
+          "organization": {"type": ["string", "null"]},
+          "noticeType": {"type": "string", "enum": ["o", "k", "p", "r"]},
+          "postedDate": {"type": "string", "format": "date"},
+          "deadline": {"type": ["string", "null"]},
+          "active": {"type": ["string", "null"], "enum": ["Yes", "No", null]},
+          "performanceState": {"type": ["string", "null"]},
+          "performanceCountry": {"type": ["string", "null"]},
+          "setAside": {"type": ["string", "null"]},
+          "naics": {"type": ["string", "null"]},
+          "classification": {"type": ["string", "null"]},
+          "sourceUrl": {"type": "string", "format": "uri"}
+        }
+      },
+      "SamQuery": {
+        "type": "object",
+        "required": ["state", "topic", "noticeType", "days", "offset"],
+        "properties": {
+          "state": {"$ref": "#/components/schemas/StateOrAll"},
+          "topic": {
+            "type": "string",
+            "enum": [
+              "defibrillator",
+              "monitor",
+              "resuscitation",
+              "ventilator",
+              "ambulance",
+              "epcr",
+              "zoll",
+              "lifepak",
+              "lucas",
+              "autopulse"
+            ]
+          },
+          "noticeType": {"type": "string", "enum": ["o", "k", "p", "r"]},
+          "days": {"$ref": "#/components/schemas/LookbackDays"},
+          "offset": {"type": "integer", "default": 0, "minimum": 0, "maximum": 9}
+        }
+      },
+      "SamPage": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "source",
+          "query",
+          "fetchedAt",
+          "sourceRows",
+          "withheld",
+          "duplicates",
+          "scopeCapped",
+          "windowStart",
+          "windowEnd",
+          "totalReported",
+          "nextOffset",
+          "notices"
+        ],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "source": {"const": "sam-gov"},
+          "query": {"$ref": "#/components/schemas/SamQuery"},
+          "fetchedAt": {"type": "string", "format": "date-time"},
+          "sourceRows": {"type": "integer", "minimum": 0, "maximum": 20},
+          "withheld": {"type": "integer", "minimum": 0},
+          "duplicates": {"type": "integer", "minimum": 0},
+          "scopeCapped": {"type": "boolean"},
+          "windowStart": {"type": "string", "format": "date"},
+          "windowEnd": {"type": "string", "format": "date"},
+          "totalReported": {"type": "integer", "minimum": 0},
+          "nextOffset": {"type": ["integer", "null"]},
+          "notices": {"type": "array", "items": {"$ref": "#/components/schemas/SamNotice"}, "maxItems": 20}
+        }
+      },
+      "RecurringScopeId": {
+        "type": "string",
+        "enum": [
+          "fema-fl",
+          "federal-fl-grants",
+          "federal-fl-defibrillator",
+          "nyc-cardiac",
+          "nyc-cpr",
+          "nyc-ventilation",
+          "nyc-ambulance",
+          "nyc-brands",
+          "nyc-software",
+          "chicago-cardiac",
+          "chicago-cpr",
+          "chicago-ventilation",
+          "chicago-ambulance",
+          "chicago-software",
+          "chicago-brands"
+        ]
+      },
+      "RecurringScope": {
+        "type": "object",
+        "required": ["id", "status", "sourceRows", "withheld", "hasMore", "lastSuccess"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/RecurringScopeId"},
+          "status": {"type": "string", "enum": ["ok", "partial", "unavailable"]},
+          "sourceRows": {"type": "integer", "minimum": 0},
+          "withheld": {"type": "integer", "minimum": 0},
+          "hasMore": {"type": "boolean"},
+          "lastSuccess": {"type": ["string", "null"], "format": "date-time"}
+        }
+      },
+      "RecurringCandidate": {
+        "type": "object",
+        "required": [
+          "source",
+          "nativeId",
+          "recordNumber",
+          "organization",
+          "state",
+          "kind",
+          "title",
+          "amount",
+          "fiscalYear",
+          "publishedDay",
+          "periodStart",
+          "periodEnd",
+          "deadlineLocal",
+          "vendor",
+          "sourceUrl"
+        ],
+        "properties": {
+          "source": {"type": "string", "enum": ["openfema-afg", "usaspending", "nyc-city-record", "chicago-contracts"]},
+          "nativeId": {"type": "string"},
+          "recordNumber": {"type": ["string", "null"]},
+          "organization": {"type": "string"},
+          "state": {"$ref": "#/components/schemas/StateCode"},
+          "kind": {
+            "type": "string",
+            "enum": [
+              "grant",
+              "federal-contract-award",
+              "municipal-solicitation",
+              "municipal-award",
+              "municipal-intent",
+              "municipal-other",
+              "chicago-contract-revision"
+            ]
+          },
+          "title": {"type": "string"},
+          "amount": {"type": ["number", "null"]},
+          "fiscalYear": {"type": ["integer", "null"]},
+          "publishedDay": {"type": ["string", "null"], "format": "date"},
+          "periodStart": {"type": ["string", "null"], "format": "date"},
+          "periodEnd": {"type": ["string", "null"], "format": "date"},
+          "deadlineLocal": {"type": ["string", "null"]},
+          "vendor": {"type": ["string", "null"]},
+          "sourceUrl": {"type": "string", "format": "uri"}
+        }
+      },
+      "RecurringItem": {
+        "type": "object",
+        "required": ["candidate", "scopes", "firstSeen", "lastSeen", "lastChanged", "event"],
+        "properties": {
+          "candidate": {"$ref": "#/components/schemas/RecurringCandidate"},
+          "scopes": {"type": "array", "items": {"$ref": "#/components/schemas/RecurringScopeId"}},
+          "firstSeen": {"type": "string", "format": "date-time"},
+          "lastSeen": {"type": "string", "format": "date-time"},
+          "lastChanged": {"type": "string", "format": "date-time"},
+          "event": {"type": "string", "enum": ["baseline", "new-to-sample", "changed"]}
+        }
+      },
+      "RecurringFeed": {
+        "type": "object",
+        "required": ["schemaVersion", "runAt", "scopes", "items", "evicted", "conflictingIds"],
+        "properties": {
+          "schemaVersion": {"const": 2},
+          "runAt": {"type": "string", "format": "date-time"},
+          "scopes": {"type": "array", "items": {"$ref": "#/components/schemas/RecurringScope"}},
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/RecurringItem"}, "maxItems": 400},
+          "evicted": {"type": "integer", "minimum": 0},
+          "conflictingIds": {"type": "integer", "minimum": 0}
+        }
+      },
+      "NationalRecord": {
+        "type": "object",
+        "required": ["id", "number", "recipient", "amount", "fiscalYear", "start", "end", "url"],
+        "properties": {
+          "id": {"type": "string"},
+          "number": {"type": "string"},
+          "recipient": {"type": "string"},
+          "amount": {"type": ["number", "null"]},
+          "fiscalYear": {"type": ["integer", "null"]},
+          "start": {"type": ["string", "null"], "format": "date"},
+          "end": {"type": ["string", "null"], "format": "date"},
+          "url": {"type": "string", "format": "uri"}
+        }
+      },
+      "NationalScope": {
+        "type": "object",
+        "required": ["id", "status", "attemptedAt", "sourceRows", "withheld", "hasMore", "lastSuccess", "records"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": ["fema", "grants", "defibrillator", "resuscitation", "ventilator", "ambulance", "epcr"]
+          },
+          "status": {"type": "string", "enum": ["ok", "partial", "unavailable", "not-checked"]},
+          "attemptedAt": {"type": ["string", "null"], "format": "date-time"},
+          "sourceRows": {"type": "integer", "minimum": 0},
+          "withheld": {"type": "integer", "minimum": 0},
+          "hasMore": {"type": "boolean"},
+          "lastSuccess": {"type": ["string", "null"], "format": "date-time"},
+          "records": {"type": "array", "items": {"$ref": "#/components/schemas/NationalRecord"}}
+        }
+      },
+      "NationalSample": {
+        "type": "object",
+        "required": ["schemaVersion", "state", "runAt", "scopes"],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "state": {"$ref": "#/components/schemas/StateCode"},
+          "runAt": {"type": "string", "format": "date-time"},
+          "scopes": {"type": "array", "items": {"$ref": "#/components/schemas/NationalScope"}, "minItems": 1}
+        }
+      },
+      "LocalMatter": {
+        "type": "object",
+        "required": ["title", "file", "status", "body", "passedDay", "enactedDay", "version"],
+        "properties": {
+          "title": {"type": "string"},
+          "file": {"type": "string"},
+          "status": {"type": "string"},
+          "body": {"type": "string"},
+          "passedDay": {"type": ["string", "null"], "format": "date"},
+          "enactedDay": {"type": ["string", "null"], "format": "date"},
+          "version": {"type": ["string", "null"]}
+        }
+      },
+      "LocalDocument": {
+        "type": "object",
+        "required": ["id", "sha256", "bytes", "format", "change", "matter"],
+        "properties": {
+          "id": {"type": "string"},
+          "sha256": {"type": "string"},
+          "bytes": {"type": "integer", "minimum": 0},
+          "format": {"type": "string", "enum": ["pdf", "html"]},
+          "change": {"type": "string", "enum": ["baseline", "unchanged", "changed"]},
+          "matter": {"oneOf": [{"$ref": "#/components/schemas/LocalMatter"}, {"type": "null"}]}
+        }
+      },
+      "LocalAward": {
+        "type": "object",
+        "required": ["id", "title", "department", "contract", "opportunity", "awardDay", "expires", "amount", "vendor", "url"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "department": {"type": "string"},
+          "contract": {"type": ["string", "null"]},
+          "opportunity": {"type": ["string", "null"]},
+          "awardDay": {"type": "string", "format": "date"},
+          "expires": {"type": ["string", "null"], "format": "date"},
+          "amount": {"type": ["number", "null"]},
+          "vendor": {"type": ["string", "null"]},
+          "url": {"type": "string", "format": "uri"}
+        }
+      },
+      "LocalScope": {
+        "type": "object",
+        "required": ["id", "status", "attemptedAt", "sourceRows", "withheld", "hasMore", "lastSuccess", "document", "awards"],
+        "properties": {
+          "id": {"type": "string"},
+          "status": {"type": "string", "enum": ["retrieved", "partial", "unavailable"]},
+          "attemptedAt": {"type": "string", "format": "date-time"},
+          "sourceRows": {"type": "integer", "minimum": 0},
+          "withheld": {"type": "integer", "minimum": 0},
+          "hasMore": {"type": "boolean"},
+          "lastSuccess": {"type": ["string", "null"], "format": "date-time"},
+          "document": {"oneOf": [{"$ref": "#/components/schemas/LocalDocument"}, {"type": "null"}]},
+          "awards": {"type": "array", "items": {"$ref": "#/components/schemas/LocalAward"}}
+        }
+      },
+      "LocalSample": {
+        "type": "object",
+        "required": ["schemaVersion", "state", "runAt", "scopes"],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "state": {"$ref": "#/components/schemas/StateCode"},
+          "runAt": {"type": "string", "format": "date-time"},
+          "scopes": {"type": "array", "items": {"$ref": "#/components/schemas/LocalScope"}, "minItems": 1}
+        }
+      },
+      "Npi": {"type": "string", "pattern": "^[0-9]{10}$"},
+      "StreetAddress": {
+        "type": "object",
+        "required": ["street", "city", "state", "zip"],
+        "properties": {
+          "street": {"type": "string"},
+          "city": {"type": "string"},
+          "state": {"type": "string"},
+          "zip": {"type": "string", "pattern": "^([0-9]{5})?$", "description": "Five digits, or empty when unavailable."}
+        }
+      },
+      "ProviderAddress": {
+        "type": "object",
+        "required": ["npi", "name", "address", "sourceDate"],
+        "properties": {
+          "npi": {"$ref": "#/components/schemas/Npi"},
+          "name": {"type": "string"},
+          "address": {"$ref": "#/components/schemas/StreetAddress"},
+          "sourceDate": {"type": ["string", "null"], "format": "date"}
+        }
+      },
+      "CensusLocation": {
+        "type": "object",
+        "required": ["latitude", "longitude", "matchedAddress", "method"],
+        "properties": {
+          "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+          "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+          "matchedAddress": {"type": "string"},
+          "method": {"const": "census-address-range"}
+        }
+      },
+      "MedicareService": {
+        "type": "object",
+        "required": [
+          "rowKey",
+          "npi",
+          "organizationName",
+          "city",
+          "state",
+          "providerType",
+          "hcpcs",
+          "description",
+          "placeOfService",
+          "beneficiaries",
+          "services",
+          "beneficiaryDayServices",
+          "averageSubmittedCharge",
+          "averageAllowedAmount",
+          "averageMedicarePayment"
+        ],
+        "properties": {
+          "rowKey": {"type": "string"},
+          "npi": {"$ref": "#/components/schemas/Npi"},
+          "organizationName": {"type": "string"},
+          "city": {"type": ["string", "null"]},
+          "state": {"type": ["string", "null"]},
+          "providerType": {"type": ["string", "null"]},
+          "hcpcs": {"type": "string"},
+          "description": {"type": ["string", "null"]},
+          "placeOfService": {"type": "string", "enum": ["F", "O"]},
+          "beneficiaries": {"type": ["number", "null"]},
+          "services": {"type": ["number", "null"]},
+          "beneficiaryDayServices": {"type": ["number", "null"]},
+          "averageSubmittedCharge": {"type": ["number", "null"]},
+          "averageAllowedAmount": {"type": ["number", "null"]},
+          "averageMedicarePayment": {"type": ["number", "null"]}
+        }
+      },
+      "AmbulanceServices": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "npi",
+          "sourceUrl",
+          "retrievedAt",
+          "endUserValidationRequired",
+          "operatingRelationshipEstablished",
+          "datasetVersion",
+          "reportingYear",
+          "queryUrl",
+          "status",
+          "rows",
+          "denialRateAvailable",
+          "totalClaimCountAvailable"
+        ],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "npi": {"$ref": "#/components/schemas/Npi"},
+          "sourceUrl": {"type": "string", "format": "uri"},
+          "retrievedAt": {"type": "string", "format": "date-time"},
+          "endUserValidationRequired": {"const": true},
+          "operatingRelationshipEstablished": {"const": false},
+          "datasetVersion": {"type": "string"},
+          "reportingYear": {"type": "integer", "enum": [2023, 2024]},
+          "queryUrl": {"type": "string", "format": "uri"},
+          "status": {"type": "string", "enum": ["published-rows", "no-published-rows"]},
+          "rows": {"type": "array", "items": {"$ref": "#/components/schemas/MedicareService"}},
+          "denialRateAvailable": {"const": false},
+          "totalClaimCountAvailable": {"const": false}
+        }
+      },
+      "PracticeLocation": {
+        "type": "object",
+        "required": ["key", "kind", "address", "physicalStreet", "stationIdentityEstablished", "endUserValidationRequired"],
+        "properties": {
+          "key": {"type": "string"},
+          "kind": {"type": "string", "enum": ["primary-practice", "secondary-practice", "mailing"]},
+          "address": {"$ref": "#/components/schemas/StreetAddress"},
+          "physicalStreet": {"type": "boolean"},
+          "stationIdentityEstablished": {"const": false},
+          "endUserValidationRequired": {"const": true}
+        }
+      },
+      "NppesLocations": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "npi",
+          "sourceUrl",
+          "retrievedAt",
+          "endUserValidationRequired",
+          "operatingRelationshipEstablished",
+          "organizationName",
+          "sourceDate",
+          "status",
+          "secondaryCollection",
+          "withheldAddressCount",
+          "rows",
+          "publicationEligible"
+        ],
+        "properties": {
+          "schemaVersion": {"const": 1},
+          "npi": {"$ref": "#/components/schemas/Npi"},
+          "sourceUrl": {"type": "string", "format": "uri"},
+          "retrievedAt": {"type": "string", "format": "date-time"},
+          "endUserValidationRequired": {"const": true},
+          "operatingRelationshipEstablished": {"const": false},
+          "organizationName": {"type": ["string", "null"]},
+          "sourceDate": {"type": ["string", "null"], "format": "date"},
+          "status": {"type": "string", "enum": ["source-reported", "no-record", "not-eligible"]},
+          "secondaryCollection": {"type": "string", "enum": ["reported", "not-returned"]},
+          "withheldAddressCount": {"type": "integer", "minimum": 0},
+          "rows": {"type": "array", "items": {"$ref": "#/components/schemas/PracticeLocation"}},
+          "publicationEligible": {"const": false}
+        }
+      },
+      "CoachMessage": {
+        "type": "object",
+        "required": ["role", "content"],
+        "properties": {
+          "role": {"type": "string", "enum": ["user", "assistant"]},
+          "content": {"type": "string", "minLength": 1, "maxLength": 3000}
+        }
+      },
+      "CoachInput": {
+        "type": "object",
+        "required": ["mode", "agency", "stakeholder", "topic", "objection", "history"],
+        "properties": {
+          "mode": {"type": "string", "enum": ["coach", "practice", "ask"]},
+          "agency": {"type": "string", "maxLength": 300},
+          "stakeholder": {"type": "string", "maxLength": 100},
+          "topic": {"type": "string", "maxLength": 200},
+          "objection": {"type": "string", "maxLength": 300},
+          "facts": {"type": "array", "items": {"type": "string", "maxLength": 1800}, "maxItems": 12},
+          "history": {"type": "array", "items": {"$ref": "#/components/schemas/CoachMessage"}, "minItems": 1, "maxItems": 15}
+        }
+      },
+      "NerisDepartment": {
+        "type": "object",
+        "required": [
+          "nerisId",
+          "name",
+          "stateCode",
+          "city",
+          "headquartersAddress",
+          "departmentType",
+          "entityType",
+          "stationCount",
+          "unitCount",
+          "exportDate"
+        ],
+        "properties": {
+          "nerisId": {"type": "string"},
+          "name": {"type": "string"},
+          "stateCode": {"type": "string"},
+          "city": {"type": ["string", "null"]},
+          "headquartersAddress": {"type": ["string", "null"]},
+          "departmentType": {"type": ["string", "null"]},
+          "entityType": {"type": ["string", "null"]},
+          "stationCount": {"type": ["number", "null"]},
+          "unitCount": {"type": ["number", "null"]},
+          "exportDate": {"type": ["string", "null"], "format": "date-time"}
+        }
+      },
+      "NerisDirectory": {
+        "type": "object",
+        "required": ["source", "stateCode", "fetchedAt", "warning", "departments"],
+        "properties": {
+          "source": {"const": "NERIS"},
+          "stateCode": {"type": "string"},
+          "fetchedAt": {"type": "string", "format": "date-time"},
+          "warning": {"type": ["string", "null"]},
+          "departments": {"type": "array", "items": {"$ref": "#/components/schemas/NerisDepartment"}}
+        }
+      },
+      "FacilityParent": {
+        "type": "object",
+        "required": ["source", "stateCode", "identifier"],
+        "properties": {
+          "source": {"type": "string", "enum": ["NERIS", "USFA NFDR"]},
+          "stateCode": {"$ref": "#/components/schemas/StateCode"},
+          "identifier": {"type": "string", "pattern": "^[-A-Z0-9.]{1,80}$"}
+        }
+      },
+      "RegistryFacility": {
+        "type": "object",
+        "required": [
+          "source",
+          "sourceRecordId",
+          "name",
+          "address",
+          "city",
+          "stateCode",
+          "postalCode",
+          "coordinates",
+          "sourceUrl",
+          "exportDate",
+          "endUserValidationRequired"
+        ],
+        "properties": {
+          "source": {"type": "string", "enum": ["NERIS", "USFA NFDR"]},
+          "sourceRecordId": {"type": ["string", "null"]},
+          "name": {"type": ["string", "null"]},
+          "address": {"type": ["string", "null"]},
+          "city": {"type": ["string", "null"]},
+          "stateCode": {"$ref": "#/components/schemas/StateCode"},
+          "postalCode": {"type": ["string", "null"]},
+          "coordinates": {
+            "oneOf": [{"type": "object", "required": ["latitude", "longitude"], "properties": {"latitude": {"type": "number", "minimum": -90, "maximum": 90}, "longitude": {"type": "number", "minimum": -180, "maximum": 180}}}, {"type": "null"}]
+          },
+          "sourceUrl": {"type": "string", "format": "uri"},
+          "exportDate": {"type": ["string", "null"], "format": "date-time"},
+          "endUserValidationRequired": {"const": true}
+        }
+      },
+      "DepartmentFacilities": {
+        "type": "object",
+        "required": ["parent", "facilities", "withheld", "reportedStationCount", "retrievedAt", "warning"],
+        "properties": {
+          "parent": {"$ref": "#/components/schemas/FacilityParent"},
+          "facilities": {"type": "array", "items": {"$ref": "#/components/schemas/RegistryFacility"}, "maxItems": 1000},
+          "withheld": {"type": "integer", "minimum": 0},
+          "reportedStationCount": {"type": ["number", "null"]},
+          "retrievedAt": {"type": "string", "format": "date-time"},
+          "warning": {"type": ["string", "null"]}
+        }
+      },
+      "NppesResult": {
+        "type": "object",
+        "properties": {
+          "number": {"oneOf": [{"type": "string"}, {"type": "integer"}]},
+          "enumeration_type": {"type": "string"},
+          "basic": {
+            "type": "object",
+            "properties": {"organization_name": {"type": "string"}, "last_updated": {"type": "string"}},
+            "additionalProperties": true
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address_purpose": {"type": "string"},
+                "address_1": {"type": "string"},
+                "address_2": {"type": "string"},
+                "city": {"type": "string"},
+                "state": {"type": "string"},
+                "postal_code": {"type": "string"}
+              },
+              "additionalProperties": true
+            }
+          },
+          "taxonomies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {"type": "string"},
+                "desc": {"type": "string"},
+                "primary": {"type": "boolean"},
+                "state": {"type": "string"}
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "NppesPayload": {
+        "type": "object",
+        "properties": {
+          "result_count": {"type": "integer", "minimum": 0},
+          "results": {"type": "array", "items": {"$ref": "#/components/schemas/NppesResult"}}
+        },
+        "additionalProperties": true,
+        "anyOf": [{"required": ["results"]}, {"required": ["result_count"], "properties": {"result_count": {"const": 0}}}]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid or unsupported parameters or request body.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscoveryError"}}}
+      },
+      "SourceUnavailable": {
+        "description": "Upstream data could not be retrieved or validated.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscoveryError"}}}
+      }
+    }
+  }
+}

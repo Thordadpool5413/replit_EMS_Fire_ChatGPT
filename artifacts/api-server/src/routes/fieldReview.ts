@@ -106,7 +106,7 @@ export function validEntry(e:Record<string,string>, today:string){
  for(const k of ["serviceEnd","through","awarded"])if(e[k]&&!date(e[k]))return false;
  if(e.through && (!e.effective||e.through<e.effective||e.through<today))return false;
  if(e.awarded && e.awarded>e.observed)return false;
- if(e.currency&&!/^[A-Z]{3}$/.test(e.currency))return false;
+ if(e.currency&&(!/^[A-Z]{3}$/.test(e.currency)||!Intl.supportedValuesOf('currency').includes(e.currency)))return false;
  if(e.topic!=="finance"){
    const money=e.price||e.amount||e.limitAmount;
    if(!!money!==!!e.currency || (money&&!/^(0|[1-9]\d{0,13})(\.\d{1,2})?$/.test(money)))return false;
@@ -123,6 +123,7 @@ export function validEntry(e:Record<string,string>, today:string){
  if(e.topic==="fleet"){
    for(const key of ["deployed","purchased","warranty","replaceDate"])if(e[key]&&!date(e[key]))return false;
    if(e.purchased&&e.deployed&&e.deployed<e.purchased)return false;
+   if(e.replacement!=='unknown'&&[e.purchased,e.deployed].some(d=>d&&e.replacement<d.slice(0,4)))return false;
    for(const end of [e.warranty,e.serviceEnd,e.replaceDate]){
      if(end&&((e.purchased&&end<e.purchased)||(e.deployed&&end<e.deployed)))return false;
    }

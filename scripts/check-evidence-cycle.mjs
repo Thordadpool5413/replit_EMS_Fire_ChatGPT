@@ -151,6 +151,11 @@ try {
     results.push({kind,profile:item.profile,width,sourceFields:actual.fields.length,parityVerified:true,passed:true});
   };
   await send('Page.enable'); await send('Runtime.enable');
+  // County views can load over 250 resources before the first funding search.
+  // Keep the full navigation history for both scoped and unexpected national requests.
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: 'performance.setResourceTimingBufferSize(5000);',
+  });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
   const overviewReceipts=new Map();
   const overviewReceipt=async()=>{

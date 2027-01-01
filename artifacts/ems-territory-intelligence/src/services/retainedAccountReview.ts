@@ -9,7 +9,7 @@ import {researchCandidateSummary,type ResearchCandidate} from './providerResearc
 import {stationHistorySource,stationGapQuestions,stationGapLabels} from './stationHistory';
 import {stationOperatorReview} from './stationOperatorReview';
 import {departmentAliases,profileSourceKey} from './departmentIdentity';
-import {retainedMedicaidRows,retainedMedicaidSource} from './retainedOrganizationBilling';
+import {formatUsdCents,retainedMedicaidRows,retainedMedicaidSource} from './retainedOrganizationBilling';
 import {transportBillingRows} from './cmsAmbulanceEvidence';
 import {ambulanceCodes} from './serviceReviewEvidence';
 
@@ -151,7 +151,7 @@ export function retainedAccountReview(ref:ProviderProfileRef,b:CallBrief,input:C
   const latest=rows[0];
   if(!latest)continue;
   add('medicaid','Medicaid and CHIP billing',line('NPI '+y.npi,latest.year,
-   count(latest.claimLines)+' published transport and mileage claim lines',cash(latest.paidCents/100)+' paid',
+   count(latest.claimLines)+' published transport and mileage claim lines',formatUsdCents(latest.paidCents)+' paid',
    'Years on file '+rows.map(r=>r.year).join(', ')),{label:'HHS Medicaid',date:latest.year,url:retainedMedicaidSource});
  }
  for(const m of b.medicare){

@@ -1,3 +1,4 @@
+import { formatUsdCents } from '../../services/retainedOrganizationBilling';
 import {firstFollowUp,followUpLabels,serviceReview} from '../../services/serviceReviewEvidence';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import React, { type ReactNode } from 'react';
@@ -153,7 +154,7 @@ function PaymentChart({ npi, years }: { npi: string; years: Record<string, [numb
               <i style={{ height: (lines / peak) * 100 + '%' }} />
             </div>
             <small>{year}</small>
-            <small>{(paidCents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })} paid</small>
+            <small>{formatUsdCents(paidCents)} paid</small>
           </li>
         ))}
       </ol>

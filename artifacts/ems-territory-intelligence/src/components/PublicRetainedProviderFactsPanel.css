@@ -94,3 +94,23 @@
 .visit-check form [role=alert] { color:#942821; font-weight:650 }
 .visit-check form [role=status] { color:#105d59; font-weight:650 }
 @media print { .visit-plan .visit-check { display:none } }
+
+.visit-plan .decision-body { display:grid; min-width:0; grid-template-columns:minmax(0,1fr); gap:12px; padding:0 14px 14px; font-size:.88rem }
+.visit-plan .decision-body h5, .visit-plan .decision-steps dt { font-weight:700; color:#105d59 }
+.visit-plan .decision-lead { padding:10px 12px; background:#edf8f6; border-radius:8px }
+.visit-plan .decision-source { font-size:.79rem; color:#425d6c }
+.visit-plan .decision-steps { display:grid; gap:10px; margin:0 }
+.visit-plan .decision-steps dd { margin:2px 0 0 }
+.visit-plan .decision-products { border-left:3px solid #118079; padding-left:10px }
+.visit-plan .decision-products p+p { margin-top:6px }
+.visit-plan .decision-list { max-height:21rem; overflow:auto; padding:0; margin:6px 0 0; list-style:none }
+.visit-plan .decision-list li { border-top:1px solid #dce6e9; padding:8px 0 }
+.visit-plan .decision-list p+p { margin-top:3px }
+.visit-plan .decision-guard { border-left:3px solid #a46820; padding:5px 10px; font-weight:600; color:#764000 }
+.visit-plan .visit-decisions .decision-dispute { color:#942821 }
+.visit-check form label.publish-ack { flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; font-weight:500; cursor:pointer }
+.visit-check form label.publish-ack input { min-height:22px; width:22px; flex:none; accent-color:#0f655e }
+.visit-check form .publish-check { min-height:44px; background:#0f655e; color:white; font-weight:650; border-radius:8px }
+.visit-check form .publish-check:disabled { background:#e6eff0; color:#4d6070; cursor:not-allowed }
+.visit-plan .visit-tasks { padding:12px 14px; background:#fff9eb; color:#543d12; font-size:.87rem; line-height:1.5 }
+.visit-plan .visit-tasks p { margin-top:.4rem }

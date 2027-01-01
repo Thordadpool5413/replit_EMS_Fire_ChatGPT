@@ -1,0 +1,315 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ATLAS public visit checks",
+    "version": "1.0.0",
+    "description": "Public, append-only field reports for independent review. Anyone can read submissions. Reports do not verify provider facts or change coverage scores. Dates use UTC. Error codes describe requests that reach the route handlers."
+  },
+  "security": [],
+  "paths": {
+    "/api/public-visit-checks": {
+      "get": {
+        "operationId": "listPublicVisitChecks",
+        "summary": "Read up to 100 reports, newest sequence first",
+        "description": "Omit route for all providers. Pass next as before with the same route until next is null. Unknown and repeated query parameters are invalid.",
+        "parameters": [
+          {"name":"route","in":"query","schema":{"$ref":"#/components/schemas/Route"}},
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Exclusive sequence cursor, passed as decimal text.",
+            "schema": {"$ref":"#/components/schemas/Cursor"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of reports, possibly empty.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Page"}}}
+          },
+          "400": {
+            "description": "Invalid filter, cursor or extra parameter.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["code"],
+                  "properties": {"code":{"const":"invalid_query"}}
+                }
+              }
+            }
+          },
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      },
+      "post": {
+        "operationId": "publishPublicVisitCheck",
+        "summary": "Publish one provider report for public review",
+        "description": "Submit only information cleared for public sharing. Omit personal information, patient identifiers, contact details, secrets and HTML. A new UUID creates another report, including when disputing a prior claim.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "description": "Same origin as the application.",
+            "schema": {"type":"string","format":"uri"}
+          },
+          {"name":"Sec-Fetch-Site","in":"header","schema":{"type":"string","enum":["same-origin","none"]}}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Submission"}}}},
+        "responses": {
+          "200": {
+            "description": "Identical retry by ID, route, name and fields. Returns the original report.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Record"}}}
+          },
+          "201": {
+            "description": "Report published.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Record"}}}
+          },
+          "400": {
+            "description": "Invalid report or missing publication consent.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["code"],
+                  "properties": {"code":{"const":"invalid_record"}}
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or disallowed browser origin.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["code"],
+                  "properties": {"code":{"const":"same_origin_required"}}
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Provider route and name do not match the directory or the ID is already used for a different report.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["code"],
+                  "properties": {"code":{"const":"check_profile_or_revision"}}
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Send application/json.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["code"],
+                  "properties": {"code":{"const":"json_required"}}
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Write limit reached. Retry after 60 seconds.",
+            "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"},"Retry-After":{"schema":{"type":"integer","const":60}}},
+            "content": {
+              "application/json": {
+                "schema": {"type":"object","additionalProperties":false,"required":["code"],"properties":{"code":{"const":"slow_down"}}}
+              }
+            }
+          },
+          "503": {"$ref":"#/components/responses/Unavailable"}
+        }
+      }
+    }
+  },
+  "components": {
+    "headers": {"NoStore":{"schema":{"const":"no-store"}}},
+    "responses": {
+      "Unavailable": {
+        "description": "Public sharing is temporarily unavailable.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code"],
+              "properties": {"code":{"const":"sharing_unavailable"}}
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Route": {
+        "type": "string",
+        "maxLength": 145,
+        "pattern": "^([A-Z]{2})/(?:(?:neris|state-ems|regional-ems)/|registry/(?:(?!usfa:)|(?=usfa:\\1:)))[a-zA-Z0-9][a-zA-Z0-9:._-]{0,119}$",
+        "description": "Provider route without a leading slash. For a registry USFA key the state must match the route."
+      },
+      "Cursor": {"type":"string","pattern":"^[1-9][0-9]{0,17}$"},
+      "Day": {"type":"string","format":"date","pattern":"^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+      "OptionalDay": {"anyOf":[{"$ref":"#/components/schemas/Day"},{"const":""}]},
+      "Text": {
+        "type": "string",
+        "maxLength": 250,
+        "pattern": "^(?:\\S(?:.*\\S)?)?$",
+        "description": "Trimmed plain text. The server rejects control characters, markup and suspected contact details, personal identifiers or credentials."
+      },
+      "Submission": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","route","name","fields","publish"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+            "description": "Client-generated lowercase UUID v4. Reuse only for identical retries."
+          },
+          "route": {"$ref":"#/components/schemas/Route"},
+          "name": {"type":"string","pattern":"\\S","maxLength":400,"description":"Exact provider name in the public directory."},
+          "fields": {"$ref":"#/components/schemas/Fields"},
+          "publish": {"const":true,"description":"Explicit consent to public posting."}
+        }
+      },
+      "Record": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id","route","name","fields","recorded","cursor"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+            "description": "Client-generated lowercase UUID v4. Reuse only for identical retries."
+          },
+          "route": {"$ref":"#/components/schemas/Route"},
+          "name": {"type":"string","pattern":"\\S","maxLength":400,"description":"Exact provider name in the public directory."},
+          "fields": {"$ref":"#/components/schemas/Fields"},
+          "recorded": {"$ref":"#/components/schemas/Day"},
+          "cursor": {"$ref":"#/components/schemas/Cursor"}
+        }
+      },
+      "Page": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["records","next"],
+        "properties": {
+          "records": {"type":"array","maxItems":100,"items":{"$ref":"#/components/schemas/Record"}},
+          "next": {"anyOf":[{"$ref":"#/components/schemas/Cursor"},{"type":"null"}]}
+        }
+      },
+      "Fields": {
+        "type": "object",
+        "description": "At most 12,000 UTF-8 bytes when serialized. Text lengths are checked in UTF-16 code units. Optional dates accept an empty string. Only nextDate, reviewDate and termEnd may be future dates. The server checks date order, content restrictions and count arithmetic.",
+        "required": ["topic","status","detail","nextStep","nextDate"],
+        "unevaluatedProperties": false,
+        "properties": {
+          "topic": {"type":"string"},
+          "status": {"type":"string","enum":["Needs verification","Disputed","Document supplied"]},
+          "detail": {"type":"string","minLength":1,"maxLength":1200,"pattern":"^\\S(?:.*\\S)?$"},
+          "source": {"$ref":"#/components/schemas/Text"},
+          "sourceDate": {"$ref":"#/components/schemas/OptionalDay"},
+          "nextStep": {"$ref":"#/components/schemas/Text","minLength":1},
+          "nextDate": {"$ref":"#/components/schemas/Day"}
+        },
+        "oneOf": [
+          {"properties":{"topic":{"const":"Service identity"}}},
+          {
+            "properties": {
+              "topic": {"const":"Medical leadership"},
+              "agreement": {"$ref":"#/components/schemas/Text"},
+              "effectiveDate": {"$ref":"#/components/schemas/OptionalDay"},
+              "termEnd": {"$ref":"#/components/schemas/OptionalDay"}
+            },
+            "description": "If both dates are present, the term must end on or after the effective date."
+          },
+          {
+            "properties": {
+              "topic": {"const":"Clinical performance"},
+              "cohort": {"$ref":"#/components/schemas/Text"},
+              "period": {"$ref":"#/components/schemas/Text"},
+              "age": {"$ref":"#/components/schemas/Text"},
+              "numerator": {"$ref":"#/components/schemas/Text"},
+              "denominator": {"$ref":"#/components/schemas/Text"}
+            },
+            "description": "Counts are strings representing safe integers. The denominator must be positive and the numerator cannot exceed it.",
+            "if": {
+              "anyOf": [
+                {"required":["numerator"],"properties":{"numerator":{"minLength":1}}},
+                {"required":["denominator"],"properties":{"denominator":{"minLength":1}}}
+              ]
+            },
+            "then": {
+              "required": ["cohort","period","age","numerator","denominator"],
+              "properties": {
+                "cohort": {"minLength":1},
+                "period": {"minLength":1},
+                "age": {"minLength":1},
+                "numerator": {"pattern":"^[0-9]{1,16}$"},
+                "denominator": {"pattern":"^(?!0+$)[0-9]{1,16}$"}
+              }
+            }
+          },
+          {
+            "description": "Record one transaction per report. Supplied dates must follow purchase, delivery and deployment order.",
+            "properties": {
+              "topic": {"enum":["Installed equipment","Competing manufacturers","Purchasing history","Replacement timing"]},
+              "manufacturer": {"$ref":"#/components/schemas/Text"},
+              "model": {"$ref":"#/components/schemas/Text"},
+              "custodian": {"$ref":"#/components/schemas/Text"},
+              "owner": {"$ref":"#/components/schemas/Text"},
+              "unit": {"$ref":"#/components/schemas/Text"},
+              "orderId": {"$ref":"#/components/schemas/Text"},
+              "receiptId": {"$ref":"#/components/schemas/Text"},
+              "purchaseDate": {"$ref":"#/components/schemas/OptionalDay"},
+              "deliveryDate": {"$ref":"#/components/schemas/OptionalDay"},
+              "deploymentDate": {"$ref":"#/components/schemas/OptionalDay"}
+            },
+            "if": {"properties":{"topic":{"const":"Replacement timing"}}},
+            "then": {
+              "properties": {
+                "replacementWindow": {"$ref":"#/components/schemas/Text"},
+                "replacementSource": {"$ref":"#/components/schemas/Text"},
+                "reviewDate": {"$ref":"#/components/schemas/OptionalDay"}
+              },
+              "if": {
+                "anyOf": [
+                  {"required":["replacementWindow"],"properties":{"replacementWindow":{"minLength":1}}},
+                  {"required":["reviewDate"],"properties":{"reviewDate":{"minLength":1}}}
+                ]
+              },
+              "then": {"required":["replacementSource"],"properties":{"replacementSource":{"minLength":1}}}
+            }
+          }
+        ],
+        "if": {
+          "anyOf": [
+            {"properties":{"status":{"const":"Document supplied"}}},
+            {"required":["sourceDate"],"properties":{"sourceDate":{"minLength":1}}}
+          ]
+        },
+        "then": {"required":["source","sourceDate"],"properties":{"source":{"minLength":1},"sourceDate":{"minLength":1}}}
+      }
+    }
+  }
+}

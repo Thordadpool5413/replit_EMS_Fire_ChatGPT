@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {medicaidDiscoveryFacts,loadOrganizationBillingSource,medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference,type RetainedMedicareEvidence} from './retainedOrganizationBilling';
+import {formatUsdCents,medicaidDiscoveryFacts,loadOrganizationBillingSource,medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference,type RetainedMedicareEvidence} from './retainedOrganizationBilling';
 import {medicareSnapshotDataset} from './cmsAmbulanceEvidence';
 
 const npi='1234567893';
@@ -43,6 +43,24 @@ test('each retry invokes only the requested payer, preserving exact signed cents
  await assert.rejects(loadOrganizationBillingSource({...ref,npi:'0000000000'},'medicare',noCalls),/Invalid retained billing identity/);
  await assert.rejects(loadOrganizationBillingSource({...ref,medicaid:{...ref.medicaid!,shard:'data/medicaid/99.json'}},'medicaid',noCalls),/Invalid retained Medicaid reference/);
  await assert.rejects(loadOrganizationBillingSource({...ref,medicare:undefined},'medicare',noCalls),/Invalid retained Medicare reference/);
+});
+
+test('USD totals preserve signed cents and distinguish adjacent safe integer limits in Discovery',()=>{
+ const cases=[
+  [0,'$0.00'],[-1,'-$0.01'],[123400,'$1,234.00'],[9007199254740990,'$90,071,992,547,409.90'],
+  [9007199254740991,'$90,071,992,547,409.91'],[-9007199254740991,'-$90,071,992,547,409.91']
+ ] as const;
+ for(const [cents,display] of cases){
+  assert.equal(formatUsdCents(cents),display);
+  const [fact]=medicaidDiscoveryFacts(npi,{'2024':[1,cents]});
+  assert.ok(fact.detail.includes(' · '+display+' paid.'));
+  assert.equal(fact.fields.find(f=>f.field==='paidCents')?.value,cents);
+ }
+ assert.equal(formatUsdCents(0,0),'$0');
+ assert.equal(formatUsdCents(-1,0),'-$0.01');
+ assert.equal(formatUsdCents(9007199254740990,0),'$90,071,992,547,409.9');
+ assert.equal(formatUsdCents(9007199254740991,0),'$90,071,992,547,409.91');
+ for(const invalid of [Number.MAX_SAFE_INTEGER+1,0.5,NaN,Infinity])assert.equal(formatUsdCents(invalid),'Unavailable');
 });
 
 test('Discovery receives original signed cents and zero claim lines, not provider revenue',()=>{

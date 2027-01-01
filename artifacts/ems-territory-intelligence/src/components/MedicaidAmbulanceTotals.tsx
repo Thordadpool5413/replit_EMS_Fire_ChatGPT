@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Banknote } from 'lucide-react';
-import {loadRetainedMedicaidYears,retainedMedicaidRows,retainedMedicaidSource} from '../services/retainedOrganizationBilling';
+import {formatUsdCents,loadRetainedMedicaidYears,retainedMedicaidRows,retainedMedicaidSource} from '../services/retainedOrganizationBilling';
 import {loadMedicaidArea} from '../services/medicaidAreaEvidence';
 
 type Annual = Record<string, [number, number, number?]>;
@@ -34,7 +34,7 @@ export function MedicaidAmbulanceTotals({ npi, area }: { npi?: string; area?: st
     {!current ? <p role="status">Loading payment history…</p> : current.failed ? <p role="alert">Payment history could not be loaded.</p> :
       current.rows ? <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Year</th><th>Claim lines</th><th>Reported paid</th>{npi && <><th>Annual line change</th><th>Annual payment change</th></>}{!npi && area && <th>Billing NPIs</th>}</tr></thead>
         <tbody>{(providerRows?providerRows.map(r=>[r.year,[r.claimLines,r.paidCents]] as [string,[number,number,number?]]):Object.entries(current.rows).sort(([a],[b])=>b.localeCompare(a))).map(([year, [lines, cents, providers]]) => <tr key={year} data-medicaid-year={year} data-claim-lines={lines} data-paid-cents={cents}><th>{year}</th>
-          <td>{lines.toLocaleString()}</td><td>{(cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</td>
+          <td>{lines.toLocaleString()}</td><td>{formatUsdCents(cents)}</td>
           {npi && <><td>{fmtChange(providerRows?.find(r=>r.year===year)?.lineChange)}</td><td>{fmtChange(providerRows?.find(r=>r.year===year)?.paymentChange)}</td></>}{!npi && area && <td>{providers?.toLocaleString()}</td>}</tr>)}</tbody></table></div> : <p>No published rows matched this selection.</p>}
     <p className="text-xs">HHS suppresses small cells. Claim lines can include mileage on the same trip. Billing organization payments are not verified operating agency revenue. Annual change is shown only against a positive immediately preceding year. Figures cover published Medicaid and CHIP records. <a className="underline" href={source} target="_blank" rel="noreferrer">HHS source and methodology</a></p>
   </section>;

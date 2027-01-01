@@ -105,22 +105,32 @@ export function DepartmentResults({
   const unavailableEvidence=useMemo(()=>evidenceCategory&&evidenceIndex.data
     ? [...new Set([...evidenceIndex.data.failed,...incompleteEvidenceStates(query.data?.records??[],evidenceIndex.data.byState)])].sort()
     : [],[evidenceCategory,evidenceIndex.data,query.data]);
+  const [visitFilter, setVisitFilter] = useState('');
+  const planner = useQuery({
+    queryKey: ['provider-visit-tasks'],
+    enabled: !!visitFilter,
+    staleTime: Infinity,
+    queryFn: () => import('../services/weeklyVisits').then(({tasksFor,actionHref})=>({tasksFor,actionHref})),
+  });
   const candidates = useMemo(
     () =>
-      filterProviders(query.data?.records ?? [], {...scope,documentedCountyOnly:Boolean(evidenceCategory||scope.serviceFilter?.review)}).filter(row=>!evidenceCategory||(!unavailableEvidence.includes(row.ref.state)&&Boolean(evidenceIndex.data?.byState[row.ref.state]?.[row.ref.source+'/'+row.ref.id]?.includes(evidenceCategory)))).sort(
+      filterProviders(query.data?.records ?? [], {...scope,documentedCountyOnly:Boolean(evidenceCategory||scope.serviceFilter?.review||visitFilter)})
+        .filter(row=>!visitFilter||planner.data?.tasksFor([row.ref.state,row.ref.source,row.ref.id].join('/'),row.name)
+          .some(t=>visitFilter==='all'||t.topic===visitFilter))
+        .filter(row=>!evidenceCategory||(!unavailableEvidence.includes(row.ref.state)&&Boolean(evidenceIndex.data?.byState[row.ref.state]?.[row.ref.source+'/'+row.ref.id]?.includes(evidenceCategory)))).sort(
         (a, b) =>
           directoryMatch(a,scope.query).rank-directoryMatch(b,scope.query).rank ||
           a.name.localeCompare(b.name) ||
           a.ref.state.localeCompare(b.ref.state) ||
           a.ref.id.localeCompare(b.ref.id),
       ),
-    [query.data, scope,evidenceCategory,evidenceIndex.data,unavailableEvidence],
+    [query.data, scope,evidenceCategory,evidenceIndex.data,unavailableEvidence,visitFilter,planner.data],
   );
   const disputed = scope.countyFips ? candidates.filter(row =>
     row.county !== scope.countyFips && !row.otherPlaces?.some(p => p.county === scope.countyFips)) : [];
   const matches = disputed.length ? candidates.filter(row => !disputed.includes(row)) : candidates;
   const [cursor, setCursor] = useState({ scope: '', page: 0 });
-  const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly,evidenceCategory,scope.serviceFilter?.clinical,scope.serviceFilter?.transport,scope.serviceFilter?.context,scope.serviceFilter?.review].join(
+  const signature = [stateKey, visitFilter, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly,evidenceCategory,scope.serviceFilter?.clinical,scope.serviceFilter?.transport,scope.serviceFilter?.context,scope.serviceFilter?.review].join(
     '|',
   );
   const pages = Math.ceil(matches.length / 8),
@@ -129,8 +139,21 @@ export function DepartmentResults({
   if (query.isPending) return <p role="status">Loading department profiles…</p>;
   if(evidenceCategory&&evidenceIndex.isPending)return <p role="status">Loading exact provider evidence matches…</p>;
   if(evidenceCategory&&evidenceIndex.isError)return <p role="alert">Provider evidence filter unavailable. <button type="button" onClick={()=>void evidenceIndex.refetch()}>Retry</button></p>;
+  const visitSelect=<label className="block text-sm">Visit research
+    <select className="block max-w-full border rounded p-2" value={visitFilter}
+      onChange={event=>setVisitFilter(event.target.value)} data-testid="visit-research-filter">
+      <option value="">All matching providers</option>
+      <option value="all">Has a research question</option>
+      {['Medical leadership','Clinical performance','Installed equipment','Purchasing history','Service identity'].map(t=>
+        <option key={t}>{t}</option>)}
+    </select>
+  </label>;
+  if(visitFilter&&planner.isPending)return <>{visitSelect}<p role="status">Loading research questions…</p></>;
+  if(visitFilter&&planner.isError)return <>{visitSelect}<p role="alert">Questions unavailable. <button type="button" onClick={()=>void planner.refetch()}>Retry</button></p></>;
   return (
     <>
+      {visitSelect}
+      {visitFilter&&<p className="pr-muted">Research questions for this area need verification. Shared reports appear in the weekly planner.</p>}
       {(query.isError || !!query.data?.failed.length) && (
         <p role="alert">
           Department records unavailable for {query.data?.failed.join(', ') || stateKey}.{' '}
@@ -170,7 +193,13 @@ export function DepartmentResults({
           };
           const onDevice = actions.deviceProviderIds?.has(key) ?? false;
           const reason=directoryMatch(row,scope.query).label;
-          const matchLabel=reason&&<p className="text-xs font-medium break-words">{reason}</p>;
+          const matchLabel=<>
+            {reason&&<p className="text-xs font-medium break-words">{reason}</p>}
+            {visitFilter&&planner.data?.tasksFor(key,row.name).filter(t=>visitFilter==='all'||t.topic===visitFilter)
+              .map(t=><p key={t.task} className="text-sm break-words">
+                <a className="pr-source-link" href={planner.data?.actionHref(t)}>Verify · {t.label}</a> · {t.question}
+              </p>)}
+          </>;
           if(compact)return <li key={key} className="pr-source-tile" data-testid="public-provider-result">
             <a href={providerProfileHref(row.ref)+(evidenceCategory?'#'+evidenceCategorySections[evidenceCategory]:'')}>{row.name}</a>
             <p>{scope.countyFips?row.ref.state+' · County association '+scope.countyFips:[row.city,row.ref.state].filter(Boolean).join(', ')} · {row.kind}</p>

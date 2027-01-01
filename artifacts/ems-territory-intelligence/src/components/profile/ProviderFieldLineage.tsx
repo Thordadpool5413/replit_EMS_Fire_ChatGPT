@@ -1,3 +1,4 @@
+import {fieldMatches} from '../../services/retainedTrace';
 import React,{useState} from 'react';
 import {ProviderResearchCandidates} from './ProviderResearchCandidates';
 import {researchSection} from '../../services/providerResearchCandidates';
@@ -18,6 +19,7 @@ function Fields({record}:{record:ProviderProfileRef}){
  const context=q.data,groups=context?.groups??[],selected=groups.find(g=>g.id===group)??groups[0];
  return <div className="min-w-0 space-y-3 break-words">
  <p>Original source observations and separately labeled summaries. Billing, physician, agency, station and geographic scopes are not interchangeable.</p>
+ {context && <SourceFinder context={context}/>}
  <ProviderSourceContextPanel context={context} loading={q.isPending} error={q.isError} onRetry={()=>void q.refetch()}/>
  {!!context&&<p>{Object.keys(context.counts.unmapped).length} populated field paths require mapping review. Unreviewed values are withheld.</p>}
  {!selected?<p>{q.isPending?'Checking available evidence...':q.isError||context?.unavailable.length?'No mapped fields from available sources. Some sources remain unverified.':'No mapped source fields in this brief.'}</p>:<>
@@ -33,8 +35,8 @@ function Fields({record}:{record:ProviderProfileRef}){
 export function EvidenceGroupSelect({groups,selected,onSelect}:{groups:readonly FieldGroup[];selected:string;onSelect:(id:string)=>void}){
  return <label>Evidence group <select aria-label="Evidence group" data-testid="provider-evidence-group" className="block w-full min-w-0" value={selected} onChange={e=>{const id=e.target.value;if(groups.some(g=>g.id===id))onSelect(id);}}>{groups.map(g=><option key={g.id} value={g.id}>{g.id} ({g.rows.length})</option>)}</select></label>;
 }
-export function FieldGroupRows({group,limit,observations,showScope=false}:{group:FieldGroup;limit:number;observations?:SourceObservation[];showScope?:boolean}){
- return <>{group.rows.slice(0,limit).map((row,i)=>{const o=observations?.[i];return <details key={group.id+':'+i} data-field-group={group.id} data-row-ordinal={i+1} data-source-record-id={o?.sourceRecordId} data-observation-id={o?.observationId} data-revision-id={o?.revisionId} data-source-scope={o?.scope} className="min-w-0"><summary>{o?.kind==='metadata'?'Source metadata':o?.kind==='summary'?'Formatted summary':'Source observation'} {i+1}</summary>{(showScope||group.id==='secondary-practice-details'||group.id==='reviewed-provider-geography')&&o&&<p className="text-xs break-words" data-practice-scope="true">{showScope?o.scope+' · ':''}{o.limitation} Source edition: {o.source.date}.</p>}{showScope&&o?.kind==='observation'&&<p className="text-xs"><strong>Verify:</strong> {o.question}</p>}<dl className="pr-metrics">{row.map((v,j)=>{const link=typeof v.value==='string'&&/(url|Url)$/.test(v.field)?safeLineageLink(v.value):undefined;return <div key={v.path+':'+j} data-source-field={v.field}><dt className="break-all">{v.path}</dt><dd className="break-all">{link?<a href={link} target="_blank" rel="noreferrer">{v.value}</a>:String(v.value)}</dd></div>})}</dl></details>;})}</>;
+export function FieldGroupRows({group,limit,observations,showScope=false,ordinalOffset=0}:{group:FieldGroup;limit:number;observations?:SourceObservation[];showScope?:boolean;ordinalOffset?:number}){
+ return <>{group.rows.slice(0,limit).map((row,i)=>{const o=observations?.[i];return <details key={group.id+':'+i} data-field-group={group.id} data-row-ordinal={ordinalOffset+i+1} data-source-record-id={o?.sourceRecordId} data-observation-id={o?.observationId} data-revision-id={o?.revisionId} data-source-scope={o?.scope} className="min-w-0"><summary>{o?.kind==='metadata'?'Source metadata':o?.kind==='summary'?'Formatted summary':'Source observation'} {ordinalOffset+i+1}</summary>{(showScope||group.id==='secondary-practice-details'||group.id==='reviewed-provider-geography')&&o&&<p className="text-xs break-words" data-practice-scope="true">{showScope?o.scope+' · ':''}{o.limitation} Source edition: {o.source.date}.</p>}{showScope&&o?.kind==='observation'&&<p className="text-xs"><strong>Verify:</strong> {o.question}</p>}<dl className="pr-metrics">{row.map((v,j)=>{const link=typeof v.value==='string'&&/(url|Url)$/.test(v.field)?safeLineageLink(v.value):undefined;return <div key={v.path+':'+j} data-source-field={v.field}><dt className="break-all">{v.path}</dt><dd className="break-all">{link?<a href={link} target="_blank" rel="noreferrer">{v.value}</a>:String(v.value)}</dd></div>})}</dl></details>;})}</>;
 }
 
 /** Original typed records available directly in the matching account section.
@@ -73,4 +75,42 @@ export function FunctionalFieldEvidenceView({context,mode,section,loading,error,
    <a className="pr-source-link" href={context.provider.route+'#sources'}>Open complete provider source catalog</a>
   </>}
  </div>;
+}
+
+function SourceFinder({context}:{context:SourceContext}) {
+  const [query,setQuery]=useState('');
+  const [selection,setSelection]=useState(0);
+  const [position,setPosition]=useState(0);
+  const matches=React.useMemo(()=>fieldMatches(context.groups,query),[context.groups,query]);
+  const hit=matches[selection];
+  const index=hit?.rows[position];
+  const observation=hit && index!==undefined
+    ? context.observations.filter(o=>o.groupId===hit.group.id)[index] : undefined;
+  return <div className="min-w-0 space-y-2">
+    <label>Find a source field
+      <input type="search" className="block w-full min-w-0" placeholder="Try model, grant or license"
+        value={query} onChange={e=>{setQuery(e.target.value);setSelection(0);setPosition(0);}}/>
+    </label>
+    {query.trim() && <p role="status">{matches.length} matching fields in loaded records</p>}
+    {hit && index!==undefined && <>
+      <label>Matching field
+        <select className="block w-full min-w-0" value={selection}
+          onChange={e=>{setSelection(Number(e.target.value));setPosition(0);}}>
+          {matches.map(({group,field,rows},i)=>
+            <option key={group.id+':'+field} value={i}>{group.id} · {field} ({rows.length})</option>)}
+        </select>
+      </label>
+      <p>{hit.group.subject} · {hit.group.storage} · Source row {index+1}</p>
+      <dl className="pr-metrics">{hit.group.rows[index].filter(v=>v.field===hit.field).map((v,i)=>
+        <div key={i}><dt className="break-all">{v.path}</dt><dd className="break-all">{String(v.value)}</dd></div>)}</dl>
+      {observation && <p>{observation.scope} · {observation.source.date} · {observation.limitation}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" disabled={!position} onClick={()=>setPosition(position-1)}>Previous record</button>
+        <span>{position+1} of {hit.rows.length}</span>
+        <button type="button" disabled={position+1>=hit.rows.length} onClick={()=>setPosition(position+1)}>Next record</button>
+      </div>
+      <FieldGroupRows key={hit.group.id+':'+index} group={{...hit.group,rows:[hit.group.rows[index]]}}
+        limit={1} observations={observation?[observation]:[]} showScope ordinalOffset={index}/>
+    </>}
+  </div>;
 }

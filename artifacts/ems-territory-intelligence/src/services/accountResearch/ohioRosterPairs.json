@@ -1,0 +1,138 @@
+[
+  {
+    "ems": "OH/state-ems/12-113",
+    "other": "OH/registry/usfa:OH:12113",
+    "identifier": "FDID:OH:12113",
+    "county": "39023",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/12-117",
+    "other": "OH/registry/usfa:OH:12117",
+    "identifier": "FDID:OH:12117",
+    "county": "39023",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/21-111",
+    "other": "OH/registry/usfa:OH:21111",
+    "identifier": "FDID:OH:21111",
+    "county": "39041",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/21-121",
+    "other": "OH/registry/usfa:OH:21121",
+    "identifier": "FDID:OH:21121",
+    "county": "39041",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/25-107",
+    "other": "OH/registry/usfa:OH:25107",
+    "identifier": "FDID:OH:25107",
+    "county": "39049",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/25-113",
+    "other": "OH/registry/usfa:OH:25113",
+    "identifier": "FDID:OH:25113",
+    "county": "39049",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/25-117",
+    "other": "OH/registry/usfa:OH:25117",
+    "identifier": "FDID:OH:25117",
+    "county": "39049",
+    "primary": 1,
+    "deputy": 1
+  },
+  {
+    "ems": "OH/state-ems/25-129",
+    "other": "OH/registry/usfa:OH:25129",
+    "identifier": "FDID:OH:25129",
+    "county": "39049",
+    "primary": 1,
+    "deputy": 1
+  },
+  {
+    "ems": "OH/state-ems/49-109",
+    "other": "OH/registry/usfa:OH:49109",
+    "identifier": "FDID:OH:49109",
+    "county": "39097",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/49-E004",
+    "other": "OH/registry/nppes:1205844867",
+    "identifier": "NPI:1205844867",
+    "county": "39097",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/51-113",
+    "other": "OH/registry/usfa:OH:51113",
+    "identifier": "FDID:OH:51113",
+    "county": "39101",
+    "primary": 2,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/51-203",
+    "other": "OH/registry/usfa:OH:51203",
+    "identifier": "FDID:OH:51203",
+    "county": "39101",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/51-300",
+    "other": "OH/registry/usfa:OH:51300",
+    "identifier": "FDID:OH:51300",
+    "county": "39101",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/59-011",
+    "other": "OH/registry/usfa:OH:59011",
+    "identifier": "FDID:OH:59011",
+    "county": "39117",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/65-123",
+    "other": "OH/registry/usfa:OH:65123",
+    "identifier": "FDID:OH:65123",
+    "county": "39129",
+    "primary": 1,
+    "deputy": 1
+  },
+  {
+    "ems": "OH/state-ems/70-129",
+    "other": "OH/registry/usfa:OH:70129",
+    "identifier": "FDID:OH:70129",
+    "county": "39139",
+    "primary": 1,
+    "deputy": 0
+  },
+  {
+    "ems": "OH/state-ems/70-131",
+    "other": "OH/registry/usfa:OH:70131",
+    "identifier": "FDID:OH:70131",
+    "county": "39139",
+    "primary": 1,
+    "deputy": 0
+  }
+]

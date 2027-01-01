@@ -1,3 +1,4 @@
+import { rosterReview } from './retainedTrace';
 import definitions from './accountResearch/fieldTasks.json';
 import { accountNotes, researchDirectory, reviewLinks } from './accountResearch';
 import { reviewProducts } from './visitDecisions';
@@ -58,7 +59,7 @@ export const fieldTasks = definitions.tasks.map(([key, kind, priority, index]) =
   const route = String(key),
     name = names.get(route),
     pair = topics[String(kind)],
-    question = definitions.prompts[Number(index)];
+    question = (kind === 'medical' ? rosterReview(route)?.question : undefined) ?? definitions.prompts[Number(index)];
   if (!publicRoute(route) || !name || !pair || !question || ![1, 2, 3].includes(Number(priority)))
     throw Error('Invalid review task ' + route);
   const [label, topic] = pair;

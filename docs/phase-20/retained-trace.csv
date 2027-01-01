@@ -1,0 +1,885 @@
+Path,Routes,Values,Root,Storage,Public,Saved
+account-context:area,7,13,evidence.accountContext,ProviderEvidence.accountContext,operations,operations
+account-context:detail,7,13,evidence.accountContext,ProviderEvidence.accountContext,operations,operations
+account-context:source.date,7,13,evidence.accountContext,ProviderEvidence.accountContext,operations,operations
+account-context:source.label,7,13,evidence.accountContext,ProviderEvidence.accountContext,operations,operations
+account-context:source.url,7,13,evidence.accountContext,ProviderEvidence.accountContext,operations,operations
+account-context:title,7,13,evidence.accountContext,ProviderEvidence.accountContext,operations,operations
+award-edition:afg.ambiguousRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:afg.attachedRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:afg.firstFiscalYear,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:afg.lastFiscalYear,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:afg.profileCount,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:afg.sourceRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:afg.unmatchedRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:ambiguous,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:checked,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:contractCoverage,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:contractRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:firstFiscalYear,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:grantRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:lastFiscalYear,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:matched,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:publicAssistance.ambiguousRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:publicAssistance.attachedRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:publicAssistance.eligibleAndObligatedRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:publicAssistance.profileCount,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:publicAssistance.sourceRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:publicAssistance.unmatchedRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:stateGrantRows,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+award-edition:unmatched,45581,45581,awardCoverage,State award edition metadata,sources,evidence
+billing-contacts:agency,434,434,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:billingOnly,434,434,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:date,434,434,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:key,434,434,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:label,434,434,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:licenses[],242,247,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:phone,434,434,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:registryLastUpdated,434,434,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:reportedOtherName,165,165,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:reportedOtherNameTypeCode,165,165,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:reportedTaxonomyCodes[],434,531,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:sourceUrl,434,434,billingContacts,contacts-{state}.json,people,decision_makers
+billing-contacts:state,434,434,billingContacts,contacts-{state}.json,people,decision_makers
+billing-link:corroborationUrl,3,3,billingLink,billing-links-{state}.json,claims,medicare
+billing-link:matchBasis,432,432,billingLink,billing-links-{state}.json,claims,medicare
+billing-link:npi,432,432,billingLink,billing-links-{state}.json,claims,medicare
+billing-link:sourceUrl,432,432,billingLink,billing-links-{state}.json,claims,medicare
+billing:context,4,6,evidence.billing,ProviderEvidence.billing,claims,medicare
+billing:format,9,19,evidence.billing,ProviderEvidence.billing,claims,medicare
+billing:label,10,25,evidence.billing,ProviderEvidence.billing,claims,medicare
+billing:reportingPeriod,10,25,evidence.billing,ProviderEvidence.billing,claims,medicare
+billing:source.date,10,25,evidence.billing,ProviderEvidence.billing,claims,medicare
+billing:source.label,10,25,evidence.billing,ProviderEvidence.billing,claims,medicare
+billing:source.url,10,25,evidence.billing,ProviderEvidence.billing,claims,medicare
+billing:value,10,25,evidence.billing,ProviderEvidence.billing,claims,medicare
+billingDenials:context,5,8,evidence.billingDenials,ProviderEvidence.billingDenials,claims,medicare
+billingDenials:denialPayer,3,5,evidence.billingDenials,ProviderEvidence.billingDenials,claims,medicare
+billingDenials:format,1,1,evidence.billingDenials,ProviderEvidence.billingDenials,claims,medicare
+billingDenials:label,5,13,evidence.billingDenials,ProviderEvidence.billingDenials,claims,medicare
+billingDenials:reportingPeriod,5,13,evidence.billingDenials,ProviderEvidence.billingDenials,claims,medicare
+billingDenials:source.date,5,13,evidence.billingDenials,ProviderEvidence.billingDenials,claims,medicare
+billingDenials:source.label,5,13,evidence.billingDenials,ProviderEvidence.billingDenials,claims,medicare
+billingDenials:source.url,5,13,evidence.billingDenials,ProviderEvidence.billingDenials,claims,medicare
+billingDenials:value,5,13,evidence.billingDenials,ProviderEvidence.billingDenials,claims,medicare
+brief-status:evidenceRegistryKey,1458,1458,briefMetadata,loadDepartmentBrief,sources,evidence
+document-roles:key,170,366,documents,loadDepartmentBrief.documents,people,decision_makers
+document-roles:scope,170,366,documents,loadDepartmentBrief.documents,people,decision_makers
+document-roles:source.date,170,366,documents,loadDepartmentBrief.documents,people,decision_makers
+document-roles:source.label,170,366,documents,loadDepartmentBrief.documents,people,decision_makers
+document-roles:source.url,170,366,documents,loadDepartmentBrief.documents,people,decision_makers
+document-roles:value,170,366,documents,loadDepartmentBrief.documents,people,decision_makers
+equipment:assetContext.allocations[].quantity,3,4,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.availableFundingAmount,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.availableFundingAsOf,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.availableFundingBasis,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.documentKind,5,7,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.fundingBasis,28,34,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.fundingStatus,28,37,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.intendedApparatus,5,5,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.noticeDeadline,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.noticeDeadlineAt,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.noticeId,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.noticeStatus,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.noticeStatusSourceUrl,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.noticeSubmissionChannel,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.noticeTimeZone,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.officialStatusCheckedOn,1,1,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.packageAmount,29,37,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.plannedProjectEndsOn,1,2,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.plannedProjectStartsOn,1,2,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.procurementMethod,26,35,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.projectContact,4,6,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.projectId,31,43,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.reason,11,11,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.restrictionDisposition,6,6,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.restrictionsBasis,6,6,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.restrictionsCheckedOn,6,6,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.restrictionsSourceUrl,6,6,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.capitalProject.scopeId,16,21,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.quantityBasis,48,75,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.scope,48,75,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:assetContext.serviceTerm,5,6,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:maintainedBy,3,3,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:source.excerpt,2,3,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+equipment:supplier,38,51,evidence.equipment,ProviderEvidence.equipment,equipment,equipment
+evidence-identity:combinedServices,42,42,evidenceMetadata,ProviderEvidence metadata,sources,evidence
+evidence-identity:identitySources[].date,51,58,evidenceMetadata,ProviderEvidence metadata,sources,evidence
+evidence-identity:identitySources[].label,51,58,evidenceMetadata,ProviderEvidence metadata,sources,evidence
+evidence-identity:identitySources[].url,51,58,evidenceMetadata,ProviderEvidence metadata,sources,evidence
+evidence-identity:publicAwardRecipients[],6,13,evidenceMetadata,ProviderEvidence metadata,sources,evidence
+evidence-identity:registryKey,32411,32411,evidenceMetadata,ProviderEvidence metadata,sources,evidence
+evidence-identity:registryName,32411,32411,evidenceMetadata,ProviderEvidence metadata,sources,evidence
+evidence-identity:reportedNames[],687,739,evidenceMetadata,ProviderEvidence metadata,sources,evidence
+fact-claims:kind,5860,9943,facts,loadDepartmentBrief.facts,claims,medicare
+fact-claims:label,5860,9943,facts,loadDepartmentBrief.facts,claims,medicare
+fact-claims:note,5860,9919,facts,loadDepartmentBrief.facts,claims,medicare
+fact-claims:source,5860,9943,facts,loadDepartmentBrief.facts,claims,medicare
+fact-claims:value,5860,9943,facts,loadDepartmentBrief.facts,claims,medicare
+fact-equipment:kind,63,102,facts,loadDepartmentBrief.facts,equipment,equipment
+fact-equipment:label,63,102,facts,loadDepartmentBrief.facts,equipment,equipment
+fact-equipment:note,59,92,facts,loadDepartmentBrief.facts,equipment,equipment
+fact-equipment:source,63,102,facts,loadDepartmentBrief.facts,equipment,equipment
+fact-equipment:value,63,102,facts,loadDepartmentBrief.facts,equipment,equipment
+fact-funding:kind,8639,18053,facts,loadDepartmentBrief.facts,grants,purchasing
+fact-funding:label,8639,18053,facts,loadDepartmentBrief.facts,grants,purchasing
+fact-funding:note,8639,18053,facts,loadDepartmentBrief.facts,grants,purchasing
+fact-funding:source,8639,18053,facts,loadDepartmentBrief.facts,grants,purchasing
+fact-funding:value,8639,18053,facts,loadDepartmentBrief.facts,grants,purchasing
+fact-identity:kind,45581,45581,facts,loadDepartmentBrief.facts,overview,overview
+fact-identity:label,45581,45581,facts,loadDepartmentBrief.facts,overview,overview
+fact-identity:note,45581,45581,facts,loadDepartmentBrief.facts,overview,overview
+fact-identity:source,45581,45581,facts,loadDepartmentBrief.facts,overview,overview
+fact-identity:value,45581,45581,facts,loadDepartmentBrief.facts,overview,overview
+fact-license:kind,1776,2083,facts,loadDepartmentBrief.facts,overview,overview
+fact-license:label,1776,2083,facts,loadDepartmentBrief.facts,overview,overview
+fact-license:note,1776,2083,facts,loadDepartmentBrief.facts,overview,overview
+fact-license:source,1776,2083,facts,loadDepartmentBrief.facts,overview,overview
+fact-license:value,1776,2083,facts,loadDepartmentBrief.facts,overview,overview
+fact-operations:kind,30404,246213,facts,loadDepartmentBrief.facts,operations,operations
+fact-operations:label,30404,246213,facts,loadDepartmentBrief.facts,operations,operations
+fact-operations:note,30403,246181,facts,loadDepartmentBrief.facts,operations,operations
+fact-operations:source,30404,246213,facts,loadDepartmentBrief.facts,operations,operations
+fact-operations:value,30404,246213,facts,loadDepartmentBrief.facts,operations,operations
+fact-people:kind,36411,38292,facts,loadDepartmentBrief.facts,people,decision_makers
+fact-people:label,36411,38292,facts,loadDepartmentBrief.facts,people,decision_makers
+fact-people:note,36411,38286,facts,loadDepartmentBrief.facts,people,decision_makers
+fact-people:source,36411,38292,facts,loadDepartmentBrief.facts,people,decision_makers
+fact-people:value,36411,38292,facts,loadDepartmentBrief.facts,people,decision_makers
+fact-procurement:kind,37,242,facts,loadDepartmentBrief.facts,equipment,purchasing
+fact-procurement:label,37,242,facts,loadDepartmentBrief.facts,equipment,purchasing
+fact-procurement:note,18,21,facts,loadDepartmentBrief.facts,equipment,purchasing
+fact-procurement:source,37,242,facts,loadDepartmentBrief.facts,equipment,purchasing
+fact-procurement:value,37,242,facts,loadDepartmentBrief.facts,equipment,purchasing
+fact-quality:kind,17,72,facts,loadDepartmentBrief.facts,quality,operations
+fact-quality:label,17,72,facts,loadDepartmentBrief.facts,quality,operations
+fact-quality:note,17,61,facts,loadDepartmentBrief.facts,quality,operations
+fact-quality:source,17,72,facts,loadDepartmentBrief.facts,quality,operations
+fact-quality:value,17,72,facts,loadDepartmentBrief.facts,quality,operations
+fact-service:kind,30156,54477,facts,loadDepartmentBrief.facts,operations,operations
+fact-service:label,30156,54477,facts,loadDepartmentBrief.facts,operations,operations
+fact-service:note,432,432,facts,loadDepartmentBrief.facts,operations,operations
+fact-service:source,30156,54477,facts,loadDepartmentBrief.facts,operations,operations
+fact-service:value,30156,54477,facts,loadDepartmentBrief.facts,operations,operations
+fact-staff:kind,26892,26892,facts,loadDepartmentBrief.facts,operations,operations
+fact-staff:label,26892,26892,facts,loadDepartmentBrief.facts,operations,operations
+fact-staff:note,26892,26892,facts,loadDepartmentBrief.facts,operations,operations
+fact-staff:source,26892,26892,facts,loadDepartmentBrief.facts,operations,operations
+fact-staff:value,26892,26892,facts,loadDepartmentBrief.facts,operations,operations
+fact-stations:kind,32813,33154,facts,loadDepartmentBrief.facts,stations,operations
+fact-stations:label,32813,33154,facts,loadDepartmentBrief.facts,stations,operations
+fact-stations:note,32813,33154,facts,loadDepartmentBrief.facts,stations,operations
+fact-stations:source,32813,33154,facts,loadDepartmentBrief.facts,stations,operations
+fact-stations:value,32813,33154,facts,loadDepartmentBrief.facts,stations,operations
+funding:amountBasis,8601,17993,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:awardCycle,8066,16771,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:basis,8639,18053,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:documentId,8066,16771,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:equipmentSource.field,1227,2300,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:equipmentSource.recordId,1227,2300,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:equipmentSource.role,1227,2300,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:equipmentSource.text,1227,2300,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:evidenceId,8066,16771,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:evidenceType,7987,16614,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.accountObligation,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.accountOutlay,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.awardingAgency,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.awardingOffice,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.awardingSubAgency,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.baseAllOptions,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.baseExercisedOptions,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.competition,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.contractType,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.dateSigned,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.description,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.fundingAgency,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.fundingOffice,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.fundingSubAgency,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.lastModified,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.naics,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.naicsDescription,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.numberOfOffers,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.parentRecipientName,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.parentRecipientUei,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.performanceCity,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.performanceCounty,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.performanceCountyFips,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.performanceEnd,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.performanceStart,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.performanceState,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.pricingType,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.psc,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.pscDescription,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.recipientCity,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.recipientCounty,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.recipientCountyFips,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.recipientId,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.recipientName,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.recipientState,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.recipientUei,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.setAside,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.solicitationId,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.subawardCount,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.fields.totalObligation,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.id,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.observedOn,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.payloadSha256,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.relationship,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.retainedSourceId,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalAwardDetail.sourceUrl,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.archive.artifactId,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.archive.fiscalYear,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.archive.member,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.archive.publishedOn,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.archive.sha256,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.archive.sourceRows,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.archive.url,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.archive.workflowRun,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.awardNumber,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.femaSourceUrl,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.recipient,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.recipientCountyFips[],5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].awardId,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].femaSourceUrl,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].nativeObservationKey,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].performanceCountyFips,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].performanceState,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].recipientCountyFips,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].recipientState,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].sourceId,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].sourceRow,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.action_date,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.action_date_fiscal_year,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.action_type_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.action_type_description,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.assistance_award_unique_key,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.assistance_transaction_unique_key,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.award_id_fain,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.awarding_agency_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.awarding_agency_name,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.awarding_sub_agency_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.awarding_sub_agency_name,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.cfda_number,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.cfda_title,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.federal_action_obligation,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.funding_agency_name,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.funding_sub_agency_name,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.last_modified_date,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.modification_number,4,5,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.non_federal_funding_amount,4,5,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.period_of_performance_current_end_date,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.period_of_performance_start_date,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.primary_place_of_performance_city_name,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.primary_place_of_performance_country_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.primary_place_of_performance_county_name,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.prime_award_base_transaction_description,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.prime_award_transaction_place_of_performance_county_fips_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.prime_award_transaction_place_of_performance_state_fips_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.prime_award_transaction_recipient_county_fips_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.prime_award_transaction_recipient_state_fips_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.recipient_city_name,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.recipient_country_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.recipient_county_name,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.recipient_name,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.recipient_state_code,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.recipient_uei,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.total_non_federal_funding_amount,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.total_obligated_amount,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.total_outlayed_amount_for_overall_award,4,4,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.rows[].values.transaction_description,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantArchive.state,5,6,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.accountObligation,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.accountOutlay,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.assistanceListing,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.awardNumber,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.description,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.endDate,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.femaSourceUrl,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.id,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.lastModifiedDate,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.nonFederalFunding,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.obligation,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.observedOn,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.outlay,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.parentRecipient,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.parentUei,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.payloadSha256,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.performanceCountyFips,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.performanceState,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.recipient,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.recipientCountyFips,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.recipientDuns,1,1,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.recipientUei,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.sourceUrl,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.startDate,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.state,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:federalGrantDetail.totalFunding,1,2,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:fiscalYear,8312,16947,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:fundingStatus,8066,16771,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:identityReview.evidenceUrls[],92,394,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:identityReview.method,92,159,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:identityReview.providerKey,92,159,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:identityReview.providerName,92,159,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:identityReview.recordId,92,159,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:identityReview.reviewedOn,92,159,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:localMatch,20,21,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:matchText,91,157,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:observedOn,8066,16771,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:previousReports[].amount,5,7,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:previousReports[].localMatch,3,4,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:previousReports[].note,5,7,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:previousReports[].projectTotal,3,4,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:previousReports[].source.date,5,7,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:previousReports[].source.label,5,7,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:previousReports[].source.url,5,7,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:projectCloseoutStatus,433,920,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:projectTotal,23,24,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:purchasingVehicle,9,15,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:reportedCounty,1145,2152,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:rowId,8601,17993,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:source.date,8639,18053,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:source.excerpt,8067,16773,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:source.label,8639,18053,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:source.url,8639,18053,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:stateAward,55,78,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+funding:transactionId,448,941,evidence.funding,ProviderEvidence.funding / awards-{state}.json,grants,purchasing
+medicaid:claimLines,4497,23831,medicaidRows,data/medicaid/{prefix}.json,claims,medicare
+medicaid:npi,4497,23831,medicaidRows,data/medicaid/{prefix}.json,claims,medicare
+medicaid:paidCents,4497,23831,medicaidRows,data/medicaid/{prefix}.json,claims,medicare
+medicaid:sourceUrl,4497,23831,medicaidRows,data/medicaid/{prefix}.json,claims,medicare
+medicaid:year,4497,23831,medicaidRows,data/medicaid/{prefix}.json,claims,medicare
+medical-oversight:corroboration[].date,1107,1164,evidence.medicalOversight,ProviderEvidence.medicalOversight,people,decision_makers
+medical-oversight:corroboration[].label,1107,1164,evidence.medicalOversight,ProviderEvidence.medicalOversight,people,decision_makers
+medical-oversight:corroboration[].url,1107,1164,evidence.medicalOversight,ProviderEvidence.medicalOversight,people,decision_makers
+medical-oversight:observedOn,1229,1236,evidence.medicalOversight,ProviderEvidence.medicalOversight,people,decision_makers
+medical-oversight:person.license,1229,1236,evidence.medicalOversight,ProviderEvidence.medicalOversight,people,decision_makers
+medical-oversight:person.npi,1096,1097,evidence.medicalOversight,ProviderEvidence.medicalOversight,people,decision_makers
+medical-oversight:source.date,1229,1236,evidence.medicalOversight,ProviderEvidence.medicalOversight,people,decision_makers
+medical-oversight:source.label,1229,1236,evidence.medicalOversight,ProviderEvidence.medicalOversight,people,decision_makers
+medical-oversight:source.url,1229,1236,evidence.medicalOversight,ProviderEvidence.medicalOversight,people,decision_makers
+medicare:datasetVersion,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:denialRateAvailable,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:endUserValidationRequired,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:npi,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:operatingRelationshipEstablished,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:queryUrl,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:reportingYear,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:retrievedAt,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].averageAllowedAmount,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].averageMedicarePayment,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].averageSubmittedCharge,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].beneficiaries,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].beneficiaryDayServices,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].city,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].description,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].hcpcs,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].npi,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].organizationName,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].placeOfService,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].providerType,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].rowKey,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].services,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:rows[].state,5449,18484,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:schemaVersion,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:sourceUrl,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:status,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+medicare:totalClaimCountAvailable,5449,5449,medicare,medicare-2024-{digit}.json,claims,medicare
+neris-native-metrics:context,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:label,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.decodedSha256,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.directorySha256,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.firstCallEpochMs,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.firstCallReported,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.jurisdiction,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.kind,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.lastCallEpochMs,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.lastCallReported,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.nativeKey,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.reportRows,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.retrievedAt,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.sha256,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.shard,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.sourceModifiedAt,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:nativeOperationalSource.sourceUrl,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:reportingPeriod,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:source.date,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:source.label,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:source.url,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+neris-native-metrics:value,18988,18992,nerisActivity,NERIS public incident release,operations,operations
+nfirs-native-metrics:context,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:label,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:nativeOperationalSource.jurisdiction,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:nativeOperationalSource.kind,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:nativeOperationalSource.nativeKey,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:nativeOperationalSource.primaryReports,18711,18711,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:nativeOperationalSource.reportingYear,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:nativeOperationalSource.rescueEmsReports,18711,18711,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:nativeOperationalSource.shard,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:reportingPeriod,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:source.date,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:source.label,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:source.url,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+nfirs-native-metrics:value,18711,37422,publicActivity,NFIRS 2024 source shard,operations,operations
+offices:address,1,1,evidence.offices,ProviderEvidence.offices,overview,overview
+offices:name,1,1,evidence.offices,ProviderEvidence.offices,overview,overview
+offices:source.date,1,1,evidence.offices,ProviderEvidence.offices,overview,overview
+offices:source.label,1,1,evidence.offices,ProviderEvidence.offices,overview,overview
+offices:source.url,1,1,evidence.offices,ProviderEvidence.offices,overview,overview
+operating-contacts:agency,35537,36674,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:billingOnly,35537,36674,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:date,35537,36674,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:emergencyManagement,16299,16299,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:fax,18355,18355,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:key,35537,36674,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:label,35537,36674,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:licenses[],5702,5921,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:mailing,26889,26889,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:organization,26889,26889,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:phone,35531,36668,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:registryLastUpdated,9747,9785,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:reportedOtherName,2640,2643,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:reportedOtherNameTypeCode,2640,2643,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:reportedTaxonomyCodes[],9747,11345,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:sourceUrl,35537,36674,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:state,35537,36674,contacts,contacts-{state}.json,people,decision_makers
+operating-contacts:website,8675,8675,contacts,contacts-{state}.json,people,decision_makers
+operations:comparison,1,3,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:context,30403,246181,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:format,1,1,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.decodedSha256,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.directorySha256,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.firstCallEpochMs,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.firstCallReported,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.jurisdiction,24835,56414,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.kind,24835,56414,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.lastCallEpochMs,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.lastCallReported,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.nativeKey,24835,56414,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.primaryReports,18711,18711,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.reportRows,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.reportingYear,18711,37422,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.rescueEmsReports,18711,18711,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.retrievedAt,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.sha256,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.shard,24835,56414,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.sourceModifiedAt,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:nativeOperationalSource.sourceUrl,18988,18992,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:source.date,30404,246213,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:source.label,30404,246213,evidence.operations,ProviderEvidence.operations,operations,operations
+operations:source.url,30404,246213,evidence.operations,ProviderEvidence.operations,operations,operations
+payerMix:context,10,66,evidence.payerMix,ProviderEvidence.payerMix,claims,medicare
+payerMix:format,10,66,evidence.payerMix,ProviderEvidence.payerMix,claims,medicare
+payerMix:label,10,66,evidence.payerMix,ProviderEvidence.payerMix,claims,medicare
+payerMix:reportingPeriod,9,63,evidence.payerMix,ProviderEvidence.payerMix,claims,medicare
+payerMix:source.date,10,66,evidence.payerMix,ProviderEvidence.payerMix,claims,medicare
+payerMix:source.label,10,66,evidence.payerMix,ProviderEvidence.payerMix,claims,medicare
+payerMix:source.url,10,66,evidence.payerMix,ProviderEvidence.payerMix,claims,medicare
+payerMix:value,10,66,evidence.payerMix,ProviderEvidence.payerMix,claims,medicare
+payment-identity:hasRetainedYears,10181,10219,paymentIdentityRows,data/medicaid/{prefix}.json,claims,medicare
+payment-identity:npi,10181,10219,paymentIdentityRows,data/medicaid/{prefix}.json,claims,medicare
+people:authority,5,28,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+people:corroborationUrl,1,1,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+people:email,5,10,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+people:endUserValidationRequired,5,28,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+people:name,11,43,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+people:phone,12,24,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+people:role,14,56,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+people:source.date,14,56,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+people:source.label,14,56,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+people:source.url,14,56,evidence.contacts,ProviderEvidence.contacts,people,decision_makers
+physician-annual:dataset,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:kind,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:nativeRecordId,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:npi,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:publicationDate,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:relationship,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:reportingPeriod,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:reportingYear,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:roleIds[],882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:sourceAcquisition,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:sourceId,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:sourceRow,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:sourceSha256,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:sourceUrl,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Rndrng_NPI,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Rndrng_Prvdr_City,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Rndrng_Prvdr_First_Name,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Rndrng_Prvdr_Last_Org_Name,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Rndrng_Prvdr_State_Abrvtn,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Rndrng_Prvdr_Type,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Tot_Benes,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Tot_HCPCS_Cds,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Tot_Mdcr_Alowd_Amt,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Tot_Mdcr_Pymt_Amt,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Tot_Mdcr_Stdzd_Amt,20,20,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Tot_Sbmtd_Chrg,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-annual:values.Tot_Srvcs,882,883,physicianRows.annual,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-measures:dataset,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:kind,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:npi,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:relationship,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:reportingYear,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:roleIds[],60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:sourceId,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:sourceRow,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:sourceSha256,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:sourceUrl,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:values.Ind_PAC_ID,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:values.attestation_value,53,610,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:values.collection_type,60,609,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:values.measure_cd,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:values.measure_title,60,1219,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:values.patient_count,60,609,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:values.prf_rate,60,609,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-measures:values.star_value,53,384,physicianRows.measures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-procedures:dataset,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:kind,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:nativeRecordId,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:npi,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:publicationDate,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:relationship,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:reportingPeriod,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:reportingYear,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:roleIds[],869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:sourceAcquisition,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:sourceId,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:sourceRow,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:sourceSha256,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:sourceUrl,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Avg_Mdcr_Alowd_Amt,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Avg_Mdcr_Pymt_Amt,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Avg_Mdcr_Stdzd_Amt,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Avg_Sbmtd_Chrg,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.HCPCS_Cd,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.HCPCS_Desc,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Place_Of_Srvc,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Rndrng_NPI,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Rndrng_Prvdr_City,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Rndrng_Prvdr_First_Name,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Rndrng_Prvdr_Last_Org_Name,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Rndrng_Prvdr_State_Abrvtn,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Rndrng_Prvdr_Type,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Tot_Bene_Day_Srvcs,20,55,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Tot_Benes,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-procedures:values.Tot_Srvcs,869,5098,physicianRows.procedures,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json + providerReviewedPhysicianCmsApi.json,claims,medicare
+physician-scores:dataset,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:kind,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:npi,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:relationship,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:reportingYear,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:roleIds[],227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:sourceId,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:sourceRow,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:sourceSha256,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:sourceUrl,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:values.Org_PAC_ID,226,276,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:values.Quality_category_score,208,247,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:values.final_MIPS_score,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+physician-scores:values.source,227,277,physicianRows.scores,providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json,quality,operations
+procurement:endsOn,1,1,evidence.procurement,ProviderEvidence.procurement,equipment,purchasing
+procurement:evidenceId,18,21,evidence.procurement,ProviderEvidence.procurement,equipment,purchasing
+procurement:retrievedOn,18,21,evidence.procurement,ProviderEvidence.procurement,equipment,purchasing
+procurement:source.excerpt,2,2,evidence.procurement,ProviderEvidence.procurement,equipment,purchasing
+procurement:startsOn,1,1,evidence.procurement,ProviderEvidence.procurement,equipment,purchasing
+procurement:transactionId,18,21,evidence.procurement,ProviderEvidence.procurement,equipment,purchasing
+public-assistance-edition:ambiguousRows,45581,45581,publicAssistanceCoverage,State award edition metadata,sources,evidence
+public-assistance-edition:attachedRows,45581,45581,publicAssistanceCoverage,State award edition metadata,sources,evidence
+public-assistance-edition:eligibleAndObligatedRows,45581,45581,publicAssistanceCoverage,State award edition metadata,sources,evidence
+public-assistance-edition:profileCount,45581,45581,publicAssistanceCoverage,State award edition metadata,sources,evidence
+public-assistance-edition:sourceRows,45581,45581,publicAssistanceCoverage,State award edition metadata,sources,evidence
+public-assistance-edition:unmatchedRows,45581,45581,publicAssistanceCoverage,State award edition metadata,sources,evidence
+quality:clinicalObservation.measureId,15,45,evidence.quality,ProviderEvidence.quality,quality,operations
+quality:reportedComparison,1,1,evidence.quality,ProviderEvidence.quality,quality,operations
+quality:source.excerpt,1,1,evidence.quality,ProviderEvidence.quality,quality,operations
+quality:value,17,72,evidence.quality,ProviderEvidence.quality,quality,operations
+registry-records:address,44793,69364,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:addressSource.label,4,4,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:addressSource.url,4,4,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:city,45581,70556,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:coordinates.latitude,38928,54768,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:coordinates.longitude,38928,54768,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:county,41242,64865,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:countyBasis,18,18,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:countyFips,41242,64865,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:directionsUrl,23398,24199,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identifier,45581,70556,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.address,35149,58179,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.city,44567,69145,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.countyAssignmentBasis,35540,36677,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.countyFips,26959,27078,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.countyName,332,332,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.deactivatedAt,14,14,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.headquartersState,637,637,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.identifier,44567,69145,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.identifierKind,1795,1796,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.licenseExpiresAt,637,637,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.licenseIssuedAt,637,637,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.licenseStatus,305,305,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.name,44567,69145,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.postalCode,36051,37314,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.retrievedAt,44567,69145,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.serviceLevel,1643,1644,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.sourceAuthority,31950,32468,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.sourceCounty,26892,26892,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.sourceDate,44567,69145,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.sourceName,44567,69145,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.sourceUrl,44567,69145,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:identity.stateCode,44567,69145,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:kind,45581,70556,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:locationLabel,44423,68964,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:locationNote,18,18,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:mappedAddress,23398,24199,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:name,45581,70556,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:recordedAddress,36191,59589,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:registryFields[].label,36742,81420,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:registryFields[].value,36742,81420,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:registryKey,45371,70346,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:reportedStationCount,28009,28350,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:source.date,45581,70556,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:source.name,45581,70556,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:source.url,45581,70556,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:state,45581,70556,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:stateCode,45581,70556,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:stationCountSource,31446,31813,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:withholdGeography,35752,36889,records,loadPublicProviderProfile; source registries,overview,overview
+registry-records:zip,44819,69397,records,loadPublicProviderProfile; source registries,overview,overview
+retained-awards:amount,8602,17994,awards,Canonical state awards shard,grants,purchasing
+retained-awards:amountBasis,8601,17993,awards,Canonical state awards shard,grants,purchasing
+retained-awards:awardCode,8021,16693,awards,Canonical state awards shard,grants,purchasing
+retained-awards:awardCycle,8066,16771,awards,Canonical state awards shard,grants,purchasing
+retained-awards:awardedOn,715,1222,awards,Canonical state awards shard,grants,purchasing
+retained-awards:basis,8602,17994,awards,Canonical state awards shard,grants,purchasing
+retained-awards:documentId,8066,16771,awards,Canonical state awards shard,grants,purchasing
+retained-awards:equipmentSource.field,1227,2300,awards,Canonical state awards shard,grants,purchasing
+retained-awards:equipmentSource.recordId,1227,2300,awards,Canonical state awards shard,grants,purchasing
+retained-awards:equipmentSource.role,1227,2300,awards,Canonical state awards shard,grants,purchasing
+retained-awards:equipmentSource.text,1227,2300,awards,Canonical state awards shard,grants,purchasing
+retained-awards:evidenceId,8066,16771,awards,Canonical state awards shard,grants,purchasing
+retained-awards:evidenceType,7987,16614,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.accountObligation,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.accountOutlay,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.awardingAgency,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.awardingOffice,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.awardingSubAgency,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.baseAllOptions,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.baseExercisedOptions,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.competition,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.contractType,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.dateSigned,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.description,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.fundingAgency,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.fundingOffice,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.fundingSubAgency,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.lastModified,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.naics,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.naicsDescription,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.numberOfOffers,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.parentRecipientName,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.parentRecipientUei,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.performanceCity,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.performanceCounty,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.performanceCountyFips,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.performanceEnd,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.performanceStart,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.performanceState,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.pricingType,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.psc,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.pscDescription,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.recipientCity,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.recipientCounty,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.recipientCountyFips,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.recipientId,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.recipientName,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.recipientState,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.recipientUei,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.setAside,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.solicitationId,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.subawardCount,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.fields.totalObligation,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.id,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.observedOn,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.payloadSha256,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.relationship,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.retainedSourceId,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalAwardDetail.sourceUrl,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.archive.artifactId,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.archive.fiscalYear,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.archive.member,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.archive.publishedOn,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.archive.sha256,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.archive.sourceRows,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.archive.url,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.archive.workflowRun,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.awardNumber,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.femaSourceUrl,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.recipient,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.recipientCountyFips[],5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].awardId,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].femaSourceUrl,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].nativeObservationKey,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].performanceCountyFips,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].performanceState,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].recipientCountyFips,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].recipientState,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].sourceId,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].sourceRow,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.action_date,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.action_date_fiscal_year,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.action_type_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.action_type_description,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.assistance_award_unique_key,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.assistance_transaction_unique_key,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.award_id_fain,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.awarding_agency_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.awarding_agency_name,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.awarding_sub_agency_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.awarding_sub_agency_name,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.cfda_number,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.cfda_title,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.federal_action_obligation,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.funding_agency_name,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.funding_sub_agency_name,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.last_modified_date,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.modification_number,4,5,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.non_federal_funding_amount,4,5,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.period_of_performance_current_end_date,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.period_of_performance_start_date,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.primary_place_of_performance_city_name,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.primary_place_of_performance_country_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.primary_place_of_performance_county_name,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.prime_award_base_transaction_description,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.prime_award_transaction_place_of_performance_county_fips_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.prime_award_transaction_place_of_performance_state_fips_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.prime_award_transaction_recipient_county_fips_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.prime_award_transaction_recipient_state_fips_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.recipient_city_name,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.recipient_country_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.recipient_county_name,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.recipient_name,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.recipient_state_code,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.recipient_uei,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.total_non_federal_funding_amount,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.total_obligated_amount,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.total_outlayed_amount_for_overall_award,4,4,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.rows[].values.transaction_description,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantArchive.state,5,6,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.accountObligation,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.accountOutlay,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.assistanceListing,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.awardNumber,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.description,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.endDate,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.femaSourceUrl,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.id,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.lastModifiedDate,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.nonFederalFunding,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.obligation,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.observedOn,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.outlay,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.parentRecipient,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.parentUei,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.payloadSha256,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.performanceCountyFips,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.performanceState,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.recipient,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.recipientCountyFips,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.recipientDuns,1,1,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.recipientUei,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.sourceUrl,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.startDate,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.state,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:federalGrantDetail.totalFunding,1,2,awards,Canonical state awards shard,grants,purchasing
+retained-awards:fiscalYear,8290,16916,awards,Canonical state awards shard,grants,purchasing
+retained-awards:fundingStatus,8066,16771,awards,Canonical state awards shard,grants,purchasing
+retained-awards:identityReview.evidenceUrls[],92,394,awards,Canonical state awards shard,grants,purchasing
+retained-awards:identityReview.method,92,159,awards,Canonical state awards shard,grants,purchasing
+retained-awards:identityReview.providerKey,92,159,awards,Canonical state awards shard,grants,purchasing
+retained-awards:identityReview.providerName,92,159,awards,Canonical state awards shard,grants,purchasing
+retained-awards:identityReview.recordId,92,159,awards,Canonical state awards shard,grants,purchasing
+retained-awards:identityReview.reviewedOn,92,159,awards,Canonical state awards shard,grants,purchasing
+retained-awards:localMatch,20,21,awards,Canonical state awards shard,grants,purchasing
+retained-awards:matchText,91,157,awards,Canonical state awards shard,grants,purchasing
+retained-awards:observedOn,8066,16771,awards,Canonical state awards shard,grants,purchasing
+retained-awards:previousReports[].amount,4,5,awards,Canonical state awards shard,grants,purchasing
+retained-awards:previousReports[].localMatch,3,4,awards,Canonical state awards shard,grants,purchasing
+retained-awards:previousReports[].note,4,5,awards,Canonical state awards shard,grants,purchasing
+retained-awards:previousReports[].projectTotal,3,4,awards,Canonical state awards shard,grants,purchasing
+retained-awards:previousReports[].source.date,4,5,awards,Canonical state awards shard,grants,purchasing
+retained-awards:previousReports[].source.label,4,5,awards,Canonical state awards shard,grants,purchasing
+retained-awards:previousReports[].source.url,4,5,awards,Canonical state awards shard,grants,purchasing
+retained-awards:projectCloseoutStatus,433,920,awards,Canonical state awards shard,grants,purchasing
+retained-awards:projectTotal,23,24,awards,Canonical state awards shard,grants,purchasing
+retained-awards:recipient,8601,17993,awards,Canonical state awards shard,grants,purchasing
+retained-awards:reportedCounty,1145,2152,awards,Canonical state awards shard,grants,purchasing
+retained-awards:rowId,8601,17993,awards,Canonical state awards shard,grants,purchasing
+retained-awards:source.date,8602,17994,awards,Canonical state awards shard,grants,purchasing
+retained-awards:source.excerpt,8066,16771,awards,Canonical state awards shard,grants,purchasing
+retained-awards:source.label,8602,17994,awards,Canonical state awards shard,grants,purchasing
+retained-awards:source.url,8602,17994,awards,Canonical state awards shard,grants,purchasing
+retained-awards:stateAward,55,78,awards,Canonical state awards shard,grants,purchasing
+retained-awards:status,8602,17994,awards,Canonical state awards shard,grants,purchasing
+retained-awards:title,8602,17994,awards,Canonical state awards shard,grants,purchasing
+retained-awards:transactionId,433,920,awards,Canonical state awards shard,grants,purchasing
+service-areas:city,5,5,evidence.serviceAreas,ProviderEvidence.serviceAreas,operations,operations
+service-areas:countyFips,5,5,evidence.serviceAreas,ProviderEvidence.serviceAreas,operations,operations
+service-areas:source.date,5,5,evidence.serviceAreas,ProviderEvidence.serviceAreas,operations,operations
+service-areas:source.label,5,5,evidence.serviceAreas,ProviderEvidence.serviceAreas,operations,operations
+service-areas:source.url,5,5,evidence.serviceAreas,ProviderEvidence.serviceAreas,operations,operations
+service-capabilities:label,19742,42633,evidence.serviceCapabilities,ProviderEvidence.serviceCapabilities,operations,operations
+service-capabilities:source.date,19742,42633,evidence.serviceCapabilities,ProviderEvidence.serviceCapabilities,operations,operations
+service-capabilities:source.label,19742,42633,evidence.serviceCapabilities,ProviderEvidence.serviceCapabilities,operations,operations
+service-capabilities:source.url,19742,42633,evidence.serviceCapabilities,ProviderEvidence.serviceCapabilities,operations,operations
+service-capabilities:url,10632,10636,evidence.serviceCapabilities,ProviderEvidence.serviceCapabilities,operations,operations
+service-capabilities:value,19742,42633,evidence.serviceCapabilities,ProviderEvidence.serviceCapabilities,operations,operations
+staffing:label,26892,80676,staffing,USFA registry operations,operations,operations
+staffing:value,26892,80676,staffing,USFA registry operations,operations,operations
+state-ems-edition:attached,45581,45581,stateEmsCoverage,State award edition metadata,sources,evidence
+state-ems-edition:duplicates,45581,45581,stateEmsCoverage,State award edition metadata,sources,evidence
+state-ems-edition:reviewCandidates,45581,45581,stateEmsCoverage,State award edition metadata,sources,evidence
+state-ems-edition:rows,45581,45581,stateEmsCoverage,State award edition metadata,sources,evidence
+stationDirectories:source.date,8,8,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:source.label,8,8,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:source.url,8,8,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].activity.emsCalls,1,8,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].activity.period,1,8,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].activity.primaryCalls,1,8,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].activity.responses,1,8,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].address,8,45,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].apparatus,4,23,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].category,8,45,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].contact.phone,3,12,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].contact.role,3,12,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].contact.source.date,3,12,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].contact.source.label,3,12,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].contact.source.url,3,12,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].name,8,45,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:stations[].number,8,45,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:visitContact.email,1,1,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:visitContact.phone,4,4,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:visitContact.role,4,4,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:visitContact.source.date,4,4,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:visitContact.source.label,4,4,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectories:visitContact.source.url,4,4,evidence.stationDirectories,ProviderEvidence.stationDirectories,stations,operations
+stationDirectory:source.date,9,9,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:source.label,9,9,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:source.url,9,9,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].activity.emsCalls,1,8,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].activity.period,1,8,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].activity.primaryCalls,1,8,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].activity.responses,1,8,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].address,9,50,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].apparatus,4,23,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].category,9,50,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].contact.phone,3,12,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].contact.role,3,12,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].contact.source.date,3,12,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].contact.source.label,3,12,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].contact.source.url,3,12,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].name,9,50,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:stations[].number,9,50,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:visitContact.email,1,1,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:visitContact.phone,4,4,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:visitContact.role,4,4,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:visitContact.source.date,4,4,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:visitContact.source.label,4,4,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations
+stationDirectory:visitContact.source.url,4,4,evidence.stationDirectory,ProviderEvidence.stationDirectory,stations,operations

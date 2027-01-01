@@ -1,3 +1,4 @@
+import { evidenceRequests, rosterReview } from '../services/retainedTrace';
 import { WeeklyVisits } from './WeeklyVisits';
 import { tasksFor } from '../services/weeklyVisits';
 import { CheckHistory, useChecks } from './PublicChecks';
@@ -19,11 +20,13 @@ function Citation({ source }: { source: NonNullable<VisitPlan['context']>['sourc
 export function ProviderVisit({ plan, partial }: { plan: VisitPlan; partial: boolean }) {
   const [copy, setCopy] = useState<'idle' | 'done' | 'manual'>('idle');
   const history = useChecks(plan.route, plan.name);
+  const hold = rosterReview(plan.route);
   const tasks = tasksFor(plan.route, plan.name);
   const text = () =>
     [
       partial ? 'Partial record. Some sources could not be loaded.' : '',
       visitPlanText(plan),
+      hold && !tasks.some(t => t.question === hold.question) ? hold.question : '',
       ...tasks.map((t) => 'Verify · ' + t.label + ' · ' + t.question),
       visitDecisionText(plan, history.rows),
     ]
@@ -81,6 +84,21 @@ export function ProviderVisit({ plan, partial }: { plan: VisitPlan; partial: boo
           </p>
         )}
       </div>
+      {hold && <aside className="visit-tasks" aria-label="Ohio appointment review">
+        <strong>Medical direction pending verification</strong>
+        <p>OhioHealth roster · December 2, 2026 · County FIPS {hold.pair.county}. Keep both records separate.</p>
+        {!tasks.some(t => t.question === hold.question) && <p>{hold.question}</p>}
+        <a href="https://ohiohealthems.com/medical-command/medical-direction" target="_blank" rel="noreferrer">Review the roster</a>
+      </aside>}
+      <details className="visit-tasks">
+        <summary>Questions for missing records</summary>
+        <p>Choose a topic and check what the agency has already documented.</p>
+        {Array.from(new Set(evidenceRequests.map(([topic]) => topic))).map(topic =>
+          <details key={topic}><summary>{topic}</summary>
+            <ul>{evidenceRequests.filter(([label]) => label === topic).map(([, key, question]) =>
+              <li key={key}>{question}</li>)}</ul>
+          </details>)}
+      </details>
       {tasks.length > 0 && (
         <div className="visit-tasks" data-testid="visit-tasks">
           <strong>Questions to verify</strong>

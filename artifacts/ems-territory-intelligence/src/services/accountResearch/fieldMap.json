@@ -32,6 +32,18 @@
     "crm.json": [],
     "notes.json": [],
     "studies.json": [],
-    "followUp.json": []
+    "followUp.json": [],
+    "retainedOhio.json": [
+      "fleet.deployment",
+      "fleet.equipment",
+      "fleet.model",
+      "fleet.owner",
+      "fleet.purchased",
+      "outcome.cohort",
+      "outcome.denominator",
+      "outcome.measure",
+      "outcome.numerator",
+      "outcome.unit"
+    ]
   }
 }

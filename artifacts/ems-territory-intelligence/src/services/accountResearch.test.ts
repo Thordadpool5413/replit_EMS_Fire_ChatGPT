@@ -6,6 +6,7 @@ import {
   ohioSourceNotes,
   accountNotes,
   unassignedNotes,
+  municipalMatch, municipalReferences, remainingReviews,
   studyRate,
   reviewLinks,
   researchDirectory,
@@ -22,6 +23,7 @@ import fieldMap from './accountResearch/fieldMap.json';
 import awards from './accountResearch/awards.json';
 import directory from './accountResearch/ohioDirectory.json';
 import documents from './accountResearch/documents.json';
+import retainedOhio from './accountResearch/retainedOhio.json';
 
 test('original queue and roster reviews keep candidate routes separate', () => {
   assert.equal(new Set(reviewLinks.map((r) => r.route)).size, 1023);
@@ -207,4 +209,33 @@ test('public visit keeps the sourced field collection complete and repeatable wi
   const ambiguous: typeof fields = [];
   assert.equal(providerVisitPlan(ref, { ...brief, records: [row, row] }, ambiguous, []), undefined);
   assert.deepEqual(ambiguous, []);
+});
+
+test('retained Ohio readings require the exact agency and preserve the evidence scope', () => {
+  assert.equal(new Set(retainedOhio.map(d => d.url)).size, 24);
+  assert.equal(new Set(retainedOhio.map(d => d.route)).size, 18);
+  assert.deepEqual([...new Set(retainedOhio.flatMap(d => Object.keys(d.fields)))].sort(),
+    fieldMap.sources['retainedOhio.json']);
+  for (const d of retainedOhio) {
+    assert.ok(professionalSource(d.url) && d.ask && d.scope && d.date);
+    const ref = parseProviderProfileRef(d.route)!;
+    const result = accountResearch(ref, [], d.name);
+    assert.ok(result.readings.some(r => r.source.url === d.url && r.finding === d.finding));
+    assert.equal(accountResearch(ref, [], 'Other fire department').readings.length, 0);
+    assert.ok(!('fleet.replaceDate' in d.fields));
+    if (/newborns|pediatric life support|projected|authorized/.test(d.finding))
+      assert.deepEqual(d.fields, {});
+  }
+  const eaton = retainedOhio.find(d => d.name.startsWith('Eaton '))!;
+  assert.deepEqual(eaton.fields, { 'outcome.numerator': '8', 'outcome.denominator': '12', 'outcome.measure': 'ROSC with transport', 'outcome.cohort': '2025 reported cardiac arrests', 'outcome.unit': 'Cases' });
+});
+
+test('municipal references reconcile repeated purchases without assigning stations', () => {
+  assert.equal(municipalReferences.length, 7);
+  assert.equal(new Set(municipalReferences.map(n => municipalMatch(n)?.url)).size, 4);
+  assert.equal(new Set(municipalReferences.map(n => municipalMatch(n)?.route)).size, 3);
+  assert.equal(remainingReviews.length, 37);
+  assert.equal(remainingReviews.filter(n => n.label === 'CRM history').length, 36);
+  assert.deepEqual(new Set([...municipalReferences, ...remainingReviews]), new Set(unassignedNotes));
+  assert.equal(municipalMatch({...municipalReferences[0], ref: 'CRM history'}), undefined);
 });

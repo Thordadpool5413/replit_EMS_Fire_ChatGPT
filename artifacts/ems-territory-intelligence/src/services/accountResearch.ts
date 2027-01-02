@@ -4,7 +4,8 @@ import type { DepthFact } from './retainedDepth';
 import { departmentAliases, profileSourceKey } from './departmentIdentity';
 import directory from './accountResearch/ohioDirectory.json';
 import awards from './accountResearch/awards.json';
-import documents from './accountResearch/documents.json';
+import retainedOhio from './accountResearch/retainedOhio.json';
+import originalDocuments from './accountResearch/documents.json';
 import followUp from './accountResearch/followUp.json';
 import crm from './accountResearch/crm.json';
 import notes from './accountResearch/notes.json';
@@ -108,6 +109,17 @@ export function accountNotes(route: string, name: string) {
 export const unassignedNotes = accountNotes('', '');
 const normalize = (s: string) => s.trim().replace(/\s+/g, ' ');
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const documents = [...originalDocuments, ...retainedOhio];
+// Preserve raw rows for reconciliation. A municipal source link never assigns
+// devices to a CRM account, billing identity or individual station.
+const cityDocuments = new Map(retainedOhio.filter(d=>
+  ['OH/registry/usfa:OH:31089','OH/registry/usfa:OH:13229','OH/registry/usfa:OH:31007'].includes(d.route)
+).map(d=>[d.url,d]));
+export function municipalMatch(n:AccountNote) {
+  return n.url && n.ref.startsWith('Purchasing ') ? cityDocuments.get(n.url) : undefined;
+}
+export const municipalReferences = unassignedNotes.filter(n=>municipalMatch(n));
+export const remainingReviews = unassignedNotes.filter(n=>!municipalMatch(n));
 const sourced = new Map<string, typeof documents>();
 for (const doc of documents) sourced.set(doc.route, [...(sourced.get(doc.route) ?? []), doc]);
 export function accountResearch(

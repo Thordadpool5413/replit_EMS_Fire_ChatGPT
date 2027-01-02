@@ -1,3 +1,6 @@
+import {reconcilePurchasingLifecycle} from './purchasingLifecycleResolution';
+import {purchaseTrails,type PurchaseTrail} from './purchaseTrail';
+import {equipmentAssetScope,assetScopeLabels} from './equipmentAssetLifecycle';
 import {deviceHistory} from './visitEvidence';
 import {accountResearch,strokeIndex} from './accountResearch';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
@@ -13,7 +16,7 @@ import {deviceReview} from './providerFollowUp';
 
 type Source=Pick<ProviderEvidenceSource,'label'|'date'|'url'>;
 type Entry={text:string;source:Source};
-export type VisitTopic={label:string;status:string;ask:string;records:Entry[]};
+export type VisitTopic={label:string;status:string;ask:string;records:Entry[];trails?:PurchaseTrail[]};
 const join=(...items:(string|undefined|null|false)[])=>items.filter(Boolean).join(' · ');
 const usable=(s:Source)=>!!(s.label.trim()&&s.date.trim()&&professionalSource(s.url));
 const entry=(text:string,source:Source):Entry=>({text,source:{label:source.label,date:source.date,url:source.url}});
@@ -73,10 +76,12 @@ function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[
   outcome?.question??process?.question??'Who tracks cardiac arrest outcomes? Can we review the last complete period, eligible cases and results, with pediatric cases separate?',
   [...report('Clinical outcome'),...match('Clinical process','Clinical workload').map(c=>entry(join(c.topic,c.value),c.source))]);
  const device=(a:typeof assets[number])=>join(providerEquipmentLabels[a.category],a.manufacturer||a.brand,a.model);
+ const trails=purchaseTrails(reconcilePurchasingLifecycle(e),assets,device)
+   .filter(row=>row.steps.every(step=>usable(step.source)));
  const details=assets.map(a=>({source:a.source,...deviceHistory(a,device(a))}));
  const detailRows=(kind:'deployment'|'purchasing'|'dates')=>details.flatMap(d=>d[kind].map(text=>entry(text,d.source)));
  const placements=detailRows('deployment'),transactions=detailRows('purchasing');
- const installed=assets.filter(a=>a.status==='In service reported').map(a=>entry(join(device(a),a.deployment,a.status,a.owner&&'Listed owner '+a.owner),a.source));
+ const installed=assets.filter(a=>a.status==='In service reported').map(a=>entry(join(device(a),assetScopeLabels[equipmentAssetScope(a)],a.deployment,a.status,a.owner&&'Listed owner '+a.owner),a.source));
  const history=facts('fleet.deployment','fleet.owner');
  const equipment=match('Equipment');
  const grant=equipment.find(c=>c.value.startsWith('Grant purpose'));
@@ -86,7 +91,7 @@ function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[
  const units=unit?[entry(unit.counts.unit_count+' registered units of all types. Confirm which carry medical equipment.',unit.source)]:[];
  const deviceAsk=unit?'Which of the '+unit.counts.unit_count+' registered units carry monitors or AEDs today? Who has the current inventory by unit?':
   'Which monitors, AEDs and CPR devices are in service at each base? Who owns them and tracks serial numbers?';
- topic('Installed equipment',installed.length?'Dated service record':history.length?'Historical record':equipment.length||placements.length?'Verify use':'Unit list only',
+ topic('Installed equipment',installed.length?(assets.filter(a=>a.status==='In service reported').every(a=>equipmentAssetScope(a)==='public-access')?'Public access only':'Dated service record'):history.length?'Historical record':equipment.length||placements.length?'Verify use':'Unit list only',
   equipment[0]?.question??deviceAsk,[...installed,...history,...report('Equipment'),...placements,...units]);
  const competing=facts('fleet.competitor');
  for(const a of assets){
@@ -105,9 +110,14 @@ function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[
  const procure=(e?.procurement??[]).map(p=>entry(join(p.title,p.status,p.eventDate,p.supplier,p.amountBasis+
   ' '+p.amount.toLocaleString('en-US',{style:'currency',currency:'USD'}),p.details),p.source));
  const spending=equipment.filter(c=>c.value.includes('reported expenditure')).map(c=>entry(c.value,c.source));
- topic('Purchasing history',orders.length?'Transaction record':spending.length?'Expenditure':purchases.length||procure.length||transactions.length?'Decision or agreement':'Grant only',
+ topic('Purchasing history',orders.length?'Transaction record':spending.length?'Expenditure':purchases.length||procure.length?'Decision or agreement':transactions.length?'Check purchase scope':'Grant only',
    grant&&!orders.length?grant.question:'Who approved the last order? Can we compare the signed order, invoice and delivery record by model?',
    [...purchases,...procure,...transactions,...spending,...(grant?[entry(grant.value,grant.source)]:[])]);
+ const purchasing=topics[4];
+ if(trails.length){
+   purchasing.trails=trails;
+   if(!purchasing.records.length||purchasing.status==='Grant only')purchasing.status='Review records';
+ }
  const timing:Entry[]=[];
  for(const a of assets){
   const p=a.assetContext?.capitalProject;
@@ -121,7 +131,10 @@ function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[
  }
  timing.push(...detailRows('dates'));
  const anchor=assets.find(a=>a.assetContext?.events?.some(e=>e.kind.startsWith('replacement-'))||a.warrantyEnds||a.serviceEnds);
- topic('Replacement timing','Check the plan',anchor?deviceReview(anchor).timing:
+ const planSignal=assets.some(a=>a.assetContext?.events?.some(ev=>ev.kind.startsWith('replacement-'))||
+   a.assetContext?.capitalProject?.purpose==='replacement'||a.assetContext?.capitalProject?.plannedFiscalYear||
+   a.assetContext?.capitalProject?.nextMilestoneOn||a.assetContext?.capitalProject?.purchasingWindow);
+ topic('Replacement timing',planSignal?'Check the plan':'Check dates',anchor?deviceReview(anchor).timing:
    'When is the next budget review? Which units have a funded replacement year, and who can share the approved plan?',timing);
  const rosterCheck=match('Service roster','Organization')[0];
  const disputed=conflict||record.withholdGeography||location||ref.source==='regional-ems'||
@@ -160,6 +173,7 @@ function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[
    t.status=['Check scope','Source report','Check deployment','Device reference','Check stage','Budget review'][i];
   }
  }
+ if(research.readings.some(r=>r.topic===5)&&topics[5].status==='Check dates')topics[5].status='Budget review';
  const chief=research.facts.find(f=>f.key==='leadership.leader');
  const question=research.readings.find(row=>row.topic!==6&&row.source.url!==strokeIndex);
  const verifiedQuestion=question??research.readings.find(row=>row.topic!==6);
@@ -180,7 +194,8 @@ export function visitPlanText(plan:VisitPlan){
   plan.nextQuestion,plan.research.follow?.crmRow&&'Ohio CRM row '+plan.research.follow.crmRow+' · Verify the account and service identifier.',
   plan.research.follow?.compare&&'Separate candidate to verify · '+plan.research.follow.compare,...plan.operational.map(r=>join(r.text,r.source.date,r.source.url)),
   ...plan.research.readings.filter(x=>x.topic===6).map(x=>join(x.finding,x.scope,x.source.date,x.source.url)),
-  ...plan.topics.flatMap(t=>['',t.label+' · '+t.status,...t.records.map(r=>join(r.text,r.source.date,r.source.url)),t.ask]),
+  ...plan.topics.flatMap(t=>['',t.label+' · '+t.status,...(t.trails??[]).flatMap(row=>[join(row.title,row.status),...row.steps.map(s=>join(s.stage,s.date,s.record,s.source.url)),row.ask]),
+    ...t.records.map(r=>join(r.text,r.source.date,r.source.url)),t.ask]),
   ...plan.research.notes.map(n=>join('Review only',n.label,n.account,n.detail,n.action,n.ref,n.url)),
   'Confirm current use and authority. A service date or grant does not establish replacement timing.'].filter(v=>v!==undefined).join('\n');
 }

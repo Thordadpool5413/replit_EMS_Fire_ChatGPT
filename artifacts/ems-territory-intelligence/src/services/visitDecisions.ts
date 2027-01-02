@@ -263,17 +263,25 @@ export function visitDecisions(
   const hasOutcome =
     plan.research.facts.some((f) => f.key === 'outcome.measure') ||
     plan.topics[1]?.status === 'Outcome reported';
+  const buying = plan.topics.find(t=>t.label==='Purchasing history');
+  const missingStep = buying?.trails?.find(t=>t.status==='Check event dates'||t.status==='Conflicting project records')
+    ?? buying?.trails?.find(t=>t.status==='Receipt documented')
+    ?? buying?.trails?.find(t=>t.status==='Order documented');
+  const serviceOnly=plan.topics[5]?.status==='Check dates';
+  const order=hasOutcome?[1,4,2,3,0]:[4,2,3,1,0];
+  const priorityOrder=serviceOnly?[...order,5]:[5,...order];
   const preferred = hold
     ? identityTopic
     : roster
       ? 'Medical leadership'
-      : (hasOutcome ? [5, 1, 4, 2, 3, 0] : [5, 4, 2, 3, 1, 0])
+      : missingStep ? 'Purchasing history' : priorityOrder
           .map((i) => plan.topics[i])
           .find((t) => t?.records.length && t.status !== 'Unit list only')?.label;
   const topic = preferred && Object.hasOwn(plays, preferred) ? (preferred as Topic) : identityTopic;
   const [who, question, next, coach] = plays[topic];
   const evidence = plan.topics.find((t) => t.label === topic);
-  const source = evidence?.records[0]?.source ?? plan.context?.source;
+  const follow = topic==='Purchasing history' ? missingStep : undefined;
+  const source = follow?.steps[0]?.source ?? evidence?.records[0]?.source ?? plan.context?.source;
   const inventory = plan.topics.find(
     (t) => t.label === 'Installed equipment' && t.status === 'Dated service record',
   );
@@ -288,7 +296,7 @@ export function visitDecisions(
     who,
     next,
     coach,
-    ask: hold || roster ? plan.ask : (evidence?.ask ?? question),
+    ask: hold || roster ? plan.ask : follow ? follow.title+' · '+follow.ask : (evidence?.ask ?? question),
     source: source ? [source.label, source.date].join(' · ') : '',
     products: hold || roster ? [] : reviewProducts(productText),
   };

@@ -197,3 +197,17 @@ test('dated service records inform product questions without using grant or unit
     ['ALS monitor'],
   );
 });
+
+test('receipt follow-up outranks an undated service question without overriding identity holds',()=>{
+  const copy=structuredClone(plan);
+  copy.topics[5].status='Check dates';
+  copy.topics[5].records.push({text:'Warranty expires',source});
+  copy.topics[1].status='Outcome reported';
+  copy.topics[1].records.push({text:'Reported outcome',source});
+  assert.equal(visitDecisions(copy,[],today).focus.topic,'Clinical performance');
+  copy.topics[4].trails=[{title:'AED Plus',status:'Receipt documented',ask:'Which serial numbers were deployed?',
+    steps:[{stage:'Receipt',date:'2022',source,record:'Receiving report'}]}];
+  assert.match(visitDecisions(copy,[],today).focus.ask,/AED Plus.*serial numbers/);
+  copy.start='Confirm the service and location';
+  assert.equal(visitDecisions(copy,[],today).focus.ask,copy.ask);
+});

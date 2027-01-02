@@ -118,6 +118,19 @@ export function ProviderVisit({ plan, partial }: { plan: VisitPlan; partial: boo
               <span>{t.label}</span>
               <small className={t.records.length ? 'visit-reported' : ''}>{t.status === 'Ask' && plan.research.notes.some(n => reviewSection(n)[0] === t.label) ? 'Review history' : t.status}</small>
             </summary>
+            {!!t.trails?.length && <div className="visit-item">
+              <strong>Order, receipt and deployment</strong>
+              <p>Each record shows only the stages its sources document. Verify current use separately.</p>
+              {t.trails.map((row,index)=><details key={index}>
+                <summary><span>{row.title}</span><small>{row.status}</small></summary>
+                <ul>{row.steps.map((step,i)=><li key={i}>
+                  <strong>{step.stage} · {step.date}</strong>
+                  <p>{step.record}</p>
+                  <Citation source={step.source}/>
+                </li>)}</ul>
+                <p className="visit-ask">{row.ask}</p>
+              </details>)}
+            </div>}
             {t.records.map((r, i) => (
               <div className="visit-item" key={i}>
                 <p>{r.text}</p>

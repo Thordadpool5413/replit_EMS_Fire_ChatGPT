@@ -108,8 +108,21 @@ assert.ok(report.endpoints.find(e=>e.route==='/evidence/workspaces/:workspaceId/
 
 for(const name of ['working_pipeline','working_pipeline_history','facility_equipment_observations','agency_authority_observations','provider_source_snapshots'])
  assert.ok(report.tables.find(t=>t.table===name)?.backendReferences.length,name);
-for(const route of ['/agencies/:agencyId/authority/:submissionId/review','/agencies/:agencyId/coordinate-decisions','/agencies/:agencyId/working-pipeline'])
+for(const route of ['/agencies/:agencyId/authority/:submissionId/review','/agencies/:agencyId/coordinate-decisions'])
  assert.ok(report.endpoints.find(e=>e.route===route)?.frontendReferences.length,route);
+
+// Legacy modules remain for compatibility tests. Production returns 410 after access checks.
+const retiredPath='/agencies/:agencyId/working-pipeline';
+const retired=report.endpoints.filter(e=>e.route===retiredPath);
+assert.ok(retired.some(e=>e.method==='GET')&&retired.some(e=>e.method==='PUT'));
+for(const e of retired){
+ assert.equal(e.classification.purpose,'retired_workspace_endpoint');
+ assert.ok(!e.frontendReferences.some(r=>r.staticEntryPaths.length),'Retired deal endpoint reconnected to the application');
+}
+const mounted=readFileSync('artifacts/api-server/src/routes/index.ts','utf8');
+assert.ok(mounted.includes("router.all('"+retiredPath+"', requireAgencyWorkspace,"));
+assert.ok(mounted.includes('.status(410)'));
+assert.doesNotMatch(mounted,/from ['"]\.\/working-pipeline['"]/);
 
 for(const endpoint of report.endpoints){
  assert.notEqual(endpoint.classification.purpose,'needs_review',endpoint.route);

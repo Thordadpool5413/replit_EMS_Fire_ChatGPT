@@ -1071,9 +1071,6 @@ export const ExecutiveBriefingDossier: React.FC<ExecutiveBriefingDossierProps> =
                   <span className="px-2 py-0.5 rounded text-xs font-medium bg-slate-700 text-white">
                     {agency.zollOpportunity?.priorityTier || 'Not calculated'}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-xs font-medium bg-white text-slate-700 border border-slate-300">
-                    Stage: {agency.zollOpportunity?.salesStage || 'Not reported'}
-                  </span>
                 </div>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-lg font-semibold text-slate-800 tabular-nums">

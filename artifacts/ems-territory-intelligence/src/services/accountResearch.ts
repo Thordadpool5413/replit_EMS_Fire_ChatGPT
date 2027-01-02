@@ -7,7 +7,6 @@ import awards from './accountResearch/awards.json';
 import retainedOhio from './accountResearch/retainedOhio.json';
 import originalDocuments from './accountResearch/documents.json';
 import followUp from './accountResearch/followUp.json';
-import crm from './accountResearch/crm.json';
 import notes from './accountResearch/notes.json';
 import studies from './accountResearch/studies.json';
 
@@ -60,31 +59,14 @@ function register(route: string, name: string, note: AccountNote) {
   const key = JSON.stringify([route, name]);
   roster.set(key, [...(roster.get(key) ?? []), note]);
 }
-// Candidate routes from the account review never create an identity or a checklist fact.
-for (const [route, name, account, model, use, qty, date, qualification, status, product, row, code] of crm) {
-  register(route, name, {
-    label: 'CRM history',
-    account,
-    detail: [model, use, qty && 'Listed quantity ' + qty, date && 'CRM date ' + date, 'CRM status ' + status]
-      .filter(Boolean)
-      .join(' · '),
-    ref: ['CRM row ' + row, product, code && 'Ohio reference ' + code].filter(Boolean).join(' · '),
-    action: [
-      qualification,
-      'Verify the receiving record, asset owner and current assignment before counting units.',
-    ]
-      .filter(Boolean)
-      .join('. '),
-  });
-}
-for (const [route, name, account, stage, date, detail, action, url, ref, row] of notes) {
+for (const [route, name, account, stage, date, detail, action, url, ref] of notes) {
   register(route, name, {
     account,
     label: stage + ' · ' + date,
     detail,
     action,
     url,
-    ref: ref + ' · CRM row ' + row,
+    ref,
   });
 }
 export function studyRate(n: number, d: number) {
@@ -111,7 +93,7 @@ const normalize = (s: string) => s.trim().replace(/\s+/g, ' ');
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const documents = [...originalDocuments, ...retainedOhio];
 // Preserve raw rows for reconciliation. A municipal source link never assigns
-// devices to a CRM account, billing identity or individual station.
+// devices to a billing identity or individual station.
 const cityDocuments = new Map(retainedOhio.filter(d=>
   ['OH/registry/usfa:OH:31089','OH/registry/usfa:OH:13229','OH/registry/usfa:OH:31007'].includes(d.route)
 ).map(d=>[d.url,d]));
@@ -133,7 +115,7 @@ export function accountResearch(
   const facts: DepthFact[] = [],
     readings: Reading[] = [];
   const queue = inQueue.get(route);
-  const follow = queue?.[1] === name ? { group: queue[2], compare: queue[3], crmRow: queue[4] } : undefined;
+  const follow = queue?.[1] === name ? { group: queue[2], compare: queue[3] } : undefined;
   for (const doc of sourced.get(route) ?? []) {
     if (doc.name !== name || !doc.url.startsWith('https://') || !doc.date || !researchAreas[doc.topic])
       continue;
@@ -237,7 +219,7 @@ export const researchDirectory = [
   ...new Map(
     [
       ...documents.map((x) => [x.route, x.name] as const),
-      ...crm.concat(notes).map((x) => [x[0], x[1]] as const),
+      ...notes.map((x) => [x[0], x[1]] as const),
     ].filter(([r]) => !!r),
   ),
 ].map(([route, name]) => ({ route, name }));

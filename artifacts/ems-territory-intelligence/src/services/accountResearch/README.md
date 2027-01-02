@@ -1,6 +1,6 @@
 # ATLAS · Phase 19 account evidence
 
-Use **Before the visit** on a provider profile to compare the source, date and scope. **Find other accounts and notes** opens the Ohio leadership comparisons, original follow-up list, research and CRM profiles, unassigned records and Ohio source directory. Each matched account opens separately. **Record a field check** prepares a public-information note for copy or CSV export. Check the document before using the information as an established fact.
+Use **Explore provider research** on a provider profile to compare public sources, service identifiers, reporting dates and limitations.
 
 ## Results on December 30, 2026
 
@@ -34,12 +34,11 @@ The [field map](fieldMap.json) lists all eligible fields by source. Empty arrays
 | [Provider observations](documents.json) | 118 | 69 routes, 76 distinct source URLs before page anchors. Each observation includes a route, exact name, topic, date, finding, scope, public URL, suggested question and individually eligible fields. |
 | [Ohio source entries](ohioDirectory.json) | 1,509 | Code, agency, locality, level, chief, stroke submission date. Of 1,507 chief entries, 1,154 reached provider pages. Of 711 submission dates, 622 reached provider pages. A submission date carries no outcome credit. |
 | [Ohio awards](awards.json) | 665 | Agency code, priority category and award cents. The source has 658 agency codes totaling $2,506,060.34. The eligible provider subset has 635 rows on 630 profiles totaling $2,351,995.42. Keep multiple categories separate. |
-| [Follow-up list](followUp.json) | 1,023 | Route, displayed name, review group, alternate candidate if present, optional Ohio CRM row. No automatic identity merges. |
-| [CRM history](crm.json) | 134 | Candidate route, profile name, workbook account, model, category, quantity, date, qualification, status, product reference, CRM row and Ohio reference. Historical lines can overlap. |
-| [Account notes](notes.json) | 80 | Candidate route, profile name, source account, stage, period, detail, follow-up, source link, reference and CRM row. Includes 61 purchasing records and 19 clinical observations. |
+| [Verification list](followUp.json) | 1,023 | Provider route, display name, review group and optional comparison route. |
+| [Source observations](notes.json) | 80 | Provider route, name, organization, event, period, detail, verification question, public URL and document reference. |
 | [Study counts](studies.json) | 28 | Route, name, period, measure, numerator, denominator, scope, source and row. Rates use the stated count pair and one decimal place. City-level studies stay in context. |
 
-The last three files contain 242 records. Of those, 198 appear as review notes on 80 profiles. The 36 unassigned equipment records and eight unassigned purchase records remain searchable by source account. Each line retains the source reference even when its profile fields are blank. The dated account and cohort extracts come from the Phase 19 workbook. Their original links are references, and availability can change. The 118 additional research observations are distinct from those extracts. An observation and a workbook entry may describe the same event.
+The 80 observations and 28 study entries yield 100 routed source records. Seven of the remaining eight entries reference four municipal documents. One village award remains unassigned. Keep device custody separate from a municipal award.
 
 The topic numbers run from zero to six in this order. Medical leadership, clinical performance, installed equipment, competing manufacturers, purchasing history, replacement timing, and service and operations.
 
@@ -49,11 +48,11 @@ Ohio sources include the [agency directory](https://ems.ohio.gov/ems-trauma-data
 
 ### Phase 19 · Public account evidence
 
-Review the 17 Ohio leadership conflicts and the 1,023 records that did not gain a field in Phase 18. Keep public CRM history and account notes available on individual visits and in the searchable review lists. Use source dates and scope when comparing clinical studies, monitors, grant awards, purchasing decisions and deployment. Let the TM record a check against the displayed profile, copy it or download a CSV for review. Keep public release of the reviewed records independent of any database write.
+Review the 17 Ohio leadership conflicts and the 1,023 records that did not gain a field in Phase 18.
 
 ### Phase 19 · Provider evidence and field verification
 
-- Public access applies to the released CRM history and account notes. Preserve reference rows, dated scope, original account names and evidence limitations. Unassigned rows remain searchable without a profile link.
+- Keep public documents linked to the reporting period. Unassigned sources remain searchable without a profile link.
 - Match a provider source on canonical route and exact displayed name. For the Ohio roster and grant supplement also require an admitted State EMS observation, exact code or confirmed membership, state, name, locality, level, edition and source URL. Never convert a similar ID or a chief listing into a medical appointment.
 - Compare cohort counts only within the same agency, age group, reporting period and endpoint. Report 0 of a positive denominator. Withhold rates for absent, invalid or zero denominators. School and community case reports cannot supply provider survival rates.
 - Maintain the distinction between award, proposed acquisition, authorization, purchase, receipt and documented service. Count equipment in service only when the source reports that assignment. Require separate evidence of ownership and funded replacement.
@@ -69,4 +68,4 @@ Review the 17 Ohio leadership conflicts and the 1,023 records that did not gain 
 
 ### Validation
 
-The national comparison read all routes from an independently generated 2,424-file catalog and evaluated the 91-field register with no user-entered reviews. The release checks include the full unit suite (1,485 passing), application type checking, API build, style ownership and project continuity. The browser checks exercise anonymous visits at 390 and 1,366 pixels, identity comparisons, CRM search, brief copying, denominator validation, zero counts, replacement evidence and CSV download. GitHub checks and deployment are independent of the local preview.
+The national comparison read all routes from an independently generated 2,424-file catalog and evaluated the 91-field register with no user-entered reviews.

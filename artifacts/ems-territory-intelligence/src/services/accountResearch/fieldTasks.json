@@ -17,7 +17,6 @@
     "Which of the listed stations operate today, and who maintains the equipment inventory by site?",
     "Check AMB-3443 against the 2026-11-28 export. The export says “Current” after the listed expiration. Request a renewal or correction before relying on this license.",
     "Check AMB-3933 against the 2026-11-28 export. The export says “Current” after the listed expiration. Request a renewal or correction before relying on this license.",
-    "Compare station inventory with historical records by model, owner and in-service date.",
     "Check the decision authority and date against purchase, receipt and deployment records.",
     "Since the 2026-05-05 directory, what changed for agency 36-E002? What headquarters and response sites does the agency confirm? Verify the original city entry.",
     "Since the 2026-05-05 directory, what changed for agency 29-E002? What headquarters and response sites does the agency confirm? Verify the original city entry.",
@@ -54,1092 +53,6371 @@
     "Since the 2026-05-05 directory, what changed for agency 67-E006? What headquarters and response sites does the agency confirm? Verify the original city entry."
   ],
   "tasks": [
-    ["OH/state-ems/25-107", "medical", 1, 0],
-    ["OH/state-ems/21-111", "medical", 1, 0],
-    ["OH/state-ems/25-113", "medical", 1, 0],
-    ["OH/state-ems/49-109", "medical", 1, 0],
-    ["OH/state-ems/25-117", "medical", 1, 0],
-    ["OH/state-ems/51-113", "medical", 1, 1],
-    ["OH/state-ems/12-113", "medical", 1, 0],
-    ["OH/state-ems/59-011", "medical", 1, 0],
-    ["OH/state-ems/51-300", "medical", 1, 0],
-    ["OH/state-ems/21-121", "medical", 1, 0],
-    ["OH/state-ems/12-117", "medical", 1, 0],
-    ["OH/state-ems/25-129", "medical", 1, 0],
-    ["OH/state-ems/65-123", "medical", 1, 0],
-    ["OH/state-ems/51-203", "medical", 1, 0],
-    ["OH/state-ems/49-E004", "medical", 1, 0],
-    ["OH/state-ems/70-129", "medical", 1, 0],
-    ["OH/state-ems/70-131", "medical", 1, 0],
-    ["AR/registry/usfa:AR:15010", "operations", 2, 2],
-    ["CT/registry/usfa:CT:02291", "operations", 2, 2],
-    ["FL/state-ems/10066", "operations", 2, 3],
-    ["FL/state-ems/1001", "operations", 2, 4],
-    ["FL/state-ems/1501", "operations", 2, 5],
-    ["FL/state-ems/2001", "grant", 2, 6],
-    ["FL/state-ems/10078", "operations", 2, 7],
-    ["FL/state-ems/3001", "operations", 2, 8],
-    ["FL/state-ems/3401", "operations", 2, 9],
-    ["FL/state-ems/3602", "medical", 2, 10],
-    ["FL/state-ems/4102", "operations", 2, 11],
-    ["FL/registry/usfa:FL:19022", "operations", 2, 2],
-    ["FL/registry/usfa:FL:N2021", "operations", 2, 2],
-    ["FL/state-ems/10095", "operations", 2, 12],
-    ["FL/state-ems/6301", "operations", 2, 13],
-    ["ID/registry/usfa:ID:09335", "operations", 2, 2],
-    ["IL/neris/FD17071682", "operations", 2, 14],
-    ["MA/state-ems/AMB-3443", "operations", 2, 15],
-    ["MA/state-ems/AMB-3933", "operations", 2, 16],
-    ["MN/neris/FD27165077", "operations", 2, 14],
-    ["MS/neris/FD28137236", "operations", 2, 14],
-    ["MT/registry/usfa:MT:42101", "operations", 2, 2],
-    ["NM/registry/usfa:NM:05055", "operations", 2, 2],
-    ["NY/registry/usfa:NY:27008", "operations", 2, 2],
-    ["OH/state-ems/84-105", "fleet", 2, 17],
-    ["OH/state-ems/29-103", "purchasing", 2, 18],
-    ["OH/state-ems/36-E002", "operations", 2, 19],
-    ["OH/state-ems/29-E002", "operations", 2, 20],
-    ["OH/state-ems/39-E002", "operations", 2, 21],
-    ["OH/state-ems/14-013", "fleet", 2, 17],
-    ["OH/state-ems/25-105", "fleet", 2, 17],
-    ["OH/state-ems/31-103", "fleet", 2, 17],
-    ["OH/state-ems/31-103", "outcome", 2, 22],
-    ["OH/state-ems/31-103", "purchasing", 2, 18],
-    ["OH/state-ems/45-E002", "operations", 2, 23],
-    ["OH/state-ems/31-073", "purchasing", 2, 18],
-    ["OH/state-ems/41-E012", "operations", 2, 24],
-    ["OH/state-ems/31-029", "fleet", 2, 17],
-    ["OH/state-ems/09-101", "purchasing", 2, 18],
-    ["OH/state-ems/75-E004", "operations", 2, 25],
-    ["OH/state-ems/27-E002", "operations", 2, 26],
-    ["OH/state-ems/73-107", "fleet", 2, 17],
-    ["OH/state-ems/83-017", "fleet", 2, 17],
-    ["OH/state-ems/83-017", "purchasing", 2, 18],
-    ["OH/state-ems/09-012", "fleet", 2, 17],
-    ["OH/state-ems/12-E004", "operations", 2, 27],
-    ["OH/state-ems/25-115", "fleet", 2, 17],
-    ["OH/state-ems/50-E002", "operations", 2, 28],
-    ["OH/state-ems/09-107", "purchasing", 2, 18],
-    ["OH/state-ems/45-229", "purchasing", 2, 18],
-    ["OH/state-ems/84-015", "fleet", 2, 17],
-    ["OH/state-ems/84-015", "outcome", 2, 22],
-    ["OH/state-ems/31-053", "purchasing", 2, 18],
-    ["OH/state-ems/45-133", "fleet", 2, 17],
-    ["OH/state-ems/84-E006", "fleet", 2, 17],
-    ["OH/state-ems/84-E006", "operations", 2, 29],
-    ["OH/state-ems/25-E126", "fleet", 2, 17],
-    ["OH/state-ems/25-E126", "purchasing", 2, 18],
-    ["OH/state-ems/25-E308", "operations", 2, 30],
-    ["OH/state-ems/52-E002", "operations", 2, 31],
-    ["OH/state-ems/53-E002", "fleet", 2, 17],
-    ["OH/state-ems/29-023", "purchasing", 2, 18],
-    ["OH/state-ems/29-113", "fleet", 2, 17],
-    ["OH/state-ems/25-E204", "fleet", 2, 17],
-    ["OH/state-ems/44-E022", "fleet", 2, 17],
-    ["OH/state-ems/65-119", "fleet", 2, 17],
-    ["OH/state-ems/23-019", "fleet", 2, 17],
-    ["OH/state-ems/73-E129", "fleet", 2, 17],
-    ["OH/state-ems/08-E008", "fleet", 2, 17],
-    ["OH/state-ems/08-E008", "operations", 2, 32],
-    ["OH/state-ems/46-E006", "operations", 2, 33],
-    ["OH/state-ems/08-E010", "fleet", 2, 17],
-    ["OH/state-ems/64-E006", "operations", 2, 34],
-    ["OH/state-ems/47-E006", "operations", 2, 35],
-    ["OH/state-ems/29-119", "fleet", 2, 17],
-    ["OH/state-ems/09-E012", "fleet", 2, 17],
-    ["OH/state-ems/76-E020", "operations", 2, 36],
-    ["OH/state-ems/19-E010", "operations", 2, 37],
-    ["OH/state-ems/83-115", "purchasing", 2, 18],
-    ["OH/state-ems/71-131", "fleet", 2, 17],
-    ["OH/state-ems/25-049", "fleet", 2, 17],
-    ["OH/state-ems/25-049", "outcome", 2, 22],
-    ["OH/state-ems/73-007", "purchasing", 2, 18],
-    ["OH/state-ems/73-E016", "operations", 2, 38],
-    ["OH/state-ems/68-E010", "operations", 2, 39],
-    ["OH/state-ems/09-123", "outcome", 2, 22],
-    ["OH/state-ems/09-123", "purchasing", 2, 18],
-    ["OH/state-ems/45-227", "purchasing", 2, 18],
-    ["OH/state-ems/86-E002", "operations", 2, 40],
-    ["OH/registry/usfa:OH:72019", "operations", 2, 2],
-    ["OH/state-ems/25-133", "outcome", 2, 22],
-    ["OH/state-ems/25-133", "purchasing", 2, 18],
-    ["OH/state-ems/29-021", "purchasing", 2, 18],
-    ["OK/registry/usfa:OK:07019", "operations", 2, 2],
-    ["OK/registry/usfa:OK:04003", "operations", 2, 2],
-    ["OK/registry/usfa:OK:53003", "operations", 2, 2],
-    ["OK/registry/usfa:OK:48011", "operations", 2, 2],
-    ["OR/neris/FD41023820", "operations", 2, 14],
-    ["OR/neris/FD41015183", "operations", 2, 14],
-    ["SC/registry/usfa:SC:02601", "operations", 2, 2],
-    ["SD/registry/usfa:SD:03005", "operations", 2, 2],
-    ["SD/registry/usfa:SD:43002", "operations", 2, 2],
-    ["VT/registry/usfa:VT:06402", "operations", 2, 2],
-    ["WI/registry/usfa:WI:39030", "operations", 2, 2],
-    ["WI/registry/usfa:WI:28020", "operations", 2, 2],
-    ["WI/registry/usfa:WI:67080", "operations", 2, 2],
-    ["WY/neris/FD56025125", "operations", 2, 14],
-    ["AK/registry/usfa:AK:28110", "organization", 3, 2],
-    ["AK/registry/usfa:AK:location-aa35df07d76256484ee1", "operator", 3, 41],
-    ["AK/neris/FD02016842", "organization", 3, 42],
-    ["AK/neris/FD02170899", "organization", 3, 42],
-    ["AK/neris/FD02164781", "organization", 3, 42],
-    ["AK/neris/FD02180978", "organization", 3, 42],
-    ["AK/registry/usfa:AK:21105", "organization", 3, 2],
-    ["AK/registry/usfa:AK:15200", "organization", 3, 2],
-    ["AK/neris/FD02198701", "organization", 3, 42],
-    ["AK/neris/FD02070070", "organization", 3, 42],
-    ["AK/neris/FD02020736", "organization", 3, 42],
-    ["AK/registry/usfa:AK:36300", "organization", 3, 2],
-    ["AK/registry/usfa:AK:32500", "organization", 3, 2],
-    ["AK/neris/FD02105637", "organization", 3, 42],
-    ["AK/neris/FD02240345", "organization", 3, 14],
-    ["AK/neris/FD02105115", "organization", 3, 42],
-    ["AK/neris/FD02198301", "organization", 3, 42],
-    ["AK/neris/FD02180986", "organization", 3, 42],
-    ["AK/registry/usfa:AK:25222", "organization", 3, 2],
-    ["AK/neris/FD02050478", "organization", 3, 42],
-    ["AK/registry/usfa:AK:31250", "organization", 3, 2],
-    ["AK/registry/usfa:AK:34511", "organization", 3, 2],
-    ["AK/neris/FD02122345", "organization", 3, 42],
-    ["AK/neris/FD02066809", "organization", 3, 42],
-    ["AK/registry/usfa:AK:29107", "organization", 3, 2],
-    ["AK/registry/usfa:AK:32301", "organization", 3, 2],
-    ["AK/registry/usfa:AK:23110", "organization", 3, 2],
-    ["AK/registry/usfa:AK:22105", "organization", 3, 2],
-    ["AK/neris/FD02066038", "organization", 3, 42],
-    ["AK/neris/FD02070044", "organization", 3, 42],
-    ["AK/neris/FD02170376", "organization", 3, 42],
-    ["AK/neris/FD02090341", "organization", 3, 42],
-    ["AK/registry/usfa:AK:28220", "organization", 3, 2],
-    ["AK/registry/usfa:AK:25230", "organization", 3, 2],
-    ["AK/registry/usfa:AK:24700", "organization", 3, 2],
-    ["AL/neris/FD01087771", "organization", 3, 42],
-    ["AL/registry/usfa:AL:04103", "organization", 3, 2],
-    ["AL/neris/FD01045896", "organization", 3, 42],
-    ["AL/neris/FD01029846", "organization", 3, 42],
-    ["AL/registry/usfa:AL:00904", "organization", 3, 2],
-    ["AL/registry/usfa:AL:01207", "organization", 3, 2],
-    ["AL/registry/usfa:AL:AE013", "organization", 3, 2],
-    ["AL/neris/FD01119654", "organization", 3, 42],
-    ["AL/neris/FD01091122", "organization", 3, 42],
-    ["AL/registry/usfa:AL:location-f47617547ecef9ed9624", "operator", 3, 41],
-    ["AL/registry/usfa:AL:location-bce5babf59695aa61659", "operator", 3, 41],
-    ["AL/registry/usfa:AL:location-fbfb13891974a998542a", "operator", 3, 41],
-    ["AL/registry/usfa:AL:05309", "organization", 3, 2],
-    ["AL/registry/usfa:AL:AF021", "organization", 3, 2],
-    ["AL/registry/usfa:AL:05403", "organization", 3, 2],
-    ["AL/neris/FD01053447", "organization", 3, 42],
-    ["AL/neris/FD01099976", "organization", 3, 42],
-    ["AL/registry/usfa:AL:location-63bb8486221c234a8a10", "operator", 3, 41],
-    ["AL/registry/usfa:AL:06611", "organization", 3, 2],
-    ["AL/registry/usfa:AL:location-334631df21512ac05331", "operator", 3, 41],
-    ["AL/registry/usfa:AL:location-19b4409ae32e627e7b53", "operator", 3, 41],
-    ["AL/neris/FD01063990", "organization", 3, 42],
-    ["AL/neris/FD01127717", "organization", 3, 42],
-    ["AL/registry/usfa:AL:03919", "organization", 3, 2],
-    ["AL/registry/usfa:AL:location-b7572b8317728da5a854", "operator", 3, 41],
-    ["AL/registry/usfa:AL:location-4b64e12d9b3d78b332f6", "operator", 3, 41],
-    ["AL/registry/usfa:AL:location-9d32e096b62dfa8972a6", "operator", 3, 41],
-    ["AL/neris/FD01063033", "organization", 3, 42],
-    ["AL/registry/usfa:AL:location-c559e1bed5693e70c57e", "operator", 3, 41],
-    ["AR/registry/usfa:AR:64009", "organization", 3, 2],
-    ["AR/neris/FD05061240", "organization", 3, 42],
-    ["AR/neris/FD05077441", "organization", 3, 42],
-    ["AR/neris/FD05011922", "organization", 3, 42],
-    ["AR/registry/usfa:AR:08006", "organization", 3, 2],
-    ["AR/neris/FD05023134", "organization", 3, 42],
-    ["AR/neris/FD05023779", "organization", 3, 42],
-    ["AR/neris/FD05121971", "organization", 3, 42],
-    ["AR/registry/usfa:AR:42013", "organization", 3, 2],
-    ["AR/neris/FD05039768", "organization", 3, 42],
-    ["AR/neris/FD05105708", "organization", 3, 42],
-    ["AR/neris/FD05057330", "organization", 3, 42],
-    ["AR/neris/FD05005129", "organization", 3, 42],
-    ["AR/neris/FD05147777", "organization", 3, 42],
-    ["AR/registry/usfa:AR:59007", "organization", 3, 2],
-    ["AR/registry/usfa:AR:10007", "organization", 3, 2],
-    ["AR/neris/FD05019045", "organization", 3, 42],
-    ["AR/neris/FD05101785", "organization", 3, 42],
-    ["AR/neris/FD05119293", "organization", 3, 42],
-    ["AR/neris/FD05067924", "organization", 3, 42],
-    ["AR/neris/FD05091469", "organization", 3, 42],
-    ["AR/neris/FD05081203", "organization", 3, 42],
-    ["AR/neris/FD05091118", "organization", 3, 42],
-    ["AR/neris/FD05049887", "organization", 3, 42],
-    ["AR/neris/FD05035895", "organization", 3, 42],
-    ["AR/neris/FD05079160", "organization", 3, 42],
-    ["AR/neris/FD05025698", "organization", 3, 42],
-    ["AR/neris/FD05129923", "organization", 3, 42],
-    ["AR/neris/FD05127663", "organization", 3, 42],
-    ["AR/registry/usfa:AR:53003", "organization", 3, 2],
-    ["AR/registry/usfa:AR:64010", "organization", 3, 2],
-    ["AR/neris/FD05113409", "organization", 3, 42],
-    ["AR/registry/usfa:AR:06000", "organization", 3, 2],
-    ["AR/neris/FD05037870", "organization", 3, 42],
-    ["AR/registry/usfa:AR:71009", "organization", 3, 2],
-    ["AR/neris/FD05133323", "organization", 3, 42],
-    ["AR/neris/FD05035008", "organization", 3, 42],
-    ["AR/neris/FD05071817", "organization", 3, 42],
-    ["AR/registry/usfa:AR:55005", "organization", 3, 2],
-    ["AR/registry/usfa:AR:51006", "organization", 3, 2],
-    ["AR/neris/FD05083985", "organization", 3, 42],
-    ["AR/registry/usfa:AR:65002", "organization", 3, 2],
-    ["AR/neris/FD05107015", "organization", 3, 42],
-    ["AR/registry/usfa:AR:37006", "organization", 3, 2],
-    ["AR/neris/FD05141563", "organization", 3, 42],
-    ["AR/neris/FD05049589", "organization", 3, 42],
-    ["AR/registry/usfa:AR:17012", "organization", 3, 2],
-    ["AR/neris/FD05025806", "organization", 3, 42],
-    ["AR/neris/FD05097725", "organization", 3, 42],
-    ["AR/registry/usfa:AR:68004", "organization", 3, 2],
-    ["AR/neris/FD05083385", "organization", 3, 42],
-    ["AR/neris/FD05087763", "organization", 3, 42],
-    ["AR/neris/FD05021034", "organization", 3, 14],
-    ["AR/registry/usfa:AR:34000", "organization", 3, 2],
-    ["AR/neris/FD05073286", "organization", 3, 42],
-    ["AR/registry/usfa:AR:48003", "organization", 3, 2],
-    ["AR/registry/usfa:AR:30009", "organization", 3, 2],
-    ["AR/registry/usfa:AR:14008", "organization", 3, 2],
-    ["AR/registry/usfa:AR:13007", "organization", 3, 2],
-    ["AR/neris/FD05049539", "organization", 3, 42],
-    ["AR/registry/usfa:AR:59011", "organization", 3, 2],
-    ["AR/registry/usfa:AR:35004", "organization", 3, 2],
-    ["AR/neris/FD05047465", "organization", 3, 42],
-    ["AR/neris/FD05011540", "organization", 3, 42],
-    ["AR/neris/FD05119522", "organization", 3, 42],
-    ["AR/neris/FD05027918", "organization", 3, 42],
-    ["AR/registry/usfa:AR:22000", "organization", 3, 2],
-    ["AR/registry/usfa:AR:07004", "organization", 3, 2],
-    ["AR/registry/usfa:AR:59004", "organization", 3, 2],
-    ["AR/neris/FD05013612", "organization", 3, 42],
-    ["AR/neris/FD05057797", "organization", 3, 42],
-    ["AR/registry/usfa:AR:75012", "organization", 3, 2],
-    ["AR/registry/usfa:AR:10006", "organization", 3, 2],
-    ["AR/neris/FD05123855", "organization", 3, 42],
-    ["AR/neris/FD05135893", "organization", 3, 42],
-    ["AR/registry/usfa:AR:60805", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:location-992272cae187ff033119", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:location-0d1190e289f62d1629e4", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:location-25a58725b0b1a67380a5", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:location-0c96fe3a869d9b9a2e9c", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:07022", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:location-7929822dc1dcc9dbd21c", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:01032", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:08097", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:location-93b29ef26768b7b3521f", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:03292", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:04082", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:10056", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:06042", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:location-1373de513ffbcb369c1d", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:location-0432768df4c3825b6cda", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:location-e1213b974cde07175b5c", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:location-986dd7edb91a66ff2043", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:01996", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:location-a87930e86d0ce611596d", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:location-793c049fea75b1bba2e9", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:AH001", "organization", 3, 2],
-    ["AZ/registry/usfa:AZ:location-7b6bf78602a4e4768107", "operator", 3, 41],
-    ["AZ/registry/usfa:AZ:03311", "organization", 3, 2],
-    ["CA/registry/usfa:CA:location-4c94ca16b2bd86931a19", "operator", 3, 41],
-    ["CA/registry/usfa:CA:19565", "organization", 3, 2],
-    ["CA/neris/FD06021875", "organization", 3, 42],
-    ["CA/neris/FD06115899", "organization", 3, 42],
-    ["CA/registry/usfa:CA:location-6c3384ebf11c32c25634", "operator", 3, 41],
-    ["CA/registry/usfa:CA:18010", "organization", 3, 2],
-    ["CA/registry/usfa:CA:location-2292e87ad675311a9e8f", "operator", 3, 41],
-    ["CA/registry/usfa:CA:32008", "organization", 3, 2],
-    ["CA/registry/usfa:CA:location-333005342e1d8a9646d1", "operator", 3, 41],
-    ["CA/registry/usfa:CA:location-36d3ee54407056ff153c", "operator", 3, 41],
-    ["CA/registry/usfa:CA:37818", "organization", 3, 2],
-    ["CA/neris/FD06079329", "organization", 3, 42],
-    ["CA/registry/usfa:CA:location-510b2e5b16521e0cf395", "operator", 3, 41],
-    ["CA/registry/usfa:CA:25020", "organization", 3, 2],
-    ["CA/registry/usfa:CA:45905", "organization", 3, 2],
-    ["CA/registry/usfa:CA:14017", "organization", 3, 2],
-    ["CA/registry/usfa:CA:location-d7b88b6af5917d23fd1e", "operator", 3, 41],
-    ["CA/registry/usfa:CA:12030", "organization", 3, 2],
-    ["CA/registry/usfa:CA:location-351d488b94c4882338ef", "operator", 3, 41],
-    ["CA/registry/usfa:CA:53030", "organization", 3, 2],
-    ["CA/neris/FD06071982", "organization", 3, 42],
-    ["CA/neris/FD06071299", "organization", 3, 14],
-    ["CA/neris/FD06073104", "organization", 3, 42],
-    ["CA/neris/FD06073585", "organization", 3, 14],
-    ["CA/neris/FD06073443", "organization", 3, 14],
-    ["CA/registry/usfa:CA:M2205", "organization", 3, 2],
-    ["CA/registry/usfa:CA:location-885bd15796d18d864d66", "operator", 3, 41],
-    ["CA/registry/usfa:CA:37811", "organization", 3, 2],
-    ["CA/neris/FD06051845", "organization", 3, 42],
-    ["CA/registry/usfa:CA:05018", "organization", 3, 2],
-    ["CA/registry/usfa:CA:location-4e6b50dae92433f67e3c", "operator", 3, 41],
-    ["CA/registry/usfa:CA:location-65236eea4bc780bb5d0b", "operator", 3, 41],
-    ["CA/registry/usfa:CA:location-4b119f5d1862269f964b", "operator", 3, 41],
-    ["CA/registry/usfa:CA:location-f6958302fc5bb6e8deb5", "operator", 3, 41],
-    ["CA/registry/usfa:CA:AF024", "organization", 3, 2],
-    ["CA/registry/usfa:CA:32060", "organization", 3, 2],
-    ["CA/neris/FD06109270", "organization", 3, 42],
-    ["CA/registry/usfa:CA:location-8b080607cb91aa0dec61", "operator", 3, 41],
-    ["CA/registry/usfa:CA:12905", "organization", 3, 2],
-    ["CA/registry/usfa:CA:location-1e6a1a890458d9b120fa", "operator", 3, 41],
-    ["CA/registry/usfa:CA:42830", "organization", 3, 2],
-    ["CA/registry/usfa:CA:12130", "organization", 3, 2],
-    ["CO/registry/usfa:CO:04315", "organization", 3, 2],
-    ["CO/registry/usfa:CO:location-bcbc90f9ac3434a362e6", "operator", 3, 41],
-    ["CO/registry/usfa:CO:04320", "organization", 3, 43],
-    ["CO/registry/usfa:CO:location-73f7a1a48a828e79a1a1", "operator", 3, 41],
-    ["CO/registry/usfa:CO:11310", "organization", 3, 2],
-    ["CO/registry/usfa:CO:06115", "organization", 3, 2],
-    ["CO/neris/FD08073834", "organization", 3, 42],
-    ["CO/registry/usfa:CO:FA010", "organization", 3, 2],
-    ["CO/neris/FD08045161", "organization", 3, 14],
-    ["CO/neris/FD08021330", "organization", 3, 42],
-    ["CT/registry/usfa:CT:location-37decf707deaa920c7c7", "operator", 3, 41],
-    ["CT/registry/usfa:CT:location-f9983b6dc7311b25cd79", "operator", 3, 41],
-    ["CT/registry/usfa:CT:location-7797b77ab1fe0e5835bf", "operator", 3, 41],
-    ["CT/registry/usfa:CT:location-8c8ccd62ae7c124ac6a3", "operator", 3, 41],
-    ["CT/registry/usfa:CT:location-0e20025694b47b376536", "operator", 3, 41],
-    ["DE/neris/FD10003537", "organization", 3, 42],
-    ["FL/registry/usfa:FL:46031", "organization", 3, 2],
-    ["FL/registry/usfa:FL:location-63695d5a54310d1621d8", "operator", 3, 41],
-    ["FL/neris/FD12091397", "organization", 3, 42],
-    ["FL/registry/usfa:FL:location-f6a603563db36d8c3a71", "operator", 3, 41],
-    ["FL/registry/usfa:FL:22021", "organization", 3, 2],
-    ["FL/registry/usfa:FL:02201", "organization", 3, 2],
-    ["FL/registry/usfa:FL:N2019", "organization", 3, 2],
-    ["FL/registry/usfa:FL:location-ff59847851eecb2e0275", "operator", 3, 41],
-    ["FL/registry/usfa:FL:16082", "organization", 3, 2],
-    ["GA/registry/usfa:GA:01007", "organization", 3, 2],
-    ["GA/registry/usfa:GA:12902", "organization", 3, 2],
-    ["GA/neris/FD13157072", "organization", 3, 42],
-    ["GA/registry/usfa:GA:05404", "organization", 3, 2],
-    ["GA/registry/usfa:GA:12708", "organization", 3, 2],
-    ["GA/registry/usfa:GA:13303", "organization", 3, 2],
-    ["GA/registry/usfa:GA:11503", "organization", 3, 2],
-    ["GA/neris/FD13075631", "organization", 3, 42],
-    ["GA/registry/usfa:GA:location-e3a5ee0e2e678599dc5d", "operator", 3, 41],
-    ["GA/registry/usfa:GA:location-9b15fedecd1d7de32f07", "operator", 3, 41],
-    ["GA/neris/FD13111798", "organization", 3, 42],
-    ["GA/neris/FD13245320", "organization", 3, 14],
-    ["GA/neris/FD13197602", "organization", 3, 42],
-    ["GA/registry/usfa:GA:05302", "organization", 3, 2],
-    ["GA/registry/usfa:GA:location-9ad56c0c571cbc38aea8", "operator", 3, 41],
-    ["GA/registry/usfa:GA:12503", "organization", 3, 2],
-    ["GA/registry/usfa:GA:location-499f877f5100463b1d2d", "operator", 3, 41],
-    ["GA/registry/usfa:GA:12906", "organization", 3, 2],
-    ["GA/neris/FD13043324", "organization", 3, 14],
-    ["GA/registry/usfa:GA:13702", "organization", 3, 2],
-    ["GA/registry/usfa:GA:12801", "organization", 3, 2],
-    ["GA/registry/usfa:GA:13902", "organization", 3, 2],
-    ["HI/registry/usfa:HI:61755", "organization", 3, 2],
-    ["HI/registry/usfa:HI:location-3be08ea573ebbe367265", "operator", 3, 41],
-    ["HI/neris/FD15005994", "organization", 3, 42],
-    ["HI/registry/usfa:HI:location-5a4449b1a1ef645c1d36", "operator", 3, 41],
-    ["HI/neris/FD15003575", "organization", 3, 42],
-    ["HI/registry/usfa:HI:location-03df3a010acee45ed1b9", "operator", 3, 41],
-    ["HI/registry/usfa:HI:location-08bf3f197baf8c2e75f6", "operator", 3, 41],
-    ["HI/registry/usfa:HI:location-a7b15c604f50e79af34c", "operator", 3, 41],
-    ["IA/registry/usfa:IA:30001", "organization", 3, 2],
-    ["IA/registry/usfa:IA:39002", "organization", 3, 2],
-    ["IA/registry/usfa:IA:location-c832e8a955fec15c4ecd", "operator", 3, 41],
-    ["IA/registry/usfa:IA:99003", "organization", 3, 2],
-    ["IA/neris/FD19023930", "organization", 3, 14],
-    ["IA/neris/FD19079530", "organization", 3, 42],
-    ["IA/registry/usfa:IA:80006", "organization", 3, 2],
-    ["IA/registry/usfa:IA:13003", "organization", 3, 2],
-    ["IA/registry/usfa:IA:60006", "organization", 3, 2],
-    ["IA/registry/usfa:IA:22008", "organization", 3, 2],
-    ["IA/registry/usfa:IA:location-8fb619c15c6d151af0ab", "operator", 3, 41],
-    ["IA/registry/usfa:IA:08009", "organization", 3, 2],
-    ["IA/registry/usfa:IA:location-2c350da7c88eefe29c5d", "operator", 3, 41],
-    ["IA/registry/usfa:IA:location-01605f3886bca8d8f855", "operator", 3, 41],
-    ["IA/registry/usfa:IA:38008", "organization", 3, 2],
-    ["IA/registry/usfa:IA:46011", "organization", 3, 2],
-    ["IA/registry/usfa:IA:73012", "organization", 3, 2],
-    ["ID/neris/FD16015585", "organization", 3, 42],
-    ["ID/registry/usfa:ID:83340", "organization", 3, 2],
-    ["ID/registry/usfa:ID:61310", "organization", 3, 2],
-    ["ID/registry/usfa:ID:37315", "organization", 3, 2],
-    ["ID/registry/usfa:ID:15345", "organization", 3, 2],
-    ["ID/registry/usfa:ID:location-0568a812a91e2ae3bd3f", "operator", 3, 41],
-    ["ID/registry/usfa:ID:23320", "organization", 3, 2],
-    ["ID/neris/FD16015598", "organization", 3, 14],
-    ["ID/neris/FD16039137", "organization", 3, 14],
-    ["ID/registry/usfa:ID:79304", "organization", 3, 2],
-    ["ID/registry/usfa:ID:49338", "organization", 3, 2],
-    ["ID/registry/usfa:ID:49370", "organization", 3, 2],
-    ["ID/neris/FD16073125", "organization", 3, 42],
-    ["ID/registry/usfa:ID:location-71605ba9c9eaa91fff97", "operator", 3, 41],
-    ["ID/neris/FD16079965", "organization", 3, 42],
-    ["ID/registry/usfa:ID:location-199220e6e290a7dbe19f", "operator", 3, 41],
-    ["IL/registry/usfa:IL:KB163", "organization", 3, 2],
-    ["IL/registry/usfa:IL:MK193", "organization", 3, 2],
-    ["IL/registry/usfa:IL:location-bb3d683770802eaa29c8", "operator", 3, 41],
-    ["IL/registry/usfa:IL:GC199", "organization", 3, 2],
-    ["IL/registry/usfa:IL:SG559", "organization", 3, 43],
-    ["IL/registry/usfa:IL:PE114", "organization", 3, 2],
-    ["IL/registry/usfa:IL:GB154", "organization", 3, 2],
-    ["IL/registry/usfa:IL:CN581", "organization", 3, 2],
-    ["IL/registry/usfa:IL:FD263", "organization", 3, 2],
-    ["IL/neris/FD17125403", "organization", 3, 14],
-    ["IL/registry/usfa:IL:ML144", "organization", 3, 2],
-    ["IL/registry/usfa:IL:MB224", "organization", 3, 2],
-    ["IL/registry/usfa:IL:PD194", "organization", 3, 2],
-    ["IL/registry/usfa:IL:LB294", "organization", 3, 2],
-    ["IL/neris/FD17035613", "organization", 3, 42],
-    ["IL/registry/usfa:IL:BC133", "organization", 3, 2],
-    ["IN/neris/FD18005130", "organization", 3, 14],
-    ["IN/registry/usfa:IN:31002", "organization", 3, 2],
-    ["IN/registry/usfa:IN:83004", "organization", 3, 2],
-    ["IN/registry/usfa:IN:55015", "organization", 3, 2],
-    ["IN/registry/usfa:IN:48010", "organization", 3, 2],
-    ["IN/registry/usfa:IN:79010", "organization", 3, 2],
-    ["IN/neris/FD18097351", "organization", 3, 42],
-    ["IN/neris/FD18079290", "organization", 3, 42],
-    ["IN/registry/usfa:IN:09009", "organization", 3, 2],
-    ["IN/registry/usfa:IN:72006", "organization", 3, 2],
-    ["IN/registry/usfa:IN:63007", "organization", 3, 2],
-    ["KS/registry/usfa:KS:CL411", "organization", 3, 2],
-    ["KS/registry/usfa:KS:DC303", "organization", 3, 2],
-    ["KS/registry/usfa:KS:LC407", "organization", 3, 2],
-    ["KS/registry/usfa:KS:location-49535e727d6a168e628f", "operator", 3, 41],
-    ["KS/registry/usfa:KS:AN303", "organization", 3, 2],
-    ["KS/registry/usfa:KS:location-3dd0c2594f01b800a338", "operator", 3, 41],
-    ["KS/registry/usfa:KS:F5008", "organization", 3, 2],
-    ["KS/registry/usfa:KS:KM408", "organization", 3, 2],
-    ["KS/registry/usfa:KS:RH307", "organization", 3, 2],
-    ["KS/registry/usfa:KS:AN306", "organization", 3, 2],
-    ["KY/neris/FD21175374", "organization", 3, 42],
-    ["KY/registry/usfa:KY:location-7d4989ba6436770c8f4b", "operator", 3, 41],
-    ["KY/neris/FD21065973", "organization", 3, 42],
-    ["KY/neris/FD21095932", "organization", 3, 42],
-    ["KY/registry/usfa:KY:42689", "organization", 3, 2],
-    ["KY/registry/usfa:KY:19084", "organization", 3, 2],
-    ["KY/registry/usfa:KY:A2744", "organization", 3, 2],
-    ["KY/registry/usfa:KY:17637", "organization", 3, 2],
-    ["KY/neris/FD21137169", "organization", 3, 42],
-    ["KY/registry/usfa:KY:10698", "organization", 3, 2],
-    ["KY/registry/usfa:KY:00351", "organization", 3, 2],
-    ["KY/neris/FD21193369", "organization", 3, 42],
-    ["KY/registry/usfa:KY:98504", "organization", 3, 2],
-    ["KY/registry/usfa:KY:83444", "organization", 3, 2],
-    ["KY/registry/usfa:KY:39179", "organization", 3, 2],
-    ["KY/registry/usfa:KY:68364", "organization", 3, 2],
-    ["KY/registry/usfa:KY:location-ae19bd685489c309549b", "operator", 3, 41],
-    ["LA/neris/FD22083642", "organization", 3, 14],
-    ["LA/registry/usfa:LA:35050", "organization", 3, 2],
-    ["LA/neris/FD22115232", "organization", 3, 14],
-    ["LA/registry/usfa:LA:22003", "organization", 3, 2],
-    ["LA/registry/usfa:LA:27027", "organization", 3, 2],
-    ["LA/registry/usfa:LA:57036", "organization", 3, 2],
-    ["MA/registry/usfa:MA:07109", "organization", 3, 2],
-    ["MD/registry/usfa:MD:location-56ac092f681544c09bb3", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-c88c8221d58fd4d323ba", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-8c39e48044093d0ca4a7", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-84ae5c563f6c4fa2f755", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-638edd2c8fd252d95836", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-b6c22c38794049df4967", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-ec85b0e9c0b70a3e5cc5", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-35e3c540d8f8b08516ab", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-bac73e503d89c6f7ca79", "operator", 3, 41],
-    ["MD/neris/FD24510151", "organization", 3, 42],
-    ["MD/registry/usfa:MD:location-b0ff9df72ac4e780ecb4", "operator", 3, 41],
-    ["MD/registry/usfa:MD:F3004", "organization", 3, 2],
-    ["MD/registry/usfa:MD:location-e6330b590c94c1e27f62", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-fbecda05a48ccc800910", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-0d922bc432ccaa04a427", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-4c59b60c9b74173f6472", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-a1499511a11de180ae28", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-da2bf1c1a3a4a6351bcd", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-4bac802dd2cb4c4a6828", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-cf1cb8ca32a099f7d641", "operator", 3, 41],
-    ["MD/registry/usfa:MD:location-baa9fbc66d50d402e3fa", "operator", 3, 41],
-    ["ME/registry/usfa:ME:location-bb6d6a6bf082559c09c3", "operator", 3, 41],
-    ["ME/registry/usfa:ME:location-641b02ac977a064a7662", "operator", 3, 41],
-    ["ME/registry/usfa:ME:G2830", "organization", 3, 2],
-    ["ME/neris/FD23019636", "organization", 3, 42],
-    ["ME/neris/FD23015657", "organization", 3, 42],
-    ["ME/registry/usfa:ME:M6500", "organization", 3, 2],
-    ["ME/neris/FD23003164", "organization", 3, 42],
-    ["ME/registry/usfa:ME:location-51168aae19876bcd820c", "operator", 3, 41],
-    ["ME/registry/usfa:ME:location-d95371d3ff7c468cd5f4", "operator", 3, 41],
-    ["ME/neris/FD23019455", "organization", 3, 42],
-    ["ME/registry/usfa:ME:M4540", "organization", 3, 2],
-    ["ME/registry/usfa:ME:E7310", "organization", 3, 2],
-    ["ME/registry/usfa:ME:M6041", "organization", 3, 2],
-    ["MI/neris/FD26033888", "organization", 3, 14],
-    ["MI/registry/usfa:MI:02007", "organization", 3, 2],
-    ["MI/registry/usfa:MI:06608", "organization", 3, 2],
-    ["MI/registry/usfa:MI:08209", "organization", 3, 2],
-    ["MI/neris/FD26039491", "organization", 3, 42],
-    ["MI/registry/usfa:MI:location-115ae410ed24ebb8a152", "operator", 3, 41],
-    ["MI/neris/FD26109029", "organization", 3, 42],
-    ["MI/registry/usfa:MI:05599", "organization", 3, 2],
-    ["MI/registry/usfa:MI:location-c6caa7e766ae6174a970", "operator", 3, 41],
-    ["MI/neris/FD26109061", "organization", 3, 42],
-    ["MI/registry/usfa:MI:06899", "organization", 3, 2],
-    ["MI/registry/usfa:MI:00208", "organization", 3, 2],
-    ["MI/registry/usfa:MI:location-7b72056cbfab5ae31d7c", "operator", 3, 41],
-    ["MI/registry/usfa:MI:07799", "organization", 3, 2],
-    ["MN/registry/usfa:MN:45101", "organization", 3, 2],
-    ["MN/registry/usfa:MN:36107", "organization", 3, 2],
-    ["MN/neris/FD27097473", "organization", 3, 42],
-    ["MN/neris/FD27165035", "organization", 3, 14],
-    ["MN/registry/usfa:MN:location-672c25eb11183ebe9124", "operator", 3, 41],
-    ["MN/registry/usfa:MN:69139", "organization", 3, 2],
-    ["MN/neris/FD27049379", "organization", 3, 14],
-    ["MN/neris/FD27077946", "organization", 3, 42],
-    ["MN/registry/usfa:MN:64108", "organization", 3, 2],
-    ["MN/neris/FD27061765", "organization", 3, 14],
-    ["MN/registry/usfa:MN:12105", "organization", 3, 2],
-    ["MN/neris/FD27005437", "organization", 3, 14],
-    ["MO/registry/usfa:MO:location-04b855de878aaf9e9e06", "operator", 3, 41],
-    ["MO/registry/usfa:MO:06003", "organization", 3, 2],
-    ["MO/registry/usfa:MO:06704", "organization", 3, 2],
-    ["MO/neris/FD29143683", "organization", 3, 42],
-    ["MO/neris/FD29047981", "organization", 3, 14],
-    ["MO/neris/FD29223055", "organization", 3, 42],
-    ["MO/registry/usfa:MO:07704", "organization", 3, 2],
-    ["MO/registry/usfa:MO:02002", "organization", 3, 2],
-    ["MO/registry/usfa:MO:09003", "organization", 3, 2],
-    ["MO/neris/FD29097107", "organization", 3, 42],
-    ["MO/neris/FD29223503", "organization", 3, 42],
-    ["MO/neris/FD29035112", "organization", 3, 42],
-    ["MO/registry/usfa:MO:00204", "organization", 3, 2],
-    ["MO/registry/usfa:MO:09103", "organization", 3, 2],
-    ["MO/registry/usfa:MO:location-aa81bed3c470f79a5da3", "operator", 3, 41],
-    ["MO/registry/usfa:MO:00903", "organization", 3, 2],
-    ["MO/registry/usfa:MO:01605", "organization", 3, 2],
-    ["MO/registry/usfa:MO:10504", "organization", 3, 2],
-    ["MO/registry/usfa:MO:05204", "organization", 3, 2],
-    ["MO/registry/usfa:MO:09105", "organization", 3, 2],
-    ["MO/neris/FD29041945", "organization", 3, 42],
-    ["MO/registry/usfa:MO:00907", "organization", 3, 2],
-    ["MO/registry/usfa:MO:location-dfbcb59441049e052a70", "operator", 3, 41],
-    ["MO/registry/usfa:MO:07711", "organization", 3, 2],
-    ["MO/registry/usfa:MO:06008", "organization", 3, 2],
-    ["MO/neris/FD29223144", "organization", 3, 42],
-    ["MS/registry/usfa:MS:00800", "organization", 3, 2],
-    ["MS/neris/FD28087247", "organization", 3, 42],
-    ["MS/registry/usfa:MS:44004", "organization", 3, 2],
-    ["MS/registry/usfa:MS:location-d3b649db4854b3ea3478", "operator", 3, 41],
-    ["MS/registry/usfa:MS:13002", "organization", 3, 2],
-    ["MS/neris/FD28057226", "organization", 3, 42],
-    ["MT/registry/usfa:MT:09032", "organization", 3, 2],
-    ["MT/registry/usfa:MT:location-01d5d6e3c7370d671f38", "operator", 3, 41],
-    ["MT/registry/usfa:MT:12014", "organization", 3, 2],
-    ["MT/neris/FD30073599", "organization", 3, 42],
-    ["MT/registry/usfa:MT:10014", "organization", 3, 2],
-    ["MT/registry/usfa:MT:08033", "organization", 3, 2],
-    ["MT/neris/FD30047745", "organization", 3, 42],
-    ["MT/registry/usfa:MT:49004", "organization", 3, 2],
-    ["MT/registry/usfa:MT:22071", "organization", 3, 2],
-    ["MT/registry/usfa:MT:10016", "organization", 3, 2],
-    ["MT/neris/FD30025200", "organization", 3, 42],
-    ["MT/registry/usfa:MT:08037", "organization", 3, 2],
-    ["MT/registry/usfa:MT:14031", "organization", 3, 2],
-    ["MT/neris/FD30059517", "organization", 3, 42],
-    ["MT/registry/usfa:MT:01019", "organization", 3, 2],
-    ["MT/registry/usfa:MT:08013", "organization", 3, 2],
-    ["MT/registry/usfa:MT:07034", "organization", 3, 2],
-    ["MT/registry/usfa:MT:34014", "organization", 3, 2],
-    ["MT/registry/usfa:MT:11004", "organization", 3, 2],
-    ["MT/neris/FD30015046", "organization", 3, 42],
-    ["NC/neris/FD37007312", "organization", 3, 42],
-    ["NC/registry/usfa:NC:02502", "organization", 3, 2],
-    ["NC/registry/usfa:NC:00501", "organization", 3, 2],
-    ["NC/neris/FD37049540", "organization", 3, 42],
-    ["NC/neris/FD37049726", "organization", 3, 14],
-    ["NC/neris/FD37133931", "organization", 3, 42],
-    ["NC/registry/usfa:NC:location-206f7f8d164505897d38", "operator", 3, 41],
-    ["NC/neris/FD37191482", "organization", 3, 42],
-    ["NC/registry/usfa:NC:04212", "organization", 3, 43],
-    ["NC/registry/usfa:NC:location-6d67064f810261c8bafd", "operator", 3, 41],
-    ["ND/registry/usfa:ND:45023", "organization", 3, 2],
-    ["ND/registry/usfa:ND:36039", "organization", 3, 2],
-    ["ND/neris/FD38095128", "organization", 3, 42],
-    ["ND/registry/usfa:ND:49061", "organization", 3, 2],
-    ["ND/registry/usfa:ND:48098", "organization", 3, 2],
-    ["ND/registry/usfa:ND:09105", "organization", 3, 2],
-    ["ND/registry/usfa:ND:49127", "organization", 3, 2],
-    ["ND/registry/usfa:ND:45131", "organization", 3, 2],
-    ["ND/registry/usfa:ND:15148", "organization", 3, 2],
-    ["ND/registry/usfa:ND:25180", "organization", 3, 2],
-    ["ND/registry/usfa:ND:05187", "organization", 3, 2],
-    ["ND/neris/FD38099261", "organization", 3, 42],
-    ["ND/registry/usfa:ND:42223", "organization", 3, 2],
-    ["ND/registry/usfa:ND:27226", "organization", 3, 2],
-    ["ND/registry/usfa:ND:38241", "organization", 3, 2],
-    ["ND/registry/usfa:ND:21251", "organization", 3, 2],
-    ["ND/registry/usfa:ND:05259", "organization", 3, 2],
-    ["ND/registry/usfa:ND:02261", "organization", 3, 2],
-    ["ND/registry/usfa:ND:02270", "organization", 3, 2],
-    ["ND/registry/usfa:ND:14321", "organization", 3, 2],
-    ["ND/registry/usfa:ND:43324", "organization", 3, 2],
-    ["ND/registry/usfa:ND:31329", "organization", 3, 2],
-    ["ND/registry/usfa:ND:29331", "organization", 3, 2],
-    ["ND/registry/usfa:ND:location-8dfdd59a2c7481fa73a2", "operator", 3, 41],
-    ["NE/neris/FD31169804", "organization", 3, 42],
-    ["NE/neris/FD31183527", "organization", 3, 42],
-    ["NE/neris/FD31149065", "organization", 3, 42],
-    ["NE/neris/FD31065297", "organization", 3, 42],
-    ["NE/neris/FD31159933", "organization", 3, 42],
-    ["NE/neris/FD31145932", "organization", 3, 42],
-    ["NE/neris/FD31145529", "organization", 3, 42],
-    ["NE/registry/usfa:NE:32003", "organization", 3, 2],
-    ["NE/neris/FD31101032", "organization", 3, 42],
-    ["NE/registry/usfa:NE:25003", "organization", 3, 2],
-    ["NE/registry/usfa:NE:32007", "organization", 3, 2],
-    ["NE/registry/usfa:NE:35002", "organization", 3, 2],
-    ["NE/registry/usfa:NE:16003", "organization", 3, 2],
-    ["NE/neris/FD31141017", "organization", 3, 42],
-    ["NE/neris/FD31087493", "organization", 3, 42],
-    ["NE/neris/FD31169232", "organization", 3, 42],
-    ["NE/registry/usfa:NE:19001", "organization", 3, 2],
-    ["NE/neris/FD31095336", "organization", 3, 42],
-    ["NE/neris/FD31105482", "organization", 3, 42],
-    ["NE/neris/FD31009870", "organization", 3, 42],
-    ["NE/neris/FD31159593", "organization", 3, 42],
-    ["NE/neris/FD31033199", "organization", 3, 42],
-    ["NE/neris/FD31171732", "organization", 3, 42],
-    ["NE/registry/usfa:NE:29004", "organization", 3, 2],
-    ["NE/neris/FD31065667", "organization", 3, 42],
-    ["NE/neris/FD31001494", "organization", 3, 42],
-    ["NE/registry/usfa:NE:19004", "organization", 3, 2],
-    ["NE/neris/FD31177998", "organization", 3, 42],
-    ["NE/neris/FD31031112", "organization", 3, 42],
-    ["NE/registry/usfa:NE:10005", "organization", 3, 2],
-    ["NE/neris/FD31033706", "organization", 3, 42],
-    ["NE/neris/FD31117299", "organization", 3, 42],
-    ["NE/neris/FD31031255", "organization", 3, 42],
-    ["NE/registry/usfa:NE:63004", "organization", 3, 2],
-    ["NE/registry/usfa:NE:26004", "organization", 3, 2],
-    ["NE/registry/usfa:NE:35005", "organization", 3, 2],
-    ["NE/neris/FD31051712", "organization", 3, 42],
-    ["NE/registry/usfa:NE:03009", "organization", 3, 2],
-    ["NE/registry/usfa:NE:51002", "organization", 3, 2],
-    ["NE/registry/usfa:NE:77003", "organization", 3, 2],
-    ["NE/neris/FD31139668", "organization", 3, 42],
-    ["NE/neris/FD31067537", "organization", 3, 42],
-    ["NE/neris/FD31009934", "organization", 3, 42],
-    ["NE/neris/FD31163206", "organization", 3, 42],
-    ["NE/registry/usfa:NE:19006", "organization", 3, 2],
-    ["NE/registry/usfa:NE:46005", "organization", 3, 2],
-    ["NE/neris/FD31017269", "organization", 3, 42],
-    ["NE/registry/usfa:NE:51005", "organization", 3, 2],
-    ["NE/neris/FD31097053", "organization", 3, 42],
-    ["NE/neris/FD31143165", "organization", 3, 42],
-    ["NE/neris/FD31133004", "organization", 3, 42],
-    ["NE/registry/usfa:NE:50007", "organization", 3, 2],
-    ["NE/registry/usfa:NE:55005", "organization", 3, 2],
-    ["NE/registry/usfa:NE:location-55e048b2bc2a2f63df28", "operator", 3, 41],
-    ["NE/registry/usfa:NE:22007", "organization", 3, 2],
-    ["NH/registry/usfa:NH:N2008", "organization", 3, 2],
-    ["NH/registry/usfa:NH:location-10b7b3bb1d754b7146b4", "operator", 3, 41],
-    ["NJ/registry/usfa:NJ:location-1d020a0bfcf5c98ee676", "operator", 3, 41],
-    ["NJ/registry/usfa:NJ:location-e35151932d8a76851dc7", "operator", 3, 41],
-    ["NJ/registry/usfa:NJ:location-f86b0bc4b177f9971bcd", "operator", 3, 41],
-    ["NJ/registry/usfa:NJ:location-d2eb09845eb5b146539f", "operator", 3, 41],
-    ["NJ/registry/usfa:NJ:location-d89da4b7434627e04e2d", "operator", 3, 41],
-    ["NJ/registry/usfa:NJ:AF016", "organization", 3, 2],
-    ["NJ/registry/usfa:NJ:A2002", "organization", 3, 2],
-    ["NM/registry/usfa:NM:31001", "organization", 3, 2],
-    ["NM/registry/usfa:NM:06016", "organization", 3, 2],
-    ["NM/registry/usfa:NM:31013", "organization", 3, 2],
-    ["NM/registry/usfa:NM:13037", "organization", 3, 2],
-    ["NM/neris/FD35033516", "organization", 3, 42],
-    ["NM/registry/usfa:NM:location-a7d88e7c4e33f349b2cc", "operator", 3, 41],
-    ["NM/neris/FD35001364", "organization", 3, 42],
-    ["NM/neris/FD35035520", "organization", 3, 14],
-    ["NM/registry/usfa:NM:06051", "organization", 3, 2],
-    ["NM/registry/usfa:NM:31039", "organization", 3, 2],
-    ["NM/registry/usfa:NM:location-51ffafb1d140b5314580", "operator", 3, 41],
-    ["NM/neris/FD35039836", "organization", 3, 42],
-    ["NM/registry/usfa:NM:location-c778fbe1e070467588f5", "operator", 3, 41],
-    ["NM/registry/usfa:NM:location-23da7611c0ae61c22f77", "operator", 3, 41],
-    ["NM/registry/usfa:NM:39091", "organization", 3, 2],
-    ["NM/registry/usfa:NM:location-08aa09966bced5a89475", "operator", 3, 41],
-    ["NM/registry/usfa:NM:15085", "organization", 3, 2],
-    ["NM/registry/usfa:NM:03016", "organization", 3, 2],
-    ["NV/registry/usfa:NV:location-bd0ce687efa9da47aaf4", "operator", 3, 41],
-    ["NV/registry/usfa:NV:05852", "organization", 3, 2],
-    ["NV/neris/FD32009494", "organization", 3, 14],
-    ["NV/registry/usfa:NV:location-bb1326198dc73dafdf0a", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-19006e4d45f3afbddfbd", "operator", 3, 41],
-    ["NV/neris/FD32013958", "organization", 3, 42],
-    ["NV/registry/usfa:NV:location-15af909a3ee5defd3b2b", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-977b225cdc5b9c3b6d2a", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-2de0d0998f4058aed936", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-6b023de113653b19bc7d", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-b42dd9acceff6465cd73", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-a3a59e5000ccd86fcd8a", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-5cd8148cbc0f94d5ca20", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-7142a9645db5fb9be012", "operator", 3, 41],
-    ["NV/registry/usfa:NV:13003", "organization", 3, 2],
-    ["NV/registry/usfa:NV:location-14576324ca1ad38d2b4d", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-6746ddba6b4a1d301b79", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-e7332f5dcae968939f99", "operator", 3, 41],
-    ["NV/registry/usfa:NV:10004", "organization", 3, 2],
-    ["NV/registry/usfa:NV:location-4d7027b55134175124bf", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-02e237eeb7335484e2fb", "operator", 3, 41],
-    ["NV/registry/usfa:NV:05850", "organization", 3, 2],
-    ["NV/registry/usfa:NV:location-906c3f8d50679fe89f6d", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-26c59e737b109876fec7", "operator", 3, 41],
-    ["NV/registry/usfa:NV:17851", "organization", 3, 2],
-    ["NV/registry/usfa:NV:location-cae32280c808a0e5dca3", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-ffbec08718fbabcc0135", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-46fe8ca33ba417bf1dc3", "operator", 3, 41],
-    ["NV/registry/usfa:NV:05867", "organization", 3, 2],
-    ["NV/registry/usfa:NV:location-6e032bddd67faca54b7c", "operator", 3, 41],
-    ["NV/registry/usfa:NV:location-820281f1e2350fe64102", "operator", 3, 41],
-    ["NV/registry/usfa:NV:12904", "organization", 3, 2],
-    ["NY/registry/usfa:NY:location-5b24dfde524711413024", "operator", 3, 41],
-    ["NY/registry/usfa:NY:location-adfeeb00e3ac5bb851f7", "operator", 3, 41],
-    ["NY/regional-ems/NY-WREMSCO:row:13:45d45d4921eba92d", "organization", 3, 44],
-    ["NY/registry/usfa:NY:05011", "organization", 3, 2],
-    ["NY/registry/usfa:NY:location-a97f5f9ad2687353f926", "operator", 3, 41],
-    ["NY/registry/usfa:NY:location-ce485fd1a67619ee0bac", "operator", 3, 41],
-    ["NY/neris/FD36087923", "organization", 3, 42],
-    ["NY/regional-ems/NY-WREMSCO:row:41:61e2ff6b1f7e3336", "organization", 3, 44],
-    ["NY/neris/FD36103888", "organization", 3, 42],
-    ["NY/registry/usfa:NY:location-f9850ba61bcefff7afa9", "operator", 3, 41],
-    ["NY/registry/usfa:NY:location-a1efa46c4f6a62f18eb1", "operator", 3, 41],
-    ["NY/registry/usfa:NY:47413", "organization", 3, 2],
-    ["NY/regional-ems/NY-WREMSCO:row:67:504699b4ef097b2a", "organization", 3, 44],
-    ["NY/registry/usfa:NY:location-106acdcd1e41f938febd", "operator", 3, 41],
-    ["NY/registry/usfa:NY:location-1582724442ff64925a18", "operator", 3, 41],
-    ["NY/registry/usfa:NY:05031", "organization", 3, 2],
-    ["NY/registry/usfa:NY:01321", "organization", 3, 2],
-    ["NY/registry/usfa:NY:15712", "organization", 3, 2],
-    ["NY/neris/FD36009531", "organization", 3, 42],
-    ["NY/registry/usfa:NY:38030", "organization", 3, 2],
-    ["OH/registry/usfa:OH:location-c244f23146b5b129b4f8", "operator", 3, 41],
-    ["OH/state-ems/67-E002", "organization", 3, 45],
-    ["OH/neris/FD39069813", "organization", 3, 14],
-    ["OH/state-ems/15-E010", "organization", 3, 46],
-    ["OH/registry/usfa:OH:79042", "organization", 3, 2],
-    ["OH/state-ems/77-E004", "organization", 3, 47],
-    ["OH/registry/usfa:OH:location-e59ab6356c56aad084e1", "operator", 3, 41],
-    ["OH/state-ems/65-E310", "organization", 3, 48],
-    ["OH/state-ems/34-E010", "organization", 3, 49],
-    ["OH/registry/usfa:OH:location-135abfed5bd2a1faf28d", "operator", 3, 41],
-    ["OH/state-ems/45-999", "organization", 3, 50],
-    ["OH/state-ems/67-E006", "organization", 3, 51],
-    ["OK/neris/FD40139760", "organization", 3, 42],
-    ["OK/registry/usfa:OK:location-3f9e95235ed2348aafda", "operator", 3, 41],
-    ["OK/registry/usfa:OK:57024", "organization", 3, 2],
-    ["OK/registry/usfa:OK:54001", "organization", 3, 2],
-    ["OK/neris/FD40121037", "organization", 3, 42],
-    ["OK/registry/usfa:OK:68019", "organization", 3, 2],
-    ["OK/registry/usfa:OK:35001", "organization", 3, 2],
-    ["OK/registry/usfa:OK:23006", "organization", 3, 2],
-    ["OK/registry/usfa:OK:01005", "organization", 3, 2],
-    ["OK/neris/FD40007808", "organization", 3, 42],
-    ["OK/registry/usfa:OK:21009", "organization", 3, 2],
-    ["OK/neris/FD40017354", "organization", 3, 42],
-    ["OK/neris/FD40067828", "organization", 3, 42],
-    ["OK/registry/usfa:OK:18009", "organization", 3, 2],
-    ["OK/registry/usfa:OK:04007", "organization", 3, 2],
-    ["OK/registry/usfa:OK:64010", "organization", 3, 2],
-    ["OK/registry/usfa:OK:65002", "organization", 3, 2],
-    ["OK/neris/FD40141921", "organization", 3, 42],
-    ["OK/registry/usfa:OK:49003", "organization", 3, 2],
-    ["OK/neris/FD40067558", "organization", 3, 14],
-    ["OK/registry/usfa:OK:location-08a28ab474ee0570e55f", "operator", 3, 41],
-    ["OK/neris/FD40141736", "organization", 3, 42],
-    ["OK/registry/usfa:OK:01012", "organization", 3, 2],
-    ["OK/registry/usfa:OK:08017", "organization", 3, 2],
-    ["OK/registry/usfa:OK:49010", "organization", 3, 2],
-    ["OK/registry/usfa:OK:37005", "organization", 3, 2],
-    ["OK/registry/usfa:OK:68003", "organization", 3, 2],
-    ["OK/registry/usfa:OK:63007", "organization", 3, 2],
-    ["OK/registry/usfa:OK:38006", "organization", 3, 2],
-    ["OK/neris/FD40043846", "organization", 3, 42],
-    ["OK/registry/usfa:OK:15008", "organization", 3, 2],
-    ["OK/registry/usfa:OK:70005", "organization", 3, 2],
-    ["OK/registry/usfa:OK:40020", "organization", 3, 2],
-    ["OK/registry/usfa:OK:49005", "organization", 3, 2],
-    ["OK/registry/usfa:OK:38009", "organization", 3, 2],
-    ["OK/neris/FD40015814", "organization", 3, 42],
-    ["OK/registry/usfa:OK:54010", "organization", 3, 2],
-    ["OK/registry/usfa:OK:08018", "organization", 3, 2],
-    ["OK/registry/usfa:OK:22008", "organization", 3, 2],
-    ["OK/registry/usfa:OK:39006", "organization", 3, 2],
-    ["OK/registry/usfa:OK:28003", "organization", 3, 2],
-    ["OR/registry/usfa:OR:location-2fe97e8c46fedb5ec2a0", "operator", 3, 41],
-    ["OR/registry/usfa:OR:00010", "organization", 3, 2],
-    ["OR/registry/usfa:OR:location-b26528b9748f82146f76", "operator", 3, 41],
-    ["OR/neris/FD41037954", "organization", 3, 14],
-    ["OR/neris/FD41031321", "organization", 3, 42],
-    ["PA/registry/usfa:PA:location-7cb2c193007d38b19cec", "operator", 3, 41],
-    ["PA/registry/usfa:PA:23079", "organization", 3, 2],
-    ["PA/registry/usfa:PA:location-479ffc28666a0b49245d", "operator", 3, 41],
-    ["PA/registry/usfa:PA:location-b824d149ca26c1f8159c", "operator", 3, 41],
-    ["PA/registry/usfa:PA:40012", "organization", 3, 2],
-    ["PA/registry/usfa:PA:location-3d5f0399f40a3972b41c", "operator", 3, 41],
-    ["PA/registry/usfa:PA:location-81e88db5a91eef91ab37", "operator", 3, 41],
-    ["PA/registry/usfa:PA:13018", "organization", 3, 2],
-    ["PA/registry/usfa:PA:65018", "organization", 3, 2],
-    ["PA/neris/FD42059978", "organization", 3, 42],
-    ["PA/registry/usfa:PA:location-b2480b4dd343b6814938", "operator", 3, 41],
-    ["PA/registry/usfa:PA:location-6e56812e36c44dac3124", "operator", 3, 41],
-    ["PA/registry/usfa:PA:location-d5ea11b4ba4e727fc240", "operator", 3, 41],
-    ["PA/registry/usfa:PA:09043", "organization", 3, 2],
-    ["PA/neris/FD42011967", "organization", 3, 42],
-    ["PA/registry/usfa:PA:location-086086a9d067b24198a2", "operator", 3, 41],
-    ["PA/registry/usfa:PA:location-42a92067759291ccb605", "operator", 3, 41],
-    ["PA/registry/usfa:PA:07021", "organization", 3, 2],
-    ["PA/registry/usfa:PA:location-0bec07d97514acdb41de", "operator", 3, 41],
-    ["PA/registry/usfa:PA:location-078ff8b99faf6e80eabc", "operator", 3, 41],
-    ["PA/registry/usfa:PA:location-f39a963bbc5dac3c2d35", "operator", 3, 41],
-    ["PA/registry/usfa:PA:32320", "organization", 3, 2],
-    ["RI/registry/usfa:RI:03601", "organization", 3, 2],
-    ["RI/registry/usfa:RI:location-d775cd2a560846fa9144", "operator", 3, 41],
-    ["SC/registry/usfa:SC:location-810904861458c29204cb", "operator", 3, 41],
-    ["SD/neris/FD46129006", "organization", 3, 42],
-    ["SD/registry/usfa:SD:27001", "organization", 3, 2],
-    ["SD/registry/usfa:SD:21003", "organization", 3, 2],
-    ["SD/neris/FD46097938", "organization", 3, 14],
-    ["SD/neris/FD46079248", "organization", 3, 42],
-    ["SD/neris/FD46113602", "organization", 3, 42],
-    ["SD/registry/usfa:SD:29005", "organization", 3, 2],
-    ["SD/neris/FD46051780", "organization", 3, 42],
-    ["SD/registry/usfa:SD:27006", "organization", 3, 2],
-    ["SD/neris/FD46121677", "organization", 3, 42],
-    ["SD/registry/usfa:SD:55006", "organization", 3, 2],
-    ["SD/neris/FD46113878", "organization", 3, 42],
-    ["SD/registry/usfa:SD:16003", "organization", 3, 2],
-    ["SD/registry/usfa:SD:45003", "organization", 3, 2],
-    ["TN/neris/FD47031460", "organization", 3, 42],
-    ["TN/registry/usfa:TN:94101", "organization", 3, 2],
-    ["TN/registry/usfa:TN:04851", "organization", 3, 43],
-    ["TN/registry/usfa:TN:70121", "organization", 3, 2],
-    ["TN/registry/usfa:TN:location-58923c5babb2eccc5203", "operator", 3, 41],
-    ["TN/registry/usfa:TN:04831", "organization", 3, 2],
-    ["TN/registry/usfa:TN:location-8b3faa50683b41112e4b", "operator", 3, 41],
-    ["TN/registry/usfa:TN:location-d17c4c078961eca0387f", "operator", 3, 41],
-    ["TN/registry/usfa:TN:31711", "organization", 3, 2],
-    ["TN/registry/usfa:TN:89151", "organization", 3, 2],
-    ["TX/neris/FD48115309", "organization", 3, 42],
-    ["TX/neris/FD48483493", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-11ae2063a16fd442b92a", "operator", 3, 41],
-    ["TX/neris/FD48219803", "organization", 3, 42],
-    ["TX/neris/FD48011986", "organization", 3, 42],
-    ["TX/neris/FD48147731", "organization", 3, 42],
-    ["TX/neris/FD48389527", "organization", 3, 42],
-    ["TX/neris/FD48507569", "organization", 3, 42],
-    ["TX/neris/FD48043869", "organization", 3, 42],
-    ["TX/neris/FD48033568", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-9ac810229b702869240b", "operator", 3, 41],
-    ["TX/registry/usfa:TX:location-79f6644ad7afcd9be2d2", "operator", 3, 41],
-    ["TX/registry/usfa:TX:WB440", "organization", 3, 2],
-    ["TX/neris/FD48237593", "organization", 3, 42],
-    ["TX/neris/FD48351379", "organization", 3, 42],
-    ["TX/neris/FD48065105", "organization", 3, 42],
-    ["TX/neris/FD48477025", "organization", 3, 42],
-    ["TX/neris/FD48429558", "organization", 3, 42],
-    ["TX/neris/FD48149124", "organization", 3, 42],
-    ["TX/neris/FD48319718", "organization", 3, 42],
-    ["TX/neris/FD48109207", "organization", 3, 42],
-    ["TX/neris/FD48457887", "organization", 3, 42],
-    ["TX/registry/usfa:TX:NH405", "organization", 3, 2],
-    ["TX/neris/FD48013452", "organization", 3, 42],
-    ["TX/neris/FD48417952", "organization", 3, 42],
-    ["TX/neris/FD48083757", "organization", 3, 42],
-    ["TX/neris/FD48321728", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-ceb7f33f0367ee95f6c7", "operator", 3, 41],
-    ["TX/registry/usfa:TX:location-9eefb312ed209b2352e0", "operator", 3, 41],
-    ["TX/registry/usfa:TX:BK407", "organization", 3, 2],
-    ["TX/neris/FD48501776", "organization", 3, 42],
-    ["TX/neris/FD48141896", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-5072cd16ca649422d499", "operator", 3, 41],
-    ["TX/registry/usfa:TX:PP201", "organization", 3, 2],
-    ["TX/neris/FD48265538", "organization", 3, 42],
-    ["TX/neris/FD48161334", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-ad94f265f619c2f880b3", "operator", 3, 41],
-    ["TX/neris/FD48153353", "organization", 3, 42],
-    ["TX/neris/FD48173171", "organization", 3, 42],
-    ["TX/neris/FD48415772", "organization", 3, 42],
-    ["TX/neris/FD48337981", "organization", 3, 42],
-    ["TX/neris/FD48239086", "organization", 3, 42],
-    ["TX/neris/FD48229890", "organization", 3, 42],
-    ["TX/neris/FD48255017", "organization", 3, 42],
-    ["TX/neris/FD48481752", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-468f4dabc075ea321917", "operator", 3, 41],
-    ["TX/registry/usfa:TX:location-47e91077deed7ceef989", "operator", 3, 41],
-    ["TX/registry/usfa:TX:location-899f414b61c709813cdc", "operator", 3, 41],
-    ["TX/neris/FD48245227", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-df886afa1805d52fcda0", "operator", 3, 41],
-    ["TX/neris/FD48069781", "organization", 3, 42],
-    ["TX/neris/FD48205667", "organization", 3, 42],
-    ["TX/registry/usfa:TX:NR304", "organization", 3, 2],
-    ["TX/registry/usfa:TX:PV304", "organization", 3, 2],
-    ["TX/neris/FD48015507", "organization", 3, 42],
-    ["TX/neris/FD48235752", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-f3d4e4698fccc8111f2d", "operator", 3, 41],
-    ["TX/registry/usfa:TX:location-834a65e6d85d7fc34b93", "operator", 3, 41],
-    ["TX/registry/usfa:TX:location-299b8782456e3716be74", "operator", 3, 41],
-    ["TX/registry/usfa:TX:GS206", "organization", 3, 2],
-    ["TX/registry/usfa:TX:NU301", "organization", 3, 2],
-    ["TX/neris/FD48225134", "organization", 3, 42],
-    ["TX/neris/FD48263759", "organization", 3, 42],
-    ["TX/neris/FD48269996", "organization", 3, 42],
-    ["TX/neris/FD48299999", "organization", 3, 42],
-    ["TX/registry/usfa:TX:NC204", "organization", 3, 2],
-    ["TX/neris/FD48353965", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-293e2e0cacf0f479bcdc", "operator", 3, 41],
-    ["TX/neris/FD48217446", "organization", 3, 42],
-    ["TX/registry/usfa:TX:PG311", "organization", 3, 2],
-    ["TX/registry/usfa:TX:location-5d8dd06444a920a5e36e", "operator", 3, 41],
-    ["TX/neris/FD48441948", "organization", 3, 42],
-    ["TX/neris/FD48369476", "organization", 3, 42],
-    ["TX/neris/FD48179053", "organization", 3, 42],
-    ["TX/neris/FD48291516", "organization", 3, 42],
-    ["TX/neris/FD48295230", "organization", 3, 42],
-    ["TX/registry/usfa:TX:ST402", "organization", 3, 2],
-    ["TX/neris/FD48347869", "organization", 3, 42],
-    ["TX/neris/FD48061750", "organization", 3, 14],
-    ["TX/neris/FD48503718", "organization", 3, 42],
-    ["TX/neris/FD48317558", "organization", 3, 42],
-    ["TX/neris/FD48347220", "organization", 3, 42],
-    ["TX/neris/FD48483666", "organization", 3, 42],
-    ["TX/neris/FD48309475", "organization", 3, 42],
-    ["TX/neris/FD48417188", "organization", 3, 42],
-    ["TX/neris/FD48503492", "organization", 3, 42],
-    ["TX/neris/FD48305477", "organization", 3, 42],
-    ["TX/neris/FD48503709", "organization", 3, 42],
-    ["TX/neris/FD48353994", "organization", 3, 42],
-    ["TX/registry/usfa:TX:GT302", "organization", 3, 2],
-    ["TX/neris/FD48181831", "organization", 3, 42],
-    ["TX/neris/FD48387563", "organization", 3, 14],
-    ["TX/registry/usfa:TX:location-1da56992f7b92a5fdf8e", "operator", 3, 41],
-    ["TX/registry/usfa:TX:BB433", "organization", 3, 2],
-    ["TX/registry/usfa:TX:PH404", "organization", 3, 2],
-    ["TX/neris/FD48095186", "organization", 3, 42],
-    ["TX/neris/FD48297397", "organization", 3, 42],
-    ["TX/neris/FD48025368", "organization", 3, 42],
-    ["TX/registry/usfa:TX:WR202", "organization", 3, 2],
-    ["TX/neris/FD48307270", "organization", 3, 42],
-    ["TX/neris/FD48057872", "organization", 3, 42],
-    ["TX/registry/usfa:TX:BS403", "organization", 3, 2],
-    ["TX/neris/FD48287848", "organization", 3, 42],
-    ["TX/neris/FD48473501", "organization", 3, 42],
-    ["TX/neris/FD48333858", "organization", 3, 42],
-    ["TX/neris/FD48349479", "organization", 3, 42],
-    ["TX/neris/FD48059854", "organization", 3, 42],
-    ["TX/neris/FD48475148", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-1ecd722040ef8a09c1eb", "operator", 3, 41],
-    ["TX/neris/FD48197435", "organization", 3, 42],
-    ["TX/neris/FD48225964", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-c524724eebd31090f2c2", "operator", 3, 41],
-    ["TX/neris/FD48345794", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-10015558216f54f30b4b", "operator", 3, 41],
-    ["TX/neris/FD48207620", "organization", 3, 42],
-    ["TX/neris/FD48347959", "organization", 3, 42],
-    ["TX/neris/FD48427370", "organization", 3, 42],
-    ["TX/neris/FD48411191", "organization", 3, 42],
-    ["TX/neris/FD48297591", "organization", 3, 42],
-    ["TX/registry/usfa:TX:WP316", "organization", 3, 2],
-    ["TX/registry/usfa:TX:location-3e4a091a0d0c31ff8355", "operator", 3, 41],
-    ["TX/neris/FD48061809", "organization", 3, 42],
-    ["TX/registry/usfa:TX:GX401", "organization", 3, 2],
-    ["TX/neris/FD48417645", "organization", 3, 42],
-    ["TX/neris/FD48001766", "organization", 3, 42],
-    ["TX/registry/usfa:TX:PH305", "organization", 3, 2],
-    ["TX/registry/usfa:TX:VY401", "organization", 3, 2],
-    ["TX/neris/FD48421238", "organization", 3, 42],
-    ["TX/neris/FD48223383", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-ba257c2f9dab01ee337c", "operator", 3, 41],
-    ["TX/registry/usfa:TX:location-b9f6acb71776d7f099a7", "operator", 3, 41],
-    ["TX/registry/usfa:TX:KT209", "organization", 3, 2],
-    ["TX/neris/FD48353021", "organization", 3, 42],
-    ["TX/neris/FD48321358", "organization", 3, 42],
-    ["TX/neris/FD48201854", "organization", 3, 42],
-    ["TX/neris/FD48455775", "organization", 3, 42],
-    ["TX/registry/usfa:TX:SK404", "organization", 3, 2],
-    ["TX/registry/usfa:TX:location-4fbc8d8da7113c2d099a", "operator", 3, 41],
-    ["TX/neris/FD48203198", "organization", 3, 42],
-    ["TX/neris/FD48461271", "organization", 3, 42],
-    ["TX/neris/FD48243982", "organization", 3, 42],
-    ["TX/neris/FD48083639", "organization", 3, 42],
-    ["TX/neris/FD48109487", "organization", 3, 42],
-    ["TX/neris/FD48239552", "organization", 3, 42],
-    ["TX/registry/usfa:TX:location-0447a531f5cf6df131fd", "operator", 3, 41],
-    ["TX/neris/FD48113481", "organization", 3, 42],
-    ["TX/neris/FD48321338", "organization", 3, 42],
-    ["TX/neris/FD48225612", "organization", 3, 42],
-    ["TX/neris/FD48115896", "organization", 3, 42],
-    ["TX/neris/FD48445723", "organization", 3, 42],
-    ["TX/neris/FD48073941", "organization", 3, 42],
-    ["TX/neris/FD48485696", "organization", 3, 42],
-    ["TX/neris/FD48491963", "organization", 3, 14],
-    ["TX/registry/usfa:TX:location-e36289ddf7cb017e66c1", "operator", 3, 41],
-    ["TX/registry/usfa:TX:RS306", "organization", 3, 2],
-    ["UT/registry/usfa:UT:location-118b55d67f0f5f0b71da", "operator", 3, 41],
-    ["UT/registry/usfa:UT:17003", "organization", 3, 2],
-    ["UT/registry/usfa:UT:45001", "organization", 3, 2],
-    ["UT/registry/usfa:UT:17011", "organization", 3, 2],
-    ["UT/neris/FD49003428", "organization", 3, 42],
-    ["UT/registry/usfa:UT:55004", "organization", 3, 2],
-    ["UT/neris/FD49039060", "organization", 3, 42],
-    ["UT/neris/FD49031799", "organization", 3, 42],
-    ["UT/registry/usfa:UT:37003", "organization", 3, 2],
-    ["UT/registry/usfa:UT:37009", "organization", 3, 2],
-    ["UT/registry/usfa:UT:37005", "organization", 3, 2],
-    ["UT/neris/FD49003112", "organization", 3, 42],
-    ["UT/registry/usfa:UT:55005", "organization", 3, 2],
-    ["UT/neris/FD49037067", "organization", 3, 42],
-    ["UT/neris/FD49011365", "organization", 3, 42],
-    ["VA/registry/usfa:VA:10511", "organization", 3, 2],
-    ["VA/registry/usfa:VA:54098", "organization", 3, 2],
-    ["VA/registry/usfa:VA:13114", "organization", 3, 2],
-    ["VA/registry/usfa:VA:location-f0bb464a7f847c08c40a", "operator", 3, 41],
-    ["VA/registry/usfa:VA:location-17a88e712ec46822b701", "operator", 3, 41],
-    ["VA/neris/FD51033083", "organization", 3, 14],
-    ["VA/neris/FD51135739", "organization", 3, 42],
-    ["VA/registry/usfa:VA:02903", "organization", 3, 2],
-    ["VA/registry/usfa:VA:02709", "organization", 3, 2],
-    ["VA/registry/usfa:VA:10502", "organization", 3, 2],
-    ["VA/neris/FD51179976", "organization", 3, 42],
-    ["VA/neris/FD51153113", "organization", 3, 14],
-    ["VA/registry/usfa:VA:location-2cf8c907b5d4e1b13bc0", "operator", 3, 41],
-    ["VA/registry/usfa:VA:10506", "organization", 3, 43],
-    ["VA/registry/usfa:VA:location-68f7231516c02ec95031", "operator", 3, 41],
-    ["VA/neris/FD51013000", "organization", 3, 42],
-    ["VT/registry/usfa:VT:11054", "organization", 3, 2],
-    ["VT/registry/usfa:VT:06194", "organization", 3, 43],
-    ["VT/registry/usfa:VT:01561", "organization", 3, 2],
-    ["VT/registry/usfa:VT:03579", "organization", 3, 2],
-    ["VT/neris/FD50027082", "organization", 3, 42],
-    ["VT/registry/usfa:VT:02771", "organization", 3, 2],
-    ["WA/registry/usfa:WA:38M01", "organization", 3, 2],
-    ["WA/registry/usfa:WA:location-94b7fc98081006f9eff0", "operator", 3, 41],
-    ["WA/registry/usfa:WA:location-cd5deb29df06f82087ce", "operator", 3, 41],
-    ["WA/registry/usfa:WA:09D03", "organization", 3, 2],
-    ["WA/registry/usfa:WA:20D10", "organization", 3, 2],
-    ["WA/registry/usfa:WA:21D17", "organization", 3, 2],
-    ["WA/registry/usfa:WA:38M07", "organization", 3, 2],
-    ["WA/registry/usfa:WA:30M01", "organization", 3, 2],
-    ["WA/registry/usfa:WA:27D11", "organization", 3, 2],
-    ["WA/registry/usfa:WA:location-0cbd10937765a695ad39", "operator", 3, 41],
-    ["WA/registry/usfa:WA:location-61f8d50a25d4a8aa0ba5", "operator", 3, 41],
-    ["WA/registry/usfa:WA:38D02", "organization", 3, 2],
-    ["WA/registry/usfa:WA:location-9cfbcd2c7d7c2062c63b", "operator", 3, 41],
-    ["WA/registry/usfa:WA:location-9be983680efee0a5672c", "operator", 3, 41],
-    ["WA/registry/usfa:WA:32M11", "organization", 3, 2],
-    ["WI/registry/usfa:WI:47010", "organization", 3, 2],
-    ["WI/registry/usfa:WI:35040", "organization", 3, 2],
-    ["WI/registry/usfa:WI:68130", "organization", 3, 2],
-    ["WI/registry/usfa:WI:08090", "organization", 3, 2],
-    ["WI/registry/usfa:WI:59150", "organization", 3, 2],
-    ["WI/registry/usfa:WI:44220", "organization", 3, 2],
-    ["WI/registry/usfa:WI:39040", "organization", 3, 2],
-    ["WI/registry/usfa:WI:34020", "organization", 3, 2],
-    ["WI/registry/usfa:WI:68110", "organization", 3, 2],
-    ["WI/registry/usfa:WI:15080", "organization", 3, 2],
-    ["WI/registry/usfa:WI:06070", "organization", 3, 2],
-    ["WY/neris/FD56001143", "organization", 3, 14],
-    ["WY/registry/usfa:WY:07531", "organization", 3, 2],
-    ["WY/registry/usfa:WY:37541", "organization", 3, 2],
-    ["WY/registry/usfa:WY:48201", "organization", 3, 2]
+    [
+      "OH/state-ems/25-107",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/21-111",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/25-113",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/49-109",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/25-117",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/51-113",
+      "medical",
+      1,
+      1
+    ],
+    [
+      "OH/state-ems/12-113",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/59-011",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/51-300",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/21-121",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/12-117",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/25-129",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/65-123",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/51-203",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/49-E004",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/70-129",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "OH/state-ems/70-131",
+      "medical",
+      1,
+      0
+    ],
+    [
+      "AR/registry/usfa:AR:15010",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "CT/registry/usfa:CT:02291",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "FL/state-ems/10066",
+      "operations",
+      2,
+      3
+    ],
+    [
+      "FL/state-ems/1001",
+      "operations",
+      2,
+      4
+    ],
+    [
+      "FL/state-ems/1501",
+      "operations",
+      2,
+      5
+    ],
+    [
+      "FL/state-ems/2001",
+      "grant",
+      2,
+      6
+    ],
+    [
+      "FL/state-ems/10078",
+      "operations",
+      2,
+      7
+    ],
+    [
+      "FL/state-ems/3001",
+      "operations",
+      2,
+      8
+    ],
+    [
+      "FL/state-ems/3401",
+      "operations",
+      2,
+      9
+    ],
+    [
+      "FL/state-ems/3602",
+      "medical",
+      2,
+      10
+    ],
+    [
+      "FL/state-ems/4102",
+      "operations",
+      2,
+      11
+    ],
+    [
+      "FL/registry/usfa:FL:19022",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "FL/registry/usfa:FL:N2021",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "FL/state-ems/10095",
+      "operations",
+      2,
+      12
+    ],
+    [
+      "FL/state-ems/6301",
+      "operations",
+      2,
+      13
+    ],
+    [
+      "ID/registry/usfa:ID:09335",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "IL/neris/FD17071682",
+      "operations",
+      2,
+      14
+    ],
+    [
+      "MA/state-ems/AMB-3443",
+      "operations",
+      2,
+      15
+    ],
+    [
+      "MA/state-ems/AMB-3933",
+      "operations",
+      2,
+      16
+    ],
+    [
+      "MN/neris/FD27165077",
+      "operations",
+      2,
+      14
+    ],
+    [
+      "MS/neris/FD28137236",
+      "operations",
+      2,
+      14
+    ],
+    [
+      "MT/registry/usfa:MT:42101",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "NM/registry/usfa:NM:05055",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "NY/registry/usfa:NY:27008",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "OH/state-ems/29-103",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/36-E002",
+      "operations",
+      2,
+      18
+    ],
+    [
+      "OH/state-ems/29-E002",
+      "operations",
+      2,
+      19
+    ],
+    [
+      "OH/state-ems/39-E002",
+      "operations",
+      2,
+      20
+    ],
+    [
+      "OH/state-ems/31-103",
+      "outcome",
+      2,
+      21
+    ],
+    [
+      "OH/state-ems/31-103",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/45-E002",
+      "operations",
+      2,
+      22
+    ],
+    [
+      "OH/state-ems/31-073",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/41-E012",
+      "operations",
+      2,
+      23
+    ],
+    [
+      "OH/state-ems/09-101",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/75-E004",
+      "operations",
+      2,
+      24
+    ],
+    [
+      "OH/state-ems/27-E002",
+      "operations",
+      2,
+      25
+    ],
+    [
+      "OH/state-ems/83-017",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/12-E004",
+      "operations",
+      2,
+      26
+    ],
+    [
+      "OH/state-ems/50-E002",
+      "operations",
+      2,
+      27
+    ],
+    [
+      "OH/state-ems/09-107",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/45-229",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/84-015",
+      "outcome",
+      2,
+      21
+    ],
+    [
+      "OH/state-ems/31-053",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/84-E006",
+      "operations",
+      2,
+      28
+    ],
+    [
+      "OH/state-ems/25-E126",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/25-E308",
+      "operations",
+      2,
+      29
+    ],
+    [
+      "OH/state-ems/52-E002",
+      "operations",
+      2,
+      30
+    ],
+    [
+      "OH/state-ems/29-023",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/08-E008",
+      "operations",
+      2,
+      31
+    ],
+    [
+      "OH/state-ems/46-E006",
+      "operations",
+      2,
+      32
+    ],
+    [
+      "OH/state-ems/64-E006",
+      "operations",
+      2,
+      33
+    ],
+    [
+      "OH/state-ems/47-E006",
+      "operations",
+      2,
+      34
+    ],
+    [
+      "OH/state-ems/76-E020",
+      "operations",
+      2,
+      35
+    ],
+    [
+      "OH/state-ems/19-E010",
+      "operations",
+      2,
+      36
+    ],
+    [
+      "OH/state-ems/83-115",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/25-049",
+      "outcome",
+      2,
+      21
+    ],
+    [
+      "OH/state-ems/73-007",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/73-E016",
+      "operations",
+      2,
+      37
+    ],
+    [
+      "OH/state-ems/68-E010",
+      "operations",
+      2,
+      38
+    ],
+    [
+      "OH/state-ems/09-123",
+      "outcome",
+      2,
+      21
+    ],
+    [
+      "OH/state-ems/09-123",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/45-227",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/86-E002",
+      "operations",
+      2,
+      39
+    ],
+    [
+      "OH/registry/usfa:OH:72019",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "OH/state-ems/25-133",
+      "outcome",
+      2,
+      21
+    ],
+    [
+      "OH/state-ems/25-133",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OH/state-ems/29-021",
+      "purchasing",
+      2,
+      17
+    ],
+    [
+      "OK/registry/usfa:OK:07019",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:04003",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:53003",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:48011",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "OR/neris/FD41023820",
+      "operations",
+      2,
+      14
+    ],
+    [
+      "OR/neris/FD41015183",
+      "operations",
+      2,
+      14
+    ],
+    [
+      "SC/registry/usfa:SC:02601",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "SD/registry/usfa:SD:03005",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "SD/registry/usfa:SD:43002",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "VT/registry/usfa:VT:06402",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:39030",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:28020",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:67080",
+      "operations",
+      2,
+      2
+    ],
+    [
+      "WY/neris/FD56025125",
+      "operations",
+      2,
+      14
+    ],
+    [
+      "AK/registry/usfa:AK:28110",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/registry/usfa:AK:location-aa35df07d76256484ee1",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AK/neris/FD02016842",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02170899",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02164781",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02180978",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/registry/usfa:AK:21105",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/registry/usfa:AK:15200",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/neris/FD02198701",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02070070",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02020736",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/registry/usfa:AK:36300",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/registry/usfa:AK:32500",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/neris/FD02105637",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02240345",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "AK/neris/FD02105115",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02198301",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02180986",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/registry/usfa:AK:25222",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/neris/FD02050478",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/registry/usfa:AK:31250",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/registry/usfa:AK:34511",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/neris/FD02122345",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02066809",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/registry/usfa:AK:29107",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/registry/usfa:AK:32301",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/registry/usfa:AK:23110",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/registry/usfa:AK:22105",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/neris/FD02066038",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02070044",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02170376",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/neris/FD02090341",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AK/registry/usfa:AK:28220",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/registry/usfa:AK:25230",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AK/registry/usfa:AK:24700",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/neris/FD01087771",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/registry/usfa:AL:04103",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/neris/FD01045896",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/neris/FD01029846",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/registry/usfa:AL:00904",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/registry/usfa:AL:01207",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/registry/usfa:AL:AE013",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/neris/FD01119654",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/neris/FD01091122",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/registry/usfa:AL:location-f47617547ecef9ed9624",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AL/registry/usfa:AL:location-bce5babf59695aa61659",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AL/registry/usfa:AL:location-fbfb13891974a998542a",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AL/registry/usfa:AL:05309",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/registry/usfa:AL:AF021",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/registry/usfa:AL:05403",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/neris/FD01053447",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/neris/FD01099976",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/registry/usfa:AL:location-63bb8486221c234a8a10",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AL/registry/usfa:AL:06611",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/registry/usfa:AL:location-334631df21512ac05331",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AL/registry/usfa:AL:location-19b4409ae32e627e7b53",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AL/neris/FD01063990",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/neris/FD01127717",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/registry/usfa:AL:03919",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AL/registry/usfa:AL:location-b7572b8317728da5a854",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AL/registry/usfa:AL:location-4b64e12d9b3d78b332f6",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AL/registry/usfa:AL:location-9d32e096b62dfa8972a6",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AL/neris/FD01063033",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AL/registry/usfa:AL:location-c559e1bed5693e70c57e",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AR/registry/usfa:AR:64009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05061240",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05077441",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05011922",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:08006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05023134",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05023779",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05121971",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:42013",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05039768",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05105708",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05057330",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05005129",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05147777",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:59007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:10007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05019045",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05101785",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05119293",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05067924",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05091469",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05081203",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05091118",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05049887",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05035895",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05079160",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05025698",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05129923",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05127663",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:53003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:64010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05113409",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:06000",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05037870",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:71009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05133323",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05035008",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05071817",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:55005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:51006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05083985",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:65002",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05107015",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:37006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05141563",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05049589",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:17012",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05025806",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05097725",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:68004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05083385",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05087763",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05021034",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "AR/registry/usfa:AR:34000",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05073286",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:48003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:30009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:14008",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:13007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05049539",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:59011",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:35004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05047465",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05011540",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05119522",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05027918",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:22000",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:07004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:59004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05013612",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05057797",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:75012",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/registry/usfa:AR:10006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AR/neris/FD05123855",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/neris/FD05135893",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "AR/registry/usfa:AR:60805",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-992272cae187ff033119",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-0d1190e289f62d1629e4",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-25a58725b0b1a67380a5",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-0c96fe3a869d9b9a2e9c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:07022",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-7929822dc1dcc9dbd21c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:01032",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:08097",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-93b29ef26768b7b3521f",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:03292",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:04082",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:10056",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:06042",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-1373de513ffbcb369c1d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-0432768df4c3825b6cda",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-e1213b974cde07175b5c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-986dd7edb91a66ff2043",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:01996",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-a87930e86d0ce611596d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-793c049fea75b1bba2e9",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:AH001",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "AZ/registry/usfa:AZ:location-7b6bf78602a4e4768107",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "AZ/registry/usfa:AZ:03311",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:location-4c94ca16b2bd86931a19",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:19565",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/neris/FD06021875",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "CA/neris/FD06115899",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "CA/registry/usfa:CA:location-6c3384ebf11c32c25634",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:18010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:location-2292e87ad675311a9e8f",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:32008",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:location-333005342e1d8a9646d1",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:location-36d3ee54407056ff153c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:37818",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/neris/FD06079329",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "CA/registry/usfa:CA:location-510b2e5b16521e0cf395",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:25020",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:45905",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:14017",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:location-d7b88b6af5917d23fd1e",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:12030",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:location-351d488b94c4882338ef",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:53030",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/neris/FD06071982",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "CA/neris/FD06071299",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "CA/neris/FD06073104",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "CA/neris/FD06073585",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "CA/neris/FD06073443",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "CA/registry/usfa:CA:M2205",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:location-885bd15796d18d864d66",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:37811",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/neris/FD06051845",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "CA/registry/usfa:CA:05018",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:location-4e6b50dae92433f67e3c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:location-65236eea4bc780bb5d0b",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:location-4b119f5d1862269f964b",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:location-f6958302fc5bb6e8deb5",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:AF024",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:32060",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/neris/FD06109270",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "CA/registry/usfa:CA:location-8b080607cb91aa0dec61",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:12905",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:location-1e6a1a890458d9b120fa",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CA/registry/usfa:CA:42830",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CA/registry/usfa:CA:12130",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CO/registry/usfa:CO:04315",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CO/registry/usfa:CO:location-bcbc90f9ac3434a362e6",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CO/registry/usfa:CO:04320",
+      "organization",
+      3,
+      42
+    ],
+    [
+      "CO/registry/usfa:CO:location-73f7a1a48a828e79a1a1",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CO/registry/usfa:CO:11310",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CO/registry/usfa:CO:06115",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CO/neris/FD08073834",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "CO/registry/usfa:CO:FA010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "CO/neris/FD08045161",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "CO/neris/FD08021330",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "CT/registry/usfa:CT:location-37decf707deaa920c7c7",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CT/registry/usfa:CT:location-f9983b6dc7311b25cd79",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CT/registry/usfa:CT:location-7797b77ab1fe0e5835bf",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CT/registry/usfa:CT:location-8c8ccd62ae7c124ac6a3",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "CT/registry/usfa:CT:location-0e20025694b47b376536",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "DE/neris/FD10003537",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "FL/registry/usfa:FL:46031",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "FL/registry/usfa:FL:location-63695d5a54310d1621d8",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "FL/neris/FD12091397",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "FL/registry/usfa:FL:location-f6a603563db36d8c3a71",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "FL/registry/usfa:FL:22021",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "FL/registry/usfa:FL:02201",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "FL/registry/usfa:FL:N2019",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "FL/registry/usfa:FL:location-ff59847851eecb2e0275",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "FL/registry/usfa:FL:16082",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/registry/usfa:GA:01007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/registry/usfa:GA:12902",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/neris/FD13157072",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "GA/registry/usfa:GA:05404",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/registry/usfa:GA:12708",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/registry/usfa:GA:13303",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/registry/usfa:GA:11503",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/neris/FD13075631",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "GA/registry/usfa:GA:location-e3a5ee0e2e678599dc5d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "GA/registry/usfa:GA:location-9b15fedecd1d7de32f07",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "GA/neris/FD13111798",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "GA/neris/FD13245320",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "GA/neris/FD13197602",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "GA/registry/usfa:GA:05302",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/registry/usfa:GA:location-9ad56c0c571cbc38aea8",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "GA/registry/usfa:GA:12503",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/registry/usfa:GA:location-499f877f5100463b1d2d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "GA/registry/usfa:GA:12906",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/neris/FD13043324",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "GA/registry/usfa:GA:13702",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/registry/usfa:GA:12801",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "GA/registry/usfa:GA:13902",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "HI/registry/usfa:HI:61755",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "HI/registry/usfa:HI:location-3be08ea573ebbe367265",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "HI/neris/FD15005994",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "HI/registry/usfa:HI:location-5a4449b1a1ef645c1d36",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "HI/neris/FD15003575",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "HI/registry/usfa:HI:location-03df3a010acee45ed1b9",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "HI/registry/usfa:HI:location-08bf3f197baf8c2e75f6",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "HI/registry/usfa:HI:location-a7b15c604f50e79af34c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "IA/registry/usfa:IA:30001",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/registry/usfa:IA:39002",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/registry/usfa:IA:location-c832e8a955fec15c4ecd",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "IA/registry/usfa:IA:99003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/neris/FD19023930",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "IA/neris/FD19079530",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "IA/registry/usfa:IA:80006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/registry/usfa:IA:13003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/registry/usfa:IA:60006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/registry/usfa:IA:22008",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/registry/usfa:IA:location-8fb619c15c6d151af0ab",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "IA/registry/usfa:IA:08009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/registry/usfa:IA:location-2c350da7c88eefe29c5d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "IA/registry/usfa:IA:location-01605f3886bca8d8f855",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "IA/registry/usfa:IA:38008",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/registry/usfa:IA:46011",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IA/registry/usfa:IA:73012",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ID/neris/FD16015585",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "ID/registry/usfa:ID:83340",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ID/registry/usfa:ID:61310",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ID/registry/usfa:ID:37315",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ID/registry/usfa:ID:15345",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ID/registry/usfa:ID:location-0568a812a91e2ae3bd3f",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "ID/registry/usfa:ID:23320",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ID/neris/FD16015598",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "ID/neris/FD16039137",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "ID/registry/usfa:ID:79304",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ID/registry/usfa:ID:49338",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ID/registry/usfa:ID:49370",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ID/neris/FD16073125",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "ID/registry/usfa:ID:location-71605ba9c9eaa91fff97",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "ID/neris/FD16079965",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "ID/registry/usfa:ID:location-199220e6e290a7dbe19f",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "IL/registry/usfa:IL:KB163",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/registry/usfa:IL:MK193",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/registry/usfa:IL:location-bb3d683770802eaa29c8",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "IL/registry/usfa:IL:GC199",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/registry/usfa:IL:SG559",
+      "organization",
+      3,
+      42
+    ],
+    [
+      "IL/registry/usfa:IL:PE114",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/registry/usfa:IL:GB154",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/registry/usfa:IL:CN581",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/registry/usfa:IL:FD263",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/neris/FD17125403",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "IL/registry/usfa:IL:ML144",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/registry/usfa:IL:MB224",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/registry/usfa:IL:PD194",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/registry/usfa:IL:LB294",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IL/neris/FD17035613",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "IL/registry/usfa:IL:BC133",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IN/neris/FD18005130",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "IN/registry/usfa:IN:31002",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IN/registry/usfa:IN:83004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IN/registry/usfa:IN:55015",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IN/registry/usfa:IN:48010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IN/registry/usfa:IN:79010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IN/neris/FD18097351",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "IN/neris/FD18079290",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "IN/registry/usfa:IN:09009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IN/registry/usfa:IN:72006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "IN/registry/usfa:IN:63007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KS/registry/usfa:KS:CL411",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KS/registry/usfa:KS:DC303",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KS/registry/usfa:KS:LC407",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KS/registry/usfa:KS:location-49535e727d6a168e628f",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "KS/registry/usfa:KS:AN303",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KS/registry/usfa:KS:location-3dd0c2594f01b800a338",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "KS/registry/usfa:KS:F5008",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KS/registry/usfa:KS:KM408",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KS/registry/usfa:KS:RH307",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KS/registry/usfa:KS:AN306",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/neris/FD21175374",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "KY/registry/usfa:KY:location-7d4989ba6436770c8f4b",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "KY/neris/FD21065973",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "KY/neris/FD21095932",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "KY/registry/usfa:KY:42689",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/registry/usfa:KY:19084",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/registry/usfa:KY:A2744",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/registry/usfa:KY:17637",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/neris/FD21137169",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "KY/registry/usfa:KY:10698",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/registry/usfa:KY:00351",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/neris/FD21193369",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "KY/registry/usfa:KY:98504",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/registry/usfa:KY:83444",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/registry/usfa:KY:39179",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/registry/usfa:KY:68364",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "KY/registry/usfa:KY:location-ae19bd685489c309549b",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "LA/neris/FD22083642",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "LA/registry/usfa:LA:35050",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "LA/neris/FD22115232",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "LA/registry/usfa:LA:22003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "LA/registry/usfa:LA:27027",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "LA/registry/usfa:LA:57036",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MA/registry/usfa:MA:07109",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MD/registry/usfa:MD:location-56ac092f681544c09bb3",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-c88c8221d58fd4d323ba",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-8c39e48044093d0ca4a7",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-84ae5c563f6c4fa2f755",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-638edd2c8fd252d95836",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-b6c22c38794049df4967",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-ec85b0e9c0b70a3e5cc5",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-35e3c540d8f8b08516ab",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-bac73e503d89c6f7ca79",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/neris/FD24510151",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MD/registry/usfa:MD:location-b0ff9df72ac4e780ecb4",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:F3004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MD/registry/usfa:MD:location-e6330b590c94c1e27f62",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-fbecda05a48ccc800910",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-0d922bc432ccaa04a427",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-4c59b60c9b74173f6472",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-a1499511a11de180ae28",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-da2bf1c1a3a4a6351bcd",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-4bac802dd2cb4c4a6828",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-cf1cb8ca32a099f7d641",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MD/registry/usfa:MD:location-baa9fbc66d50d402e3fa",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "ME/registry/usfa:ME:location-bb6d6a6bf082559c09c3",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "ME/registry/usfa:ME:location-641b02ac977a064a7662",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "ME/registry/usfa:ME:G2830",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ME/neris/FD23019636",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "ME/neris/FD23015657",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "ME/registry/usfa:ME:M6500",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ME/neris/FD23003164",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "ME/registry/usfa:ME:location-51168aae19876bcd820c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "ME/registry/usfa:ME:location-d95371d3ff7c468cd5f4",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "ME/neris/FD23019455",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "ME/registry/usfa:ME:M4540",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ME/registry/usfa:ME:E7310",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ME/registry/usfa:ME:M6041",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MI/neris/FD26033888",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "MI/registry/usfa:MI:02007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MI/registry/usfa:MI:06608",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MI/registry/usfa:MI:08209",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MI/neris/FD26039491",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MI/registry/usfa:MI:location-115ae410ed24ebb8a152",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MI/neris/FD26109029",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MI/registry/usfa:MI:05599",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MI/registry/usfa:MI:location-c6caa7e766ae6174a970",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MI/neris/FD26109061",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MI/registry/usfa:MI:06899",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MI/registry/usfa:MI:00208",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MI/registry/usfa:MI:location-7b72056cbfab5ae31d7c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MI/registry/usfa:MI:07799",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MN/registry/usfa:MN:45101",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MN/registry/usfa:MN:36107",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MN/neris/FD27097473",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MN/neris/FD27165035",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "MN/registry/usfa:MN:location-672c25eb11183ebe9124",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MN/registry/usfa:MN:69139",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MN/neris/FD27049379",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "MN/neris/FD27077946",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MN/registry/usfa:MN:64108",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MN/neris/FD27061765",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "MN/registry/usfa:MN:12105",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MN/neris/FD27005437",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "MO/registry/usfa:MO:location-04b855de878aaf9e9e06",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MO/registry/usfa:MO:06003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:06704",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/neris/FD29143683",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MO/neris/FD29047981",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "MO/neris/FD29223055",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MO/registry/usfa:MO:07704",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:02002",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:09003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/neris/FD29097107",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MO/neris/FD29223503",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MO/neris/FD29035112",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MO/registry/usfa:MO:00204",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:09103",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:location-aa81bed3c470f79a5da3",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MO/registry/usfa:MO:00903",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:01605",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:10504",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:05204",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:09105",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/neris/FD29041945",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MO/registry/usfa:MO:00907",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:location-dfbcb59441049e052a70",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MO/registry/usfa:MO:07711",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/registry/usfa:MO:06008",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MO/neris/FD29223144",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MS/registry/usfa:MS:00800",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MS/neris/FD28087247",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MS/registry/usfa:MS:44004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MS/registry/usfa:MS:location-d3b649db4854b3ea3478",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MS/registry/usfa:MS:13002",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MS/neris/FD28057226",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MT/registry/usfa:MT:09032",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/registry/usfa:MT:location-01d5d6e3c7370d671f38",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "MT/registry/usfa:MT:12014",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/neris/FD30073599",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MT/registry/usfa:MT:10014",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/registry/usfa:MT:08033",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/neris/FD30047745",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MT/registry/usfa:MT:49004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/registry/usfa:MT:22071",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/registry/usfa:MT:10016",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/neris/FD30025200",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MT/registry/usfa:MT:08037",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/registry/usfa:MT:14031",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/neris/FD30059517",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "MT/registry/usfa:MT:01019",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/registry/usfa:MT:08013",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/registry/usfa:MT:07034",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/registry/usfa:MT:34014",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/registry/usfa:MT:11004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "MT/neris/FD30015046",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NC/neris/FD37007312",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NC/registry/usfa:NC:02502",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NC/registry/usfa:NC:00501",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NC/neris/FD37049540",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NC/neris/FD37049726",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "NC/neris/FD37133931",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NC/registry/usfa:NC:location-206f7f8d164505897d38",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NC/neris/FD37191482",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NC/registry/usfa:NC:04212",
+      "organization",
+      3,
+      42
+    ],
+    [
+      "NC/registry/usfa:NC:location-6d67064f810261c8bafd",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "ND/registry/usfa:ND:45023",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:36039",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/neris/FD38095128",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "ND/registry/usfa:ND:49061",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:48098",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:09105",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:49127",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:45131",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:15148",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:25180",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:05187",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/neris/FD38099261",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "ND/registry/usfa:ND:42223",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:27226",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:38241",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:21251",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:05259",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:02261",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:02270",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:14321",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:43324",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:31329",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:29331",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "ND/registry/usfa:ND:location-8dfdd59a2c7481fa73a2",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NE/neris/FD31169804",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31183527",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31149065",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31065297",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31159933",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31145932",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31145529",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:32003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31101032",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:25003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:32007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:35002",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:16003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31141017",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31087493",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31169232",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:19001",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31095336",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31105482",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31009870",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31159593",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31033199",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31171732",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:29004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31065667",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31001494",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:19004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31177998",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31031112",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:10005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31033706",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31117299",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31031255",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:63004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:26004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:35005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31051712",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:03009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:51002",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:77003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31139668",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31067537",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31009934",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31163206",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:19006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:46005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31017269",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:51005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/neris/FD31097053",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31143165",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/neris/FD31133004",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NE/registry/usfa:NE:50007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:55005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NE/registry/usfa:NE:location-55e048b2bc2a2f63df28",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NE/registry/usfa:NE:22007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NH/registry/usfa:NH:N2008",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NH/registry/usfa:NH:location-10b7b3bb1d754b7146b4",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NJ/registry/usfa:NJ:location-1d020a0bfcf5c98ee676",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NJ/registry/usfa:NJ:location-e35151932d8a76851dc7",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NJ/registry/usfa:NJ:location-f86b0bc4b177f9971bcd",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NJ/registry/usfa:NJ:location-d2eb09845eb5b146539f",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NJ/registry/usfa:NJ:location-d89da4b7434627e04e2d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NJ/registry/usfa:NJ:AF016",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NJ/registry/usfa:NJ:A2002",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NM/registry/usfa:NM:31001",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NM/registry/usfa:NM:06016",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NM/registry/usfa:NM:31013",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NM/registry/usfa:NM:13037",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NM/neris/FD35033516",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NM/registry/usfa:NM:location-a7d88e7c4e33f349b2cc",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NM/neris/FD35001364",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NM/neris/FD35035520",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "NM/registry/usfa:NM:06051",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NM/registry/usfa:NM:31039",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NM/registry/usfa:NM:location-51ffafb1d140b5314580",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NM/neris/FD35039836",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NM/registry/usfa:NM:location-c778fbe1e070467588f5",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NM/registry/usfa:NM:location-23da7611c0ae61c22f77",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NM/registry/usfa:NM:39091",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NM/registry/usfa:NM:location-08aa09966bced5a89475",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NM/registry/usfa:NM:15085",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NM/registry/usfa:NM:03016",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NV/registry/usfa:NV:location-bd0ce687efa9da47aaf4",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:05852",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NV/neris/FD32009494",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "NV/registry/usfa:NV:location-bb1326198dc73dafdf0a",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-19006e4d45f3afbddfbd",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/neris/FD32013958",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NV/registry/usfa:NV:location-15af909a3ee5defd3b2b",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-977b225cdc5b9c3b6d2a",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-2de0d0998f4058aed936",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-6b023de113653b19bc7d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-b42dd9acceff6465cd73",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-a3a59e5000ccd86fcd8a",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-5cd8148cbc0f94d5ca20",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-7142a9645db5fb9be012",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:13003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NV/registry/usfa:NV:location-14576324ca1ad38d2b4d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-6746ddba6b4a1d301b79",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-e7332f5dcae968939f99",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:10004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NV/registry/usfa:NV:location-4d7027b55134175124bf",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-02e237eeb7335484e2fb",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:05850",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NV/registry/usfa:NV:location-906c3f8d50679fe89f6d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-26c59e737b109876fec7",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:17851",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NV/registry/usfa:NV:location-cae32280c808a0e5dca3",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-ffbec08718fbabcc0135",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-46fe8ca33ba417bf1dc3",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:05867",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NV/registry/usfa:NV:location-6e032bddd67faca54b7c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:location-820281f1e2350fe64102",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NV/registry/usfa:NV:12904",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NY/registry/usfa:NY:location-5b24dfde524711413024",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NY/registry/usfa:NY:location-adfeeb00e3ac5bb851f7",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NY/regional-ems/NY-WREMSCO:row:13:45d45d4921eba92d",
+      "organization",
+      3,
+      43
+    ],
+    [
+      "NY/registry/usfa:NY:05011",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NY/registry/usfa:NY:location-a97f5f9ad2687353f926",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NY/registry/usfa:NY:location-ce485fd1a67619ee0bac",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NY/neris/FD36087923",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NY/regional-ems/NY-WREMSCO:row:41:61e2ff6b1f7e3336",
+      "organization",
+      3,
+      43
+    ],
+    [
+      "NY/neris/FD36103888",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NY/registry/usfa:NY:location-f9850ba61bcefff7afa9",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NY/registry/usfa:NY:location-a1efa46c4f6a62f18eb1",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NY/registry/usfa:NY:47413",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NY/regional-ems/NY-WREMSCO:row:67:504699b4ef097b2a",
+      "organization",
+      3,
+      43
+    ],
+    [
+      "NY/registry/usfa:NY:location-106acdcd1e41f938febd",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NY/registry/usfa:NY:location-1582724442ff64925a18",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "NY/registry/usfa:NY:05031",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NY/registry/usfa:NY:01321",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NY/registry/usfa:NY:15712",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "NY/neris/FD36009531",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "NY/registry/usfa:NY:38030",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OH/registry/usfa:OH:location-c244f23146b5b129b4f8",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "OH/state-ems/67-E002",
+      "organization",
+      3,
+      44
+    ],
+    [
+      "OH/neris/FD39069813",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "OH/state-ems/15-E010",
+      "organization",
+      3,
+      45
+    ],
+    [
+      "OH/registry/usfa:OH:79042",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OH/state-ems/77-E004",
+      "organization",
+      3,
+      46
+    ],
+    [
+      "OH/registry/usfa:OH:location-e59ab6356c56aad084e1",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "OH/state-ems/65-E310",
+      "organization",
+      3,
+      47
+    ],
+    [
+      "OH/state-ems/34-E010",
+      "organization",
+      3,
+      48
+    ],
+    [
+      "OH/registry/usfa:OH:location-135abfed5bd2a1faf28d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "OH/state-ems/45-999",
+      "organization",
+      3,
+      49
+    ],
+    [
+      "OH/state-ems/67-E006",
+      "organization",
+      3,
+      50
+    ],
+    [
+      "OK/neris/FD40139760",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "OK/registry/usfa:OK:location-3f9e95235ed2348aafda",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "OK/registry/usfa:OK:57024",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:54001",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/neris/FD40121037",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "OK/registry/usfa:OK:68019",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:35001",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:23006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:01005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/neris/FD40007808",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "OK/registry/usfa:OK:21009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/neris/FD40017354",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "OK/neris/FD40067828",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "OK/registry/usfa:OK:18009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:04007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:64010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:65002",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/neris/FD40141921",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "OK/registry/usfa:OK:49003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/neris/FD40067558",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "OK/registry/usfa:OK:location-08a28ab474ee0570e55f",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "OK/neris/FD40141736",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "OK/registry/usfa:OK:01012",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:08017",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:49010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:37005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:68003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:63007",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:38006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/neris/FD40043846",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "OK/registry/usfa:OK:15008",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:70005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:40020",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:49005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:38009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/neris/FD40015814",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "OK/registry/usfa:OK:54010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:08018",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:22008",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:39006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OK/registry/usfa:OK:28003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OR/registry/usfa:OR:location-2fe97e8c46fedb5ec2a0",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "OR/registry/usfa:OR:00010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "OR/registry/usfa:OR:location-b26528b9748f82146f76",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "OR/neris/FD41037954",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "OR/neris/FD41031321",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "PA/registry/usfa:PA:location-7cb2c193007d38b19cec",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:23079",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "PA/registry/usfa:PA:location-479ffc28666a0b49245d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:location-b824d149ca26c1f8159c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:40012",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "PA/registry/usfa:PA:location-3d5f0399f40a3972b41c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:location-81e88db5a91eef91ab37",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:13018",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "PA/registry/usfa:PA:65018",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "PA/neris/FD42059978",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "PA/registry/usfa:PA:location-b2480b4dd343b6814938",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:location-6e56812e36c44dac3124",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:location-d5ea11b4ba4e727fc240",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:09043",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "PA/neris/FD42011967",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "PA/registry/usfa:PA:location-086086a9d067b24198a2",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:location-42a92067759291ccb605",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:07021",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "PA/registry/usfa:PA:location-0bec07d97514acdb41de",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:location-078ff8b99faf6e80eabc",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:location-f39a963bbc5dac3c2d35",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "PA/registry/usfa:PA:32320",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "RI/registry/usfa:RI:03601",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "RI/registry/usfa:RI:location-d775cd2a560846fa9144",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "SC/registry/usfa:SC:location-810904861458c29204cb",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "SD/neris/FD46129006",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "SD/registry/usfa:SD:27001",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "SD/registry/usfa:SD:21003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "SD/neris/FD46097938",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "SD/neris/FD46079248",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "SD/neris/FD46113602",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "SD/registry/usfa:SD:29005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "SD/neris/FD46051780",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "SD/registry/usfa:SD:27006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "SD/neris/FD46121677",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "SD/registry/usfa:SD:55006",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "SD/neris/FD46113878",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "SD/registry/usfa:SD:16003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "SD/registry/usfa:SD:45003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TN/neris/FD47031460",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TN/registry/usfa:TN:94101",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TN/registry/usfa:TN:04851",
+      "organization",
+      3,
+      42
+    ],
+    [
+      "TN/registry/usfa:TN:70121",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TN/registry/usfa:TN:location-58923c5babb2eccc5203",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TN/registry/usfa:TN:04831",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TN/registry/usfa:TN:location-8b3faa50683b41112e4b",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TN/registry/usfa:TN:location-d17c4c078961eca0387f",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TN/registry/usfa:TN:31711",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TN/registry/usfa:TN:89151",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48115309",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48483493",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-11ae2063a16fd442b92a",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48219803",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48011986",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48147731",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48389527",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48507569",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48043869",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48033568",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-9ac810229b702869240b",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:location-79f6644ad7afcd9be2d2",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:WB440",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48237593",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48351379",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48065105",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48477025",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48429558",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48149124",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48319718",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48109207",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48457887",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:NH405",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48013452",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48417952",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48083757",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48321728",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-ceb7f33f0367ee95f6c7",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:location-9eefb312ed209b2352e0",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:BK407",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48501776",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48141896",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-5072cd16ca649422d499",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:PP201",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48265538",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48161334",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-ad94f265f619c2f880b3",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48153353",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48173171",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48415772",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48337981",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48239086",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48229890",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48255017",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48481752",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-468f4dabc075ea321917",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:location-47e91077deed7ceef989",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:location-899f414b61c709813cdc",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48245227",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-df886afa1805d52fcda0",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48069781",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48205667",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:NR304",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/registry/usfa:TX:PV304",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48015507",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48235752",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-f3d4e4698fccc8111f2d",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:location-834a65e6d85d7fc34b93",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:location-299b8782456e3716be74",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:GS206",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/registry/usfa:TX:NU301",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48225134",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48263759",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48269996",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48299999",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:NC204",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48353965",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-293e2e0cacf0f479bcdc",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48217446",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:PG311",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/registry/usfa:TX:location-5d8dd06444a920a5e36e",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48441948",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48369476",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48179053",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48291516",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48295230",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:ST402",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48347869",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48061750",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "TX/neris/FD48503718",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48317558",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48347220",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48483666",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48309475",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48417188",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48503492",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48305477",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48503709",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48353994",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:GT302",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48181831",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48387563",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "TX/registry/usfa:TX:location-1da56992f7b92a5fdf8e",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:BB433",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/registry/usfa:TX:PH404",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48095186",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48297397",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48025368",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:WR202",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48307270",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48057872",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:BS403",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48287848",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48473501",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48333858",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48349479",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48059854",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48475148",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-1ecd722040ef8a09c1eb",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48197435",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48225964",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-c524724eebd31090f2c2",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48345794",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-10015558216f54f30b4b",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48207620",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48347959",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48427370",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48411191",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48297591",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:WP316",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/registry/usfa:TX:location-3e4a091a0d0c31ff8355",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48061809",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:GX401",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48417645",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48001766",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:PH305",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/registry/usfa:TX:VY401",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48421238",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48223383",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-ba257c2f9dab01ee337c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:location-b9f6acb71776d7f099a7",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:KT209",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/neris/FD48353021",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48321358",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48201854",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48455775",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:SK404",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "TX/registry/usfa:TX:location-4fbc8d8da7113c2d099a",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48203198",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48461271",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48243982",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48083639",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48109487",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48239552",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/registry/usfa:TX:location-0447a531f5cf6df131fd",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/neris/FD48113481",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48321338",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48225612",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48115896",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48445723",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48073941",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48485696",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "TX/neris/FD48491963",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "TX/registry/usfa:TX:location-e36289ddf7cb017e66c1",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "TX/registry/usfa:TX:RS306",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "UT/registry/usfa:UT:location-118b55d67f0f5f0b71da",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "UT/registry/usfa:UT:17003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "UT/registry/usfa:UT:45001",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "UT/registry/usfa:UT:17011",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "UT/neris/FD49003428",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "UT/registry/usfa:UT:55004",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "UT/neris/FD49039060",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "UT/neris/FD49031799",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "UT/registry/usfa:UT:37003",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "UT/registry/usfa:UT:37009",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "UT/registry/usfa:UT:37005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "UT/neris/FD49003112",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "UT/registry/usfa:UT:55005",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "UT/neris/FD49037067",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "UT/neris/FD49011365",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "VA/registry/usfa:VA:10511",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "VA/registry/usfa:VA:54098",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "VA/registry/usfa:VA:13114",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "VA/registry/usfa:VA:location-f0bb464a7f847c08c40a",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "VA/registry/usfa:VA:location-17a88e712ec46822b701",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "VA/neris/FD51033083",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "VA/neris/FD51135739",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "VA/registry/usfa:VA:02903",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "VA/registry/usfa:VA:02709",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "VA/registry/usfa:VA:10502",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "VA/neris/FD51179976",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "VA/neris/FD51153113",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "VA/registry/usfa:VA:location-2cf8c907b5d4e1b13bc0",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "VA/registry/usfa:VA:10506",
+      "organization",
+      3,
+      42
+    ],
+    [
+      "VA/registry/usfa:VA:location-68f7231516c02ec95031",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "VA/neris/FD51013000",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "VT/registry/usfa:VT:11054",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "VT/registry/usfa:VT:06194",
+      "organization",
+      3,
+      42
+    ],
+    [
+      "VT/registry/usfa:VT:01561",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "VT/registry/usfa:VT:03579",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "VT/neris/FD50027082",
+      "organization",
+      3,
+      41
+    ],
+    [
+      "VT/registry/usfa:VT:02771",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WA/registry/usfa:WA:38M01",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WA/registry/usfa:WA:location-94b7fc98081006f9eff0",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "WA/registry/usfa:WA:location-cd5deb29df06f82087ce",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "WA/registry/usfa:WA:09D03",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WA/registry/usfa:WA:20D10",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WA/registry/usfa:WA:21D17",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WA/registry/usfa:WA:38M07",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WA/registry/usfa:WA:30M01",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WA/registry/usfa:WA:27D11",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WA/registry/usfa:WA:location-0cbd10937765a695ad39",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "WA/registry/usfa:WA:location-61f8d50a25d4a8aa0ba5",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "WA/registry/usfa:WA:38D02",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WA/registry/usfa:WA:location-9cfbcd2c7d7c2062c63b",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "WA/registry/usfa:WA:location-9be983680efee0a5672c",
+      "operator",
+      3,
+      40
+    ],
+    [
+      "WA/registry/usfa:WA:32M11",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:47010",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:35040",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:68130",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:08090",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:59150",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:44220",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:39040",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:34020",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:68110",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:15080",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WI/registry/usfa:WI:06070",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WY/neris/FD56001143",
+      "organization",
+      3,
+      14
+    ],
+    [
+      "WY/registry/usfa:WY:07531",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WY/registry/usfa:WY:37541",
+      "organization",
+      3,
+      2
+    ],
+    [
+      "WY/registry/usfa:WY:48201",
+      "organization",
+      3,
+      2
+    ]
   ]
 }

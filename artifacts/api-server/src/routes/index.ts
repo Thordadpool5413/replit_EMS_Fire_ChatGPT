@@ -12,7 +12,7 @@ import facilityEquipmentRouter from "./facility-equipment";
 import providerSourceRouter from "./provider-sources";
 import authorityRouter from "./agency-authority";
 import sharedEvidenceRouter from "./shared-evidence";
-import workingPipelineRouter from "./working-pipeline";
+
 import authRouter from "./auth";
 import brandingRouter from './branding';
 
@@ -30,7 +30,10 @@ router.use(facilityNotesRouter);
 router.use(facilityEquipmentRouter);
 router.use(authorityRouter);
 router.use(providerSourceRouter);
-router.use(workingPipelineRouter);
+// Retired endpoint. Older clients must never read or write deal records.
+router.all('/agencies/:agencyId/working-pipeline', (_req, res) => {
+  res.set('Cache-Control', 'no-store').status(410).json({error: {message: 'This feature has been retired.'}});
+});
 router.use(agencyRecordsRouter);
 router.use(sharedEvidenceRouter);
 router.use(authRouter);

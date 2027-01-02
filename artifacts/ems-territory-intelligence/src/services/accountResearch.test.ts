@@ -27,20 +27,13 @@ import retainedOhio from './accountResearch/retainedOhio.json';
 
 test('original queue and roster reviews keep candidate routes separate', () => {
   assert.equal(new Set(reviewLinks.map((r) => r.route)).size, 1023);
-  assert.equal(reviewLinks.filter((r) => r.compare).length, 38);
+  assert.equal(reviewLinks.filter((r) => r.compare).length, 35);
   for (const { route, compare } of reviewLinks) {
     assert.ok(parseProviderProfileRef(route));
     if (compare) {
       assert.notEqual(compare, route);
       assert.ok(parseProviderProfileRef(compare));
     }
-  }
-  const crmLinks = reviewLinks.filter((r) => r.group === 'CRM');
-  assert.equal(crmLinks.length, 6);
-  for (const { route, name } of crmLinks) {
-    const check = accountResearch(parseProviderProfileRef(route)!, [], name);
-    assert.match(check.follow?.crmRow ?? '', /^\d+$/);
-    assert.equal(check.facts.length, 0);
   }
   const holds = researchDirectory.filter((r) => ohioRosterReview(parseProviderProfileRef(r.route)!).length);
   assert.equal(holds.length, 17);
@@ -54,28 +47,13 @@ test('original queue and roster reviews keep candidate routes separate', () => {
   }
 });
 
-test('all account notes are accessible without assigning unmatched rows or counting CRM equipment', () => {
-  const assigned = researchDirectory.flatMap((r) => accountNotes(r.route, r.name));
-  assert.equal(assigned.length, 198);
-  assert.equal(unassignedNotes.length, 44);
-  const all = [...assigned, ...unassignedNotes];
-  assert.equal(all.filter((n) => n.label === 'CRM history').length, 134);
-  assert.equal(all.filter((n) => n.ref.startsWith('Cohorts')).length, 28);
-  const route = 'OH/state-ems/08-E010';
-  assert.equal(accountNotes(route, 'Other agency').length, 0);
-  const r = accountResearch(parseProviderProfileRef(route)!, [], 'Russellville Life Squad');
-  assert.ok(r.notes.some((n) => n.detail.includes('X Series')));
-  assert.equal(r.facts.length, 0);
-  assert.deepEqual(accountNotes('OH/registry/usfa:OH:08010', 'Russellville Life Squad'), []);
-});
-
 test('documented fields and dated service observations have traceable sources and exact names', () => {
   assert.equal(documents.length, 118);
   assert.deepEqual(
     [...new Set(documents.flatMap((d) => Object.keys(d.fields)))].sort(),
     fieldMap.sources['documents.json'],
   );
-  for (const name of ['crm.json', 'notes.json', 'studies.json', 'followUp.json'] as const)
+  for (const name of ['notes.json', 'studies.json', 'followUp.json'] as const)
     assert.deepEqual(fieldMap.sources[name], []);
   for (const key of Object.values(fieldMap.sources).flat()) {
     const [group, field] = key.split('.');
@@ -234,8 +212,21 @@ test('municipal references reconcile repeated purchases without assigning statio
   assert.equal(municipalReferences.length, 7);
   assert.equal(new Set(municipalReferences.map(n => municipalMatch(n)?.url)).size, 4);
   assert.equal(new Set(municipalReferences.map(n => municipalMatch(n)?.route)).size, 3);
-  assert.equal(remainingReviews.length, 37);
-  assert.equal(remainingReviews.filter(n => n.label === 'CRM history').length, 36);
+  assert.equal(remainingReviews.length, 1);
+  assert.equal(remainingReviews[0].ref, 'Purchasing 12');
   assert.deepEqual(new Set([...municipalReferences, ...remainingReviews]), new Set(unassignedNotes));
-  assert.equal(municipalMatch({...municipalReferences[0], ref: 'CRM history'}), undefined);
+  assert.equal(municipalMatch({...municipalReferences[0], ref: 'Clinical 1'}), undefined);
+});
+
+test('research uses public documents and studies without importing sales records', () => {
+  const linked = researchDirectory.flatMap(r => accountNotes(r.route, r.name));
+  assert.equal(linked.length,100);
+  assert.equal(unassignedNotes.length,8);
+  const all = [...linked, ...unassignedNotes];
+  for (const n of all) {
+    assert.ok(professionalSource(n.url), n.ref);
+    assert.match(n.ref, /^(Purchasing|Clinical|Cohorts) [0-9]+$/);
+  }
+  assert.doesNotMatch(JSON.stringify([all, reviewLinks]), /\bCRM\b|salesforce|PI-\d{4}/i);
+  assert.equal(accountNotes('OH/state-ems/08-E010','Russellville Life Squad').length,0);
 });

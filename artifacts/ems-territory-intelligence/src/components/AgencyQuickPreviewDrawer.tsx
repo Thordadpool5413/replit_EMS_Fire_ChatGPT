@@ -9,7 +9,6 @@ import { useLocalDraft } from '../hooks/useLocalDraft';
 import React, { useState, useEffect } from 'react';
 import {
   Agency,
-  LeadStage,
   FieldNote,
   PredictiveWeights,
   AgencySourceRecordAssociation,
@@ -44,7 +43,6 @@ interface AgencyQuickPreviewDrawerProps {
   weights?: PredictiveWeights;
   onClose: () => void;
   onOpenFullDossier: (agency: Agency) => void;
-  onUpdateStage?: (agencyId: string, newStage: LeadStage) => void;
   onToggleRoute?: (agencyId: string) => void;
   onToggleBookmark?: (agencyId: string) => void;
   onAddFieldNote?: (agencyId: string, note: Omit<FieldNote, 'id'>) => void;
@@ -56,14 +54,6 @@ interface AgencyQuickPreviewDrawerProps {
   ) => void;
 }
 
-const STAGES: LeadStage[] = [
-  'Target Lead',
-  'Contacted / Intro',
-  'Demo Scheduled',
-  'Clinical Evaluation Trial',
-  'RFP / Quoting',
-  'Contract Won'
-];
 
 export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> = ({
   agency,
@@ -71,7 +61,6 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
   weights,
   onClose,
   onOpenFullDossier,
-  onUpdateStage,
   onToggleRoute,
   onToggleBookmark,
   onAddFieldNote,
@@ -201,18 +190,7 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
           </div>
 
           {/* Private account triage controls appear only for authorized workspace members. */}
-          {(onUpdateStage || onToggleRoute) && <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            {onUpdateStage && <select
-              value={agency.zollOpportunity.salesStage}
-              onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
-              className="h-8 flex-1 min-w-[160px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#1E3A8A] cursor-pointer"
-            >
-              {STAGES.map((st) => (
-                <option key={st} value={st}>
-                  Workspace stage: {st}
-                </option>
-              ))}
-            </select>}
+          {onToggleRoute && <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
 
             {onToggleRoute && <button
               type="button"

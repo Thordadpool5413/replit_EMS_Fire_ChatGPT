@@ -10,7 +10,6 @@ import {type CommandView} from '../services/territoryCommand';
 import {TerritoryAnalyticsPanel} from './TerritoryAnalyticsPanel';
 import {FieldCoachingPanel} from './FieldCoachingPanel';
 import {LeadershipReviewPanel} from './LeadershipReviewPanel';
-import {WorkingPipelinePanel} from './WorkingPipelinePanel';
 import {CompetitiveDisplacementPanel} from './CompetitiveDisplacementPanel';
 import {AccountCoveragePanel} from './AccountCoveragePanel';
 import {FieldExecutionPlanner} from './FieldExecutionPlanner';
@@ -84,11 +83,10 @@ function PrivateQueue({agencies,onOpenAgency,onCreateTask}:{agencies:Agency[];on
     {view==='analytics'&&user&&<TerritoryAnalyticsPanel key={user.id+':'+sample.started+':'+sample.scope} uid={user.id} agencies={agencies} selected={selected} samples={sample.samples} started={sample.started} onOpenAgency={onOpenAgency} onView={setView}/>}
     {view==='coaching'&&user&&<FieldCoachingPanel key={user.id+':'+sample.started+':'+sample.scope} uid={user.id} agencies={agencies} selected={selected} samples={sample.samples} started={sample.started} onOpenAgency={onOpenAgency} onView={setView} onCreateTask={onCreateTask}/>}
     {view==='leadership'&&user&&<LeadershipReviewPanel key={user.id+':'+sample.started+':'+sample.scope} uid={user.id} agencies={agencies} selected={selected} samples={sample.samples} started={sample.started} onOpenAgency={onOpenAgency} onView={setView}/>}
-    {view==='pipeline'&&user&&<WorkingPipelinePanel key={user.id+':'+sample.started+':'+sample.scope} uid={user.id} agencies={agencies} selected={selected} samples={sample.samples} started={sample.started} onOpenAgency={onOpenAgency} onPlan={()=>setView('plan')}/>}
     {view==='competitive'&&<CompetitiveDisplacementPanel key={sample.started+':'+sample.scope} agencies={agencies} selected={selected} samples={sample.samples} started={sample.started} onOpenAgency={onOpenAgency} onPlan={()=>setView('plan')}/>}
     {view==='activity'&&<AccountCoveragePanel key={sample.started+':'+sample.scope} agencies={agencies} selected={selected} samples={sample.samples} started={sample.started} onOpenAgency={onOpenAgency} onPlan={()=>setView('plan')}/>}
     {view==='followups'&&<CommandFollowUps agencies={agencies} selected={selected} samples={sample.samples} onOpenAgency={onOpenAgency}/>}
-    <p className="text-xs">Missing reviewed signals do not establish absence of equipment, funding or opportunity. No automatic CRM stage change or provider data write.</p>
+    <p className="text-xs">Missing reviewed signals do not establish absence of equipment, funding or opportunity.</p>
    </>}
   </div>}
  </section>;

@@ -8,7 +8,6 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Agency,
-  LeadStage,
   PredictiveWeights,
   SyncOutboxItem
 } from '../types';
@@ -49,7 +48,6 @@ import { availableTerritoryScore, criticalTerritoryAccount, documentedPlanningEs
 interface ZollMobileDashboardProps {
   agencies: Agency[];
   onSelectAgency: (agency: Agency) => void;
-  onUpdateStage: (agencyId: string, stage: LeadStage) => void;
   onNavigateTab: (tab: string) => void;
   isOnline: boolean;
   toggleNetwork: () => void;
@@ -60,7 +58,6 @@ interface ZollMobileDashboardProps {
 export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
   agencies,
   onSelectAgency,
-  onUpdateStage,
   onNavigateTab,
   isOnline,
   toggleNetwork,
@@ -74,8 +71,6 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
   const [visibleCardCount, setVisibleCardCount] = useState<number>(24);
 
   const selectedAccounts = useMemo(()=>selectedTerritoryAccounts(agencies),[agencies]);
-  // The existing working pipeline has stage/evidence but no monetary amount.
-  // A documented population model is displayed separately, never as qualified pipeline.
   const territoryStats = useMemo(() => {
     const dayRoute = selectedAccounts.filter(a => a.inDayRoute);
     const critical = selectedAccounts.filter(a => criticalTerritoryAccount(a,weights));
@@ -128,16 +123,6 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
       .sort((a,b)=>(availableTerritoryScore(b,weights)??-1)-(availableTerritoryScore(a,weights)??-1));
   }, [selectedAccounts, searchQuery, filterMode,weights]);
 
-  // Stage Progression Options
-  const stages: LeadStage[] = [
-    'Target Lead',
-    'Contacted / Intro',
-    'Demo Scheduled',
-    'Clinical Evaluation Trial',
-    'Executive Presentation',
-    'RFP / Quoting',
-    'Contract Won'
-  ];
 
   return (
     <div className="workspace-view-container field-work-workspace field-dashboard-workspace min-w-0 w-full pb-12 transition-colors duration-200" data-testid="workspace-field-dashboard">
@@ -203,7 +188,7 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
               {territoryStats.total}
             </span>
             <span className="text-xs text-slate-500 dark:text-slate-400 block font-normal mt-0.5">
-              100% verified CRM
+              Provider research
             </span>
           </div>
 
@@ -604,18 +589,6 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
                         </div>
                       </div>
 
-                      {/* Right: Quick Stage Pill Selector */}
-                      <div className="shrink-0">
-                        <select
-                          value={agency.zollOpportunity?.salesStage || 'Target Lead'}
-                          onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
-                          className="text-xs font-semibold px-2 py-1 rounded-lg bg-[#F8F7F4] dark:bg-slate-800 border border-[#E5E4DF] dark:border-slate-700 text-[#111827] dark:text-slate-200 focus:outline-hidden cursor-pointer"
-                        >
-                          {stages.map(st => (
-                            <option key={st} value={st}>{st}</option>
-                          ))}
-                        </select>
-                      </div>
 
                     </div>
 

@@ -24,7 +24,7 @@ const distinct=(items:Entry[])=>[...new Map(items.filter(r=>r.text&&usable(r.sou
 
 // Each caller supplies a per-profile collection of dated public observations.
 // Add only exact, source-qualified facts after building the visit. Prompts,
-// CRM notes, unassigned evidence and comparison links never enter the collection.
+// Unassigned evidence and comparison links never enter the collection.
 export function providerVisitPlan(ref:ProviderProfileRef,b:CallBrief,publicFacts:DepthFact[],checks:VerificationCheck[],conflict=false){
  const plan=buildVisit(ref,b,publicFacts,checks,conflict);
  if(plan?.research.facts.length){
@@ -191,7 +191,7 @@ export function visitPlanText(plan:VisitPlan){
  return [plan.name,plan.route,plan.start,'Ask for '+plan.who,
   plan.contact&&[plan.contact.phone,plan.contact.role,plan.contact.source.date,plan.contact.source.url].join(' · '),
   plan.context&&join(plan.context.text,plan.context.source.date,plan.context.source.url),plan.ask,
-  plan.nextQuestion,plan.research.follow?.crmRow&&'Ohio CRM row '+plan.research.follow.crmRow+' · Verify the account and service identifier.',
+  plan.nextQuestion,
   plan.research.follow?.compare&&'Separate candidate to verify · '+plan.research.follow.compare,...plan.operational.map(r=>join(r.text,r.source.date,r.source.url)),
   ...plan.research.readings.filter(x=>x.topic===6).map(x=>join(x.finding,x.scope,x.source.date,x.source.url)),
   ...plan.topics.flatMap(t=>['',t.label+' · '+t.status,...(t.trails??[]).flatMap(row=>[join(row.title,row.status),...row.steps.map(s=>join(s.stage,s.date,s.record,s.source.url)),row.ask]),

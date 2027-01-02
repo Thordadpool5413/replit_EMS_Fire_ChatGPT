@@ -9,7 +9,6 @@ export function reviewSection(note: AccountNote) {
     if (note.ref==='Cohorts 31') return [clinical,'City series · agency unspecified'];
     return [clinical,note.label.includes('Under age 18')?'Pediatric study · under 18':'Historical study · separate cohorts'];
   }
-  if (stage==='CRM history') return [fleet,'CRM equipment · verify current assignment'];
   if (note.ref.startsWith('Clinical ')) {
     if (stage==='Operations') return [clinical,'Workload context · no outcome attribution'];
     if (stage.includes('case')) return [clinical,'Individual cases · no agency rate'];

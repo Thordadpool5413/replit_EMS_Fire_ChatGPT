@@ -9,7 +9,9 @@ export function rosterReview(route: string) {
   const evidence = pair.other.includes('nppes:')
     ? 'The billing NPI cannot establish clinical authority.'
     : 'The fire registry and EMS codes share digits, but do not establish clinical authority.';
-  const question = pair.primary === 2
+  const question = code === '21-111'
+    ? 'The 2022 protocol names Genoa EMS 21-111 and trustees approved an appointment effective January 2023. Which renewal identifies the current signatory and covered bases?'
+    : pair.primary === 2
     ? 'Two primary listings conflict. Which signed agreements identify each organization, covered bases and dates?'
     : pair.deputy
     ? 'Which signed appointment names the primary director, separates the deputy role and lists covered bases and dates?'

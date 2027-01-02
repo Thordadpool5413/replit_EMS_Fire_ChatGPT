@@ -1,0 +1,293 @@
+[
+  {
+    "route": "OH/registry/usfa:OH:68005",
+    "name": "Eaton Fire and EMS Division",
+    "topic": 1,
+    "date": "2025",
+    "finding": "Eaton reported ROSC and transport for 8 of 12 cardiac arrests. The report prints 66%.",
+    "scope": "This combines return of circulation and transport. No discharge count was reported.",
+    "ask": "How many maintained a pulse to handoff and survived to discharge?",
+    "url": "https://www.cityofeaton.org/DocumentCenter/View/1028/2025-Annual-Report-PDF#page=3",
+    "fields": {
+      "outcome.measure": "ROSC with transport",
+      "outcome.cohort": "2025 reported cardiac arrests",
+      "outcome.numerator": "8",
+      "outcome.denominator": "12",
+      "outcome.unit": "Cases"
+    }
+  },
+  {
+    "route": "OH/registry/usfa:OH:25013",
+    "name": "Washington Township-Dublin Fire Department",
+    "topic": 1,
+    "date": "2020–2021",
+    "finding": "Dublin’s Washington Township recorded ROSC in 27 of 105 arrests across two years (10/46 and 17/59).",
+    "scope": "The printed 2020 percentage conflicts with its counts. Compare the counts and check any charting changes.",
+    "ask": "Can the quality lead reconcile the original case log and provide comparable recent counts?",
+    "url": "https://wtwpdublinoh.gov/cdn/32574504.pdf#page=106",
+    "fields": {}
+  },
+  {
+    "route": "OH/state-ems/31-053",
+    "name": "Madeira Indian Hill J F D",
+    "topic": 1,
+    "date": "2020",
+    "finding": "Madeira and Indian Hill reported two ROSC events.",
+    "scope": "The report gives no eligible denominator. Later arrest impressions belong to another period.",
+    "ask": "Which calls met the 2020 definition and what did hospital follow-up show?",
+    "url": "https://oldsite.voih.cloud/wp-content/uploads/2021/06/2020-Annual-Report.pdf",
+    "fields": {
+      "outcome.measure": "Return of spontaneous circulation",
+      "outcome.unit": "Reported events"
+    }
+  },
+  {
+    "route": "OH/registry/usfa:OH:25131",
+    "name": "Prairie Township Fire Department",
+    "topic": 1,
+    "date": "2022",
+    "finding": "Prairie Township reported that 40% regained a pulse before hospital arrival.",
+    "scope": "The retained newsletter summary has no eligible case count or discharge endpoint.",
+    "ask": "Which arrests were included and how many patients maintained a pulse to transfer?",
+    "url": "https://www.prairietownship.org/DocumentCenter/View/7285/2023-SpringSummer-Newsletter#page=2",
+    "fields": {
+      "outcome.measure": "Pulse regained before hospital arrival",
+      "outcome.unit": "Percent"
+    }
+  },
+  {
+    "route": "OH/state-ems/31-101",
+    "name": "Anderson Twp Fire and Rescue Dept",
+    "topic": 1,
+    "date": "August 2024 publication",
+    "finding": "Anderson Township reported 22.6% survival and described CARES participation beginning in 2021.",
+    "scope": "The publication date does not identify the cohort period, survival endpoint or denominator.",
+    "ask": "What period, endpoint and inclusion criteria did the team use?",
+    "url": "https://andersontownshipoh.gov/Portals/andersontownship/Documents/Departments/Newsletter%20Insights/AT%20Insights%20Aug%2024%2016pg%20B2424%20LR.pdf#page=9",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:25009",
+    "name": "Columbus Division of Fire",
+    "topic": 1,
+    "date": "September 2017–October 2019",
+    "finding": "Among 50 Columbus and Ohio State ECPR alerts, 28 initially received no ECMO. In that subgroup nine achieved ROSC and four survived to discharge.",
+    "scope": "Selected joint study. Field and hospital ROSC are not separated. Keep this subgroup outside agency totals.",
+    "ask": "Which alerts and locations of return of circulation were included?",
+    "url": "https://academic.oup.com/eurheartj/article/42/Supplement_1/ehab724.0657/6392377",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:25009",
+    "name": "Columbus Division of Fire",
+    "topic": 1,
+    "date": "2009 report",
+    "finding": "Columbus reported 61% ROSC in a group of 85 witnessed arrests.",
+    "scope": "The published percentage is rounded. No numerator was reconstructed.",
+    "ask": "Which witnessed arrests qualify for the current report?",
+    "url": "https://www.columbus.gov/files/sharedassets/city/v/1/public-safety/fire/ar09-july.pdf#page=9",
+    "fields": {}
+  },
+  {
+    "route": "OH/state-ems/09-021",
+    "name": "Middletown Division of Fire",
+    "topic": 1,
+    "date": "2023 recognition",
+    "finding": "A joint response report describes two newborns who survived following field resuscitation and hospital care.",
+    "scope": "One response involving two children. No agency survival rate or discharge endpoint is established.",
+    "ask": "How do EMS and the receiving team review neonatal resuscitation and transfer together?",
+    "url": "https://media.emscimprovement.center/documents/OH_PECC_Newsletter_3.25.24_Vol_2_Issue_1.pdf",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:29121",
+    "name": "Bellbrook Fire Department",
+    "topic": 1,
+    "date": "2025 planning study",
+    "finding": "The Bellbrook and Sugarcreek study describes pediatric life support education and intubation skills checks.",
+    "scope": "Training evidence only. No clinical first-pass rate is provided.",
+    "ask": "How do you track pediatric airway attempts by age separately from competency checks?",
+    "url": "https://www.bellbrook.gov/upload/page/0128/Bellbrook%20Sugarcreek%20Twp.%20Final%20111125.pdf#page=56",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:29121",
+    "name": "Bellbrook Fire Department",
+    "topic": 2,
+    "date": "Report filed in 2017",
+    "finding": "Bellbrook reported adding two Physio-Control LUCAS systems and upgrading AEDs.",
+    "scope": "Historical acquisition. Verify replacements before counting active units.",
+    "ask": "Which units remain in service and where are they assigned?",
+    "url": "https://www.bellbrook.gov/page/open/3845/0/2017-02-27_Attachment_Fire_Annual_Report.pdf#page=14",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:29121",
+    "name": "Bellbrook Fire Department",
+    "topic": 5,
+    "date": "2027 and 2028 planning years",
+    "finding": "Bellbrook projected $20,000 for LUCAS equipment in each of 2027 and 2028 in Table 8.",
+    "scope": "Projections only. The monitor proposal is separate. No approved replacement day or quantity is established.",
+    "ask": "Which appropriations passed and which serial numbers are covered?",
+    "url": "https://www.bellbrook.gov/upload/page/0128/Bellbrook%20Sugarcreek%20Twp.%20Final%20111125.pdf#page=40",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:09031",
+    "name": "City of Oxford Fire Department",
+    "topic": 2,
+    "date": "November 2017 council record",
+    "finding": "Oxford received four donated monitors from McCullough-Hyde and TriHealth. The equipment belonged to Oxford.",
+    "scope": "Historical recipient ownership only. Current custody, models and assignments require verification.",
+    "ask": "Can the asset manager match the four donations to active or retired serial numbers?",
+    "url": "https://cityofoxford.granicus.com/MetaViewer.php?clip_id=1032&meta_id=77329&view_id=2#page=2",
+    "fields": {
+      "fleet.owner": "Oxford · donated monitors, November 2017",
+      "fleet.equipment": "Monitors"
+    }
+  },
+  {
+    "route": "OH/registry/usfa:OH:45015",
+    "name": "Heath Fire Department",
+    "topic": 2,
+    "date": "Undated vehicle inventory",
+    "finding": "Heath lists LIFEPAK 15 and LUCAS equipment on multiple vehicles.",
+    "scope": "Vehicle listing only. No current unit count, ownership or purchase year established.",
+    "ask": "Which vehicles carry each model now, including reserves?",
+    "url": "https://www.heathfiredepartment.com/Department/Our-Vehicles/",
+    "fields": {
+      "fleet.model": "LIFEPAK 15 and LUCAS · vehicle listing",
+      "fleet.deployment": "Listed on multiple vehicles"
+    }
+  },
+  {
+    "route": "OH/registry/usfa:OH:83013",
+    "name": "Lebanon Fire Division",
+    "topic": 2,
+    "date": "Undated station inventory",
+    "finding": "Lebanon identifies LIFEPAK 15 monitors on its station page.",
+    "scope": "Listing only. Verify serial numbers and current status.",
+    "ask": "Which monitors are deployed and when do their service agreements expire?",
+    "url": "https://www.lebanonohio.gov/departments/fire_ems/stations/index.php",
+    "fields": {
+      "fleet.model": "LIFEPAK 15 · station listing"
+    }
+  },
+  {
+    "route": "OH/registry/usfa:OH:25013",
+    "name": "Washington Township-Dublin Fire Department",
+    "topic": 2,
+    "date": "Undated EMS inventory",
+    "finding": "Dublin’s Washington Township lists a LUCAS on each medic and the Battalion 91 vehicle.",
+    "scope": "No current total or installation date established.",
+    "ask": "Can operations match serial numbers to the current medic roster?",
+    "url": "https://wtwpdublinoh.gov/fire-ems/ems/emergency-medical-systems/",
+    "fields": {
+      "fleet.deployment": "LUCAS listed on each medic and Battalion 91 vehicle"
+    }
+  },
+  {
+    "route": "OH/state-ems/09-021",
+    "name": "Middletown Division of Fire",
+    "topic": 2,
+    "date": "Undated EMS inventory",
+    "finding": "Middletown lists LUCAS devices, ventilators, 12-lead monitors and McGrath laryngoscopes.",
+    "scope": "Directory listing only. No current assignments or ownership inferred.",
+    "ask": "Which devices travel with each crew and which are shared?",
+    "url": "https://www.cityofmiddletown.org/264/Emergency-Medical-Services",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:09117",
+    "name": "Reily Township Fire Department",
+    "topic": 2,
+    "date": "Undated department listing",
+    "finding": "Reily Township lists a LUCAS device.",
+    "scope": "Model, purchase year and active assignment are unknown.",
+    "ask": "Who maintains the device and can confirm the service date?",
+    "url": "https://www.reilytownship.org/fireems.html",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:29011",
+    "name": "Fairborn Fire Department",
+    "topic": 4,
+    "date": "2025 report",
+    "finding": "Fairborn reported buying three LIFEPAK 35 monitors.",
+    "scope": "The report does not identify every device in service.",
+    "ask": "Which three serial numbers were received and assigned?",
+    "url": "https://cms2.revize.com/revize/fairborn/2025%20Annual%20Report%20-%20FINAL%5B5%5D.pdf?t=202605041058380",
+    "fields": {
+      "fleet.model": "LIFEPAK 35 · reported purchase"
+    }
+  },
+  {
+    "route": "OH/registry/usfa:OH:45025",
+    "name": "Newark Fire Department",
+    "topic": 4,
+    "date": "2017 report",
+    "finding": "Newark reported purchasing one LIFEPAK 15, four AED 1000 units and two trainers.",
+    "scope": "Do not count trainers as clinical AEDs or count this purchase as current inventory.",
+    "ask": "Which devices were replaced or retired?",
+    "url": "https://newarkohiofire.org/wp-content/uploads/2018/02/2017-Annual-Report-Final-Draft-2-15-18-28229.pdf#page=13",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:09039",
+    "name": "Trenton Fire Department",
+    "topic": 4,
+    "date": "January 2026",
+    "finding": "Trenton council authorized three LIFEPAK 35 monitors and four AEDs with five annual payments of $58,218.39.",
+    "scope": "Authorization only. The payment structure does not establish delivery or deployment.",
+    "ask": "Which order and receiving records match the council action?",
+    "url": "https://www.ci.trenton.oh.us/AgendaCenter/ViewFile/Minutes/_01082026-528",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:31089",
+    "name": "Sharonville Fire Department",
+    "topic": 4,
+    "date": "December 2024",
+    "finding": "Sharonville ordinance 2024-80-E authorized four LIFEPAK 35 monitors and $174,800 in expenditures.",
+    "scope": "Authorization only. Payment, delivery and installation remain unverified.",
+    "ask": "Can purchasing identify the final invoice and assigned devices?",
+    "url": "https://sharonville.org/DocumentCenter/View/4034/Ord-2024-80-E-Approved-20241217",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:13229",
+    "name": "Union Township Fire Department",
+    "topic": 4,
+    "date": "2011 report",
+    "finding": "Clermont County’s Union Township reported purchasing four LIFEPAK 15 monitors.",
+    "scope": "One department purchase appears twice in the source list. The report year is not necessarily the order year.",
+    "ask": "Which monitors replaced these devices?",
+    "url": "https://www.utclermont.gov/Archive/ViewFile/Item/55",
+    "fields": {}
+  },
+  {
+    "route": "OH/registry/usfa:OH:31007",
+    "name": "Blue Ash Fire Department",
+    "topic": 4,
+    "date": "2012 purchase described in 2022",
+    "finding": "Blue Ash resolution 2022-52 references four LIFEPAK 15 monitors purchased in 2012 and authorizes replacement.",
+    "scope": "Citywide purchase. Station 13 and Station 15 references overlap. No station quantities assigned.",
+    "ask": "Which replacement units were delivered and placed in service?",
+    "url": "https://cms4files.revize.com/blueashnew/document_center/2022%20Council%20Legislation/Res%202022-52%20Cardiac%20Monitor%20purchase-trade%20old.pdf",
+    "fields": {
+      "fleet.purchased": "2012",
+      "fleet.model": "LIFEPAK 15 · historical city purchase"
+    }
+  },
+  {
+    "route": "OH/registry/usfa:OH:31007",
+    "name": "Blue Ash Fire Department",
+    "topic": 5,
+    "date": "September 8, 2022",
+    "finding": "Blue Ash council discussed four monitors at planned end of life and a four-year maintenance arrangement.",
+    "scope": "A discussion does not establish the contract start or a replacement deadline.",
+    "ask": "When was the contract executed and what does the active service schedule cover?",
+    "url": "https://cms4files.revize.com/blueashnew/document_center/2022%20Council%20Files/2022%20Council%20Minutes/9-8-22%20Council%20Minutes%20-%20FINAL.pdf",
+    "fields": {}
+  }
+]

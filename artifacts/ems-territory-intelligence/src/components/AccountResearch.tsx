@@ -7,7 +7,7 @@ import {
   strokeIndex,
   reviewLinks,
   researchDirectory,
-  unassignedNotes,
+  remainingReviews, municipalReferences, municipalMatch,
   type AccountNote,
 } from '../services/accountResearch';
 import { ohioRosterReview, ohioComparisonRoute } from '../services/clinicalOhioReview';
@@ -23,8 +23,9 @@ const queues = [
   { label: 'Leadership conflicts in Ohio', records: holds },
   { label: 'Original follow-up list', records: reviewLinks },
   { label: 'Research and CRM profiles', records: researchDirectory },
-  { label: 'Unassigned CRM and purchase records', records: unassignedNotes },
+  { label: 'Unassigned CRM and purchase records', records: remainingReviews },
   { label: 'Ohio state directory and awards', records: ohioSourceNotes() },
+  { label: "Municipal references · original rows", records: municipalReferences },
 ];
 function ProfileLink({ route, title }: { route: string; title: string }) {
   const ref = parseProviderProfileRef(route);
@@ -38,12 +39,14 @@ function ProfileLink({ route, title }: { route: string; title: string }) {
 }
 function Note({ note: n }: { note: AccountNote }) {
   const url = professionalSource(n.url);
+  const city = municipalMatch(n);
   return (
     <li>
       <small>
         {n.label} · {n.account}
       </small>
       <p>{n.detail}</p>
+      {city && <p>Municipal source matched to <ProfileLink route={city.route} title={city.name}/>. Count each source once across stations. Unit assignments remain open.</p>}
       <p className="research-limit">{n.action}</p>
       {url ? (
         <a href={url} target="_blank" rel="noreferrer">

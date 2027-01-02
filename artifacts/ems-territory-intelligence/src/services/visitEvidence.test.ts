@@ -4,18 +4,17 @@ import type {ProviderEquipmentEvidence} from '../data/providerProfileEvidence';
 import {deviceHistory,reviewGroups} from './visitEvidence';
 import {accountNotes} from './accountResearch';
 import studies from './accountResearch/studies.json';
-import crm from './accountResearch/crm.json';
 import notes from './accountResearch/notes.json';
 
 test('each routed review has one topic and the city series stays separate',()=>{
-  const keys=new Set([...studies,...notes,...crm].filter(r=>r[0]).map(r=>r[0]+'|'+r[1]));
+  const keys=new Set([...studies,...notes].filter(r=>r[0]).map(r=>r[0]+'|'+r[1]));
   const all=Array.from(keys).flatMap(key=>{
     const [route,name]=key.split('|');
     assert.equal(accountNotes(route,'unrelated provider').length,0);
     return accountNotes(route,name);
   });
   const grouped=new Map(reviewGroups(all));
-  assert.equal(all.length,198);
+  assert.equal(all.length,100);
   assert.equal(grouped.has('Review source'),false);
   assert.equal(grouped.get('City series · agency unspecified')?.length,1);
   assert.equal(grouped.get('Historical study · separate cohorts')?.length,15);
@@ -24,7 +23,6 @@ test('each routed review has one topic and the city series stays separate',()=>{
   assert.ok(pediatric.every(n=>n.account==='Columbus Division of Fire'));
   assert.ok(pediatric.some(n=>n.detail.includes('proxy') && n.detail.includes('8 of 38')));
   assert.ok(pediatric.some(n=>n.detail.includes('Survived to discharge')&&n.detail.includes('2 of 38')));
-  assert.equal(grouped.get('CRM equipment · verify current assignment')?.length,98);
 });
 
 test('receipt, assignment, installation and planned project dates have independent scope',()=>{

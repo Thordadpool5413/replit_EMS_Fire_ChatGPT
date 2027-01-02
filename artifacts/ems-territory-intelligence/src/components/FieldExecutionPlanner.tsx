@@ -37,7 +37,7 @@ export function FieldExecutionPlanner({agencies,selected,samples,started,onOpenA
  }
  if(!r.active)return <p role="status">Reviewed sample expired or invalid. Refresh selected accounts before planning.</p>;
  return <section className="space-y-3 min-w-0" aria-label="Field execution planner">
-  <header><h4 className="font-semibold">Field execution planner</h4><p className="text-xs">Internal seven-day working draft for selected accounts only. No customer appointment, automated outreach, saved task or CRM update. Draft is cleared when this reviewed sample is refreshed, expires or closes.</p></header>
+  <header><h4 className="font-semibold">Field execution planner</h4><p className="text-xs">Internal seven-day working draft for selected accounts only. No customer appointment, automated outreach or saved task. Draft is cleared when this reviewed sample is refreshed, expires or closes.</p></header>
   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
    <div className="rounded border p-2"><p className="text-xs">Planned accounts</p><strong className="text-xl tabular-nums">{r.planned.length}</strong></div>
    <div className="rounded border p-2"><p className="text-xs">Unplanned eligible</p><strong className="text-xl tabular-nums">{r.unplanned.length}</strong></div>

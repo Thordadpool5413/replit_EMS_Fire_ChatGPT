@@ -7,7 +7,7 @@ import { useLocalDraft } from '../hooks/useLocalDraft';
  */
 
 import React, { useState } from 'react';
-import { Agency, SyncOutboxItem, FieldNote, LeadStage } from '../types';
+import { Agency, SyncOutboxItem, FieldNote } from '../types';
 import { AgencyCompareButton } from './AgencyCompareButton';
 import { ZOLL_PRODUCTS } from '../data/zollProducts';
 import { hasAgencyFactEvidence } from '../data/agencyFactEvidence';
@@ -41,7 +41,6 @@ interface FieldModeViewProps {
   agencies: Agency[];
   onSelectAgency: (agency: Agency) => void;
   onAddFieldNote: (agencyId: string, note: Omit<FieldNote, 'id'>) => void;
-  onUpdateStage: (agencyId: string, stage: LeadStage) => void;
   isOnline: boolean;
   toggleNetwork: () => void;
   outbox: SyncOutboxItem[];
@@ -62,7 +61,6 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
   children,
   onSelectAgency,
   onAddFieldNote,
-  onUpdateStage,
   isOnline,
   toggleNetwork,
   outbox,
@@ -205,7 +203,7 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {isOnline 
-                ? 'All field changes (visit notes, stage updates, day routes) sync directly to central records.' 
+                ? 'All field changes (visit notes and day routes) sync directly to central records.' 
                 : 'Full account data and playbooks remain available. Outbox transactions will auto-sync upon reconnection.'}
             </p>
           </div>

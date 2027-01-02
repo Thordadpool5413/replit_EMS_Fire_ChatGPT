@@ -886,20 +886,22 @@ paths:
     get:
       operationId: "readWorkingPipeline"
       tags: ["workspace-records"]
-      summary: "Read the current account pipeline"
+      summary: "Retired deal endpoint"
+      deprecated: true
       security: [{"atlasSession": []}]
-      description: "Same-origin workspace session. Viewer or editor."
+      description: "Retired. Authorized callers receive HTTP 410. Previous response schemas remain for legacy clients only."
       parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "identityKey", "in": "query", "required": false, "schema": {"type": "string"}}]
-      responses: {"200": {"description": "Read the current account pipeline", "content": {"application/json": {"schema": {"type": "object", "properties": {"identityKey": {"type": "string"}, "binding": {"type": "string"}, "record": {"type": ["object", "null"], "additionalProperties": true}, "canWrite": {"type": "boolean"}}, "required": ["identityKey", "binding", "record", "canWrite"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+      responses: {"410": {"description": "Retired endpoint"}, "200": {"description": "Read the current account pipeline", "content": {"application/json": {"schema": {"type": "object", "properties": {"identityKey": {"type": "string"}, "binding": {"type": "string"}, "record": {"type": ["object", "null"], "additionalProperties": true}, "canWrite": {"type": "boolean"}}, "required": ["identityKey", "binding", "record", "canWrite"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
     put:
       operationId: "saveWorkingPipeline"
       tags: ["workspace-records"]
-      summary: "Save a confirmed pipeline revision"
+      summary: "Retired deal endpoint"
+      deprecated: true
       security: [{"atlasSession": []}]
-      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict."
+      description: "Retired. Authorized callers receive HTTP 410. Previous response schemas remain for legacy clients only."
       parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}]
       requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"identityKey": {"type": "string"}, "binding": {"type": "string"}, "expectedRevision": {"type": "integer", "minimum": 0}, "input": {"type": "object", "additionalProperties": true}, "confirmed": {"type": "boolean", "enum": [true]}}, "required": ["identityKey", "binding", "expectedRevision", "input", "confirmed"]}}}}
-      responses: {"200": {"description": "Save a confirmed pipeline revision", "content": {"application/json": {"schema": {"type": "object", "properties": {"identityKey": {"type": "string"}, "binding": {"type": "string"}, "record": {"type": ["object", "null"], "additionalProperties": true}, "canWrite": {"type": "boolean"}}, "required": ["identityKey", "binding", "record", "canWrite"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+      responses: {"410": {"description": "Retired endpoint"}, "200": {"description": "Save a confirmed pipeline revision", "content": {"application/json": {"schema": {"type": "object", "properties": {"identityKey": {"type": "string"}, "binding": {"type": "string"}, "record": {"type": ["object", "null"], "additionalProperties": true}, "canWrite": {"type": "boolean"}}, "required": ["identityKey", "binding", "record", "canWrite"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
   /agencies/retained/{state}:
     get:
       operationId: "readRetainedStateMap"

@@ -6,7 +6,7 @@ Open **Weekly visit planner** on a provider visit plan or the public fieldwork d
 
 On a profile, **Questions to verify** identifies the local evidence gap. **Plan the conversation** gives a contact role, an opening question, a next step and a coaching question. The copied brief includes those prompts. Guided practice works without signing in. Role-play examples are fictional.
 
-The priority list contains 1,087 distinct questions for 1,077 profiles across 49 states. All route and name pairs match the released catalog. Eight providers have two questions and one has three. The 17 Ohio appointment conflicts come first in the research list, followed by 107 evidence checks and 963 identity checks. An open question has no implied due date.
+The priority list contains 1,061 questions across 1,058 providers in 49 states. Three providers have two questions. The 17 Ohio appointment conflicts come first, followed by 81 evidence checks and 963 identity checks.
 
 | Question | Count | Evidence to request |
 | --- | ---: | --- |
@@ -14,12 +14,11 @@ The priority list contains 1,087 distinct questions for 1,077 profiles across 49
 | Organization | 753 | Exact agency identifier and operating entity |
 | Station operator | 210 | Staffed location and current operating agreement |
 | Operations | 58 | Dated roster and active bases |
-| Equipment | 26 | Model, owner, custodian and unit assignment |
 | Purchase authority | 16 | Authorized buyer, order, receipt and deployment record |
 | Clinical outcomes | 5 | Provider cohort, age group, period and eligible counts |
 | Grant | 1 | Beneficiary and proof of receipt |
 
-The 1,023 earlier follow-up profiles remain in scope. Two also have account research in the 39-profile subset. The 77 candidate observations already appeared on the same routes in Phase 19. The review matched 46 equipment references, 25 purchasing records and six clinical references. Duplicating them would inflate apparent evidence volume. The unassigned research list still has 44 records. No appointment, recipient, owner or operator was inferred.
+The 1,023 follow-up profiles remain available for verification. Public studies and purchasing records are reviewed separately from the field register.
 
 ## Inventory
 
@@ -32,7 +31,7 @@ The 1,023 earlier follow-up profiles remain in scope. Two also have account rese
 | General viewer with an additional workflow traced | 70 | Selected reads found in visit planning, call preparation or register logic |
 | General viewer needing more review | 884 | Check the remaining 10,635,345 values for dedicated use before concluding any are absent from the interface |
 
-Trace annotations are conservative. A path can have several consumers. The report identifies one relevant use where reviewed. Each record still has to pass the applicable identity and evidence conditions. After a production build run `python3 scripts/report-visit-fields.py` to reproduce the CSV on standard output. It covers the provider catalog. The follow-up, research and CRM inputs are reviewed separately.
+Trace annotations are conservative. A path can have several consumers. The report identifies one relevant use where reviewed. Each record still has to pass the applicable identity and evidence conditions. After a production build run `python3 scripts/report-visit-fields.py` to reproduce the CSV on standard output. It covers the provider catalog. The provider research inputs are reviewed separately.
 
 ## Provider coverage
 
@@ -51,7 +50,7 @@ The [91-field register](provider-coverage.csv) measures source-reported fields s
 | Deployment date | 3 |
 | Replacement year or exact date | 0 |
 
-These counts overlap and have distinct tests. The two population entries cannot be treated as a pediatric cohort count. The 17 roster conflicts are work items and do not correspond one to one to register disputes. All 198 linked account notes remained available on 80 candidate profiles. There were 23 routes with at least one product question supported by the visit logic. No new question, historical CRM note or proposed link earned checklist credit.
+These counts overlap and have distinct tests. The two population entries cannot be treated as a pediatric cohort count. The 17 roster conflicts are work items and do not correspond one to one to register disputes. The research directory retains 100 linked public observations and study entries.
 
 ## Calculation limits and next work
 

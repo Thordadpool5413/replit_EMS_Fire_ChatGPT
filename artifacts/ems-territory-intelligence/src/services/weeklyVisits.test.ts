@@ -4,14 +4,14 @@ import { actionsCsv, actionHref, fieldTasks, requestedTopic, tasksFor, weeklyAct
 import { checkProblem } from '../../../../shared/publicVisit.mjs';
 import type { PublishedCheck } from './publicChecks';
 const today = '2026-12-31';
-test('one question per route and task including all nine multi-question providers', () => {
-  assert.equal(fieldTasks.length, 1087);
-  assert.equal(new Set(fieldTasks.map((r) => r.route)).size, 1077);
-  assert.equal(new Set(fieldTasks.map((r) => r.route + r.task)).size, 1087);
+test('one question per route and task including all three multi-question providers', () => {
+  assert.equal(fieldTasks.length, 1061);
+  assert.equal(new Set(fieldTasks.map((r) => r.route)).size, 1058);
+  assert.equal(new Set(fieldTasks.map((r) => r.route + r.task)).size, 1061);
   assert.equal(new Set(fieldTasks.map((r) => r.route.slice(0, 2))).size, 49);
   assert.deepEqual(
     [4, 5, 6].map((p) => fieldTasks.filter((t) => t.urgency === p).length),
-    [17, 107, 963],
+    [17, 81, 963],
   );
   const multiple = new Set<string>();
   for (const r of fieldTasks) {
@@ -22,7 +22,7 @@ test('one question per route and task including all nine multi-question provider
     if (tasksFor(r.route, r.name).length > 1) multiple.add(r.route);
     assert.equal(r.date, '');
   }
-  assert.equal(multiple.size, 9);
+  assert.equal(multiple.size, 3);
 });
 function check(day: string, status = 'Needs verification'): PublishedCheck {
   return {
@@ -58,7 +58,7 @@ test('public disputes, overdue items and the current seven-day window precede un
   );
   assert.equal(actions.at(-1)?.group, 'Later');
   assert.equal(actions[4].reason, 'Roster conflict');
-  assert.equal(actions.length, 1092);
+  assert.equal(actions.length, 1066);
   const csv = actionsCsv(actions.slice(0, 1));
   assert.ok(csv.includes("'=Formula") && csv.includes("'@check") && csv.includes('Unverified'));
 });

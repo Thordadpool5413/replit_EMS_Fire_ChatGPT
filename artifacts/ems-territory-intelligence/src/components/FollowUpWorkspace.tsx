@@ -105,7 +105,6 @@ export function FollowUpWorkspace({agencies,onUpdate,onOpen,onCreate,compact=fal
     <header><h2><WorkspaceIcon name="followups"/>{compact?'Agency action center':'Follow-ups'}</h2><p>Manage standalone tasks and next actions from saved interactions. Original visit notes remain intact.</p></header>
     {compact && agencies[0] && <div className="followup-account-summary">
       <p><strong>Last interaction:</strong> {agencies[0].lastContactDate || 'Not recorded'}</p>
-      <p><strong>Account stage:</strong> {agencies[0].zollOpportunity?.salesStage || 'Not recorded'}</p>
       <p><strong>Recorded contacts:</strong> {agencies[0].keyContacts?.length ? agencies[0].keyContacts.map(contact=>`${contact.name} (${contact.title || contact.role})`).join('; ') : 'No contacts recorded. Add or research contacts in People.'}</p>
       <p>Use follow-ups to track work only; completing a task does not change agency records or profile metrics.</p>
     </div>}

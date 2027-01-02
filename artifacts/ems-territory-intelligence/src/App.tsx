@@ -18,7 +18,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useForm } from 'react-hook-form';
 import { 
   Agency, 
-  LeadStage, 
+ 
   FieldNote, 
   SyncOutboxItem, 
   PredictiveWeights,
@@ -211,7 +211,7 @@ export default function App() {
     toggleStrictCloudOnlyMode,
     hydrateBatchToCloud,
     importReviewedAgencyProfiles,
-    updateStageInCloud,
+
     toggleRouteInCloud,
     toggleBookmarkInCloud,
     addFieldNoteInCloud,
@@ -747,38 +747,7 @@ export default function App() {
     }
   }, [toggleBookmarkInCloud, selectedAgency, activeAccount, previewAgency]);
 
-  const handleUpdateStage = useCallback(async (agencyId: string, newStage: LeadStage) => {
-    try { await updateStageInCloud(agencyId, newStage); } catch (e) { showToast(e instanceof Error ? e.message : 'Save failed. Please retry.', 'error'); return; }
-    if (selectedAgency?.id === agencyId) {
-      setSelectedAgency(prev => prev ? {
-        ...prev,
-        zollOpportunity: {
-          ...prev.zollOpportunity,
-          salesStage: newStage
-        }
-      } : null);
-    }
-    if (activeAccount?.id === agencyId) {
-      setActiveAccount(prev => prev ? {
-        ...prev,
-        zollOpportunity: {
-          ...prev.zollOpportunity,
-          salesStage: newStage
-        }
-      } : null);
-    }
-    if (previewAgency?.id === agencyId) {
-      setPreviewAgency(prev => prev ? {
-        ...prev,
-        zollOpportunity: {
-          ...prev.zollOpportunity,
-          salesStage: newStage
-        }
-      } : null);
-    }
 
-
-  }, [updateStageInCloud, selectedAgency, activeAccount, previewAgency, isOnline, agencies, showToast]);
 
   const handleAddFieldNote = useCallback(async (agencyId: string, noteData: Omit<FieldNote, 'id'>) => {
     const newNote: FieldNote = {
@@ -1547,7 +1516,6 @@ export default function App() {
               onPreviewAgency={(a) => tmWorkspaceRole ? setPreviewAgency(a) : handleOpenAgencyProfile(a)}
               onToggleRoute={tmWorkspaceRole ? handleToggleRoute : undefined}
               onToggleBookmark={tmWorkspaceRole ? handleToggleBookmark : undefined}
-              onUpdateStage={tmWorkspaceRole ? handleUpdateStage : undefined}
               onOpenRfpGenerator={(a) => setRfpAgency(a)}
               onOpenDataLineage={(a) => {
                 handleOpenAgencyProfile(a);
@@ -1918,7 +1886,6 @@ export default function App() {
                 agencies={agencies}
                 onSelectAgency={handleOpenAgencyProfile}
                 onAddFieldNote={handleAddFieldNote}
-                onUpdateStage={handleUpdateStage}
                 isOnline={isOnline}
                 toggleNetwork={handleCheckConnectivity}
                 outbox={outbox}
@@ -2009,7 +1976,6 @@ export default function App() {
         weights={weights}
         onClose={() => setPreviewAgency(null)}
         onOpenFullDossier={handleOpenAgencyProfile}
-        onUpdateStage={tmWorkspaceRole ? handleUpdateStage : undefined}
         onToggleRoute={tmWorkspaceRole ? handleToggleRoute : undefined}
         onToggleBookmark={tmWorkspaceRole ? handleToggleBookmark : undefined}
         onAddFieldNote={tmWorkspaceRole ? handleAddFieldNote : undefined}
@@ -2036,7 +2002,6 @@ export default function App() {
           onNavigateGeography={(state, county, city) => {
             handleNavigateGeography(state || globalState, county || 'all', city || 'all');
           }}
-          onUpdateStage={handleUpdateStage}
           onToggleRoute={handleToggleRoute}
           onToggleBookmark={handleToggleBookmark}
           onAddFieldNote={handleAddFieldNote}

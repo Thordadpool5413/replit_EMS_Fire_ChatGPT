@@ -9,7 +9,7 @@ import type {CommandView} from './territoryCommand';
 export const REVIEW_REASONS=['deadline','follow-up','pipeline-risk','contact-gap','document-gap','location-gap','working-record-gap'] as const;
 export type ReviewReason=typeof REVIEW_REASONS[number];
 export const REASON_LABELS:Record<ReviewReason,string>={deadline:'Reviewed near-term purchasing date', 'follow-up':'Recorded follow-up due or overdue','pipeline-risk':'Working opportunity next-action or recency gap','contact-gap':'No recent contact recorded for reviewed priority','document-gap':'Reviewed document sample unavailable','location-gap':'Accepted map location not loaded','working-record-gap':'Reviewed priority without a working record'};
-export const REASON_VIEWS:Record<ReviewReason,CommandView>={deadline:'commercial','follow-up':'followups','pipeline-risk':'pipeline','contact-gap':'activity','document-gap':'coverage','location-gap':'geography','working-record-gap':'pipeline'};
+export const REASON_VIEWS:Record<ReviewReason,CommandView>={deadline:'commercial','follow-up':'followups','pipeline-risk':'coverage','contact-gap':'activity','document-gap':'coverage','location-gap':'geography','working-record-gap':'coverage'};
 export type DeviceRead={agencyId:string;identityKey:string;status:'read'|'unavailable';record?:DealRecord};
 /** Read-only review of the current selected accounts, not a team performance or employee evaluation. */
 export function buildLeadershipReview(agencies:Agency[],selected:string[],samples:ReviewedSample[],device:DeviceRead[],resolve:ResolveLocation,today:string,window:ActivityWindow,started:number,now=Date.now()){

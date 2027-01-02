@@ -284,6 +284,7 @@ for(const endpoint of endpoints){
 // Inventory legacy literals without executing modules or copying private record values.
 // Route purpose is separate from observation of a live request.
 const routePurposes=new Map([
+ ['/agencies/:agencyId/working-pipeline',['retired_workspace_endpoint','artifacts/api-server/src/routes/index.ts']],
  ['/auth/user',['session','lib/replit-auth-web/src/use-auth.ts']],
  ['/login',['login_redirect','lib/replit-auth-web/src/use-auth.ts']],
  ['/logout',['logout_redirect','lib/replit-auth-web/src/use-auth.ts']],

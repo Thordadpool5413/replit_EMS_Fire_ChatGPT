@@ -3,13 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import type {Agency} from '../../ems-territory-intelligence/src/types';
-import {readSharedDeal,saveSharedDeal} from '../../ems-territory-intelligence/src/services/sharedPipeline';
+import {readSharedDeal} from '../../ems-territory-intelligence/src/services/sharedPipeline';
 import {buildLeadershipReview} from '../../ems-territory-intelligence/src/services/leadershipReview';
 import {buildTerritoryAnalytics} from '../../ems-territory-intelligence/src/services/territoryAnalytics';
-import {EMPTY_DEAL, type DealInput} from '../../ems-territory-intelligence/src/services/workingPipeline';
 import {commandSelection,currentCommandSample} from '../../ems-territory-intelligence/src/services/commandSession';
 
-test('production API mounting, cookie sessions and actual shared-pipeline client integrate with analytics',async()=>{
+test('production sessions retain provider access while retired deal reads and writes are rejected',async()=>{
  assertEvidenceCiDatabase();
  process.env.NODE_ENV='production';
  process.env.LOG_LEVEL='silent';
@@ -71,31 +70,22 @@ test('production API mounting, cookie sessions and actual shared-pipeline client
   const crossProfile=await fetch(base+savedDetail,{headers:{Origin:'https://other.example',Cookie:'sid=ci-e2e-editor','X-Atlas-Workspace':'e2e-editor'}});
   assert.equal(crossProfile.status,404);
   assert.equal((await mobile(savedDetail)).status,200);
-  const empty=await readSharedDeal(id,identityKey,desktop);
-  assert.equal(empty.canWrite,true);assert.equal(empty.record,undefined);
-  const noRecord=await readSharedDeal(id,identityKey,mobile);assert.equal(noRecord.canWrite,false);
-  await assert.rejects(readSharedDeal(id,identityKey,outsider));
-  await assert.rejects(readSharedDeal(id,identityKey,session()));
-  const now=Date.now(),today=new Date(now).toISOString().slice(0,10);
-  const input:DealInput={...EMPTY_DEAL,stage:'qualified',need:'CI need',authority:'Purchasing role',reference:'CI source',nextAction:'Verify',dueDate:today};
-  await assert.rejects(saveSharedDeal(empty,input,0,false,desktop));
-  await assert.rejects(saveSharedDeal(noRecord,input,0,true,mobile));
-  const saved=await saveSharedDeal(empty,input,0,true,desktop);assert.equal(saved.revision,1);
-  const readMobile=await readSharedDeal(id,identityKey,mobile);assert.deepEqual(readMobile.record,saved);
-  await assert.rejects(saveSharedDeal(empty,input,0,true,desktop));
-  const desktopLatest=await readSharedDeal(id,identityKey,desktop);
-  const second=await saveSharedDeal(desktopLatest,{...input,stage:'evaluation',milestone:'CI evaluation'},1,true,desktop);
-  assert.equal(second.revision,2);
-  const shared=await readSharedDeal(id,identityKey,mobile),asOf=Date.now();
+  for(const client of [desktop,mobile]){
+   const url=savedDetail+'/working-pipeline';
+   assert.equal((await client(url)).status,410);
+   assert.equal((await client(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:'{}'})).status,client===desktop ? 410 : 403);
+   await assert.rejects(readSharedDeal(id,identityKey,client));
+  }
+  const asOf=Date.now(),today=new Date(asOf).toISOString().slice(0,10);
   const resolve=()=>({location:undefined,match:undefined});
-  const leadership=buildLeadershipReview([agency],[id],[],[shared],resolve,today,30,asOf,asOf);
-  assert.equal(leadership.eligible,1);assert.equal(leadership.recorded,1);assert.equal(leadership.qualified,1);assert.equal(leadership.rows[0].stage,'evaluation');
-  const analytics=buildTerritoryAnalytics([agency],[id],[],[shared],resolve,today,30,asOf,asOf);
-  assert.equal(analytics.workingRecords,1);assert.equal(analytics.stageChanges,1);assert.equal(analytics.current.contacts,0);
+  const leadership=buildLeadershipReview([agency],[id],[],[],resolve,today,30,asOf,asOf);
+  assert.equal(leadership.eligible,1);assert.equal(leadership.recorded,0);assert.equal(leadership.qualified,0);assert.equal(leadership.rows[0].stage,undefined);
+  const analytics=buildTerritoryAnalytics([agency],[id],[],[],resolve,today,30,asOf,asOf);
+  assert.equal(analytics.workingRecords,0);assert.equal(analytics.stageChanges,0);assert.equal(analytics.current.contacts,0);
   assert.equal(buildTerritoryAnalytics([agency],[id],[],[],resolve,today,30,asOf,asOf).deviceReadable,0);
   const selection=commandSelection([agency],'FL',[id]);assert.equal(selection.valid,true);
   assert.equal(currentCommandSample({samples:[],started:asOf,scope:selection.scope},selection,false,asOf),undefined);
-  assert.equal(buildTerritoryAnalytics([agency],[id],[],[shared],resolve,today,30,asOf,asOf+300000).eligible,0);
+  assert.equal(buildTerritoryAnalytics([agency],[id],[],[],resolve,today,30,asOf,asOf+300000).eligible,0);
   const canon=await desktop('/api/agencies/'+id);assert.equal((await canon.json()).agency.zollOpportunity.salesStage,'Target Lead');
   // Reject unrelated origins at the actual app entry point, before private records are exposed.
   const cross=await fetch(base+'/api/agencies/'+id+'/working-pipeline',{headers:{Origin:'https://other.example','Sec-Fetch-Site':'cross-site',Cookie:'sid=ci-e2e-editor'}});
@@ -103,7 +93,5 @@ test('production API mounting, cookie sessions and actual shared-pipeline client
   await db.delete(sessionsTable).where(eq(sessionsTable.sid,'ci-e2e-editor'));
   await conceal(desktop);
   await assert.rejects(readSharedDeal(id,identityKey,desktop));
-  await assert.rejects(saveSharedDeal(desktopLatest,input,1,true,desktop));
-  assert.equal((await readSharedDeal(id,identityKey,mobile)).record?.revision,2);
  }finally{await new Promise<void>((resolve,reject)=>server.close(e=>e?reject(e):resolve()));await pool.end();}
 });

@@ -40,7 +40,6 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Agency,
-  LeadStage,
   PredictiveWeights,
   FieldNote,
   KeyContact,
@@ -173,7 +172,6 @@ interface FocusedProviderProfileProps {
   onBack: () => void;
   onGoHome?: () => void;
   onNavigateGeography?: (state?: string, county?: string, city?: string) => void;
-  onUpdateStage: (agencyId: string, newStage: LeadStage) => void;
   onToggleRoute: (agencyId: string) => void;
   onToggleBookmark: (agencyId: string) => void;
   onAddFieldNote: (agencyId: string, note: Omit<FieldNote, 'id'>) => void;
@@ -439,7 +437,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
   onBack,
   onGoHome,
   onNavigateGeography,
-  onUpdateStage,
   onToggleRoute,
   onToggleBookmark,
   onAddFieldNote,
@@ -827,14 +824,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
     };
   }, [onBack]);
 
-  const stages: LeadStage[] = [
-    'Target Lead',
-    'Contacted / Intro',
-    'Demo Scheduled',
-    'Clinical Evaluation Trial',
-    'RFP / Quoting',
-    'Contract Won'
-  ];
 
   const handlePrintBrief = () => {
     window.print();
@@ -1269,18 +1258,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   }}
                 ><X aria-hidden="true" className="h-4 w-4" />Close</button>
               </div>
-              {hasWorkspaceAccess && <div className="profile-stage-control">
-                <label htmlFor="profile-sales-stage">Pipeline stage</label>
-                <select
-                  id="profile-sales-stage"
-                  aria-label="Update CRM Sales Pipeline Stage"
-                  data-testid="profile-sales-stage"
-                  value={agency.zollOpportunity.salesStage}
-                  onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
-                >
-                  {stages.map((stage) => <option key={stage} value={stage}>{stage}</option>)}
-                </select>
-              </div>}
               <AgencyCompareButton
                 agency={agency}
                 selected={comparedAgencyIds.includes(agency.id)}
@@ -1512,24 +1489,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
                 <PlanningValueDisclosure agency={agency} />
 
-                <div>
-                  <label className="block text-xs font-medium text-[#53657B] dark:text-slate-400 mb-1">
-                    Active pipeline stage
-                  </label>
-                  {hasDecisionGradeInputs ? (
-                    <select
-                      value={agency.zollOpportunity.salesStage}
-                      onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
-                      className="w-full h-9 bg-white dark:bg-[#16243A] border border-[#DFE6EF] dark:border-[#1E2D42] rounded-lg px-3 text-xs font-medium text-[#14283F] dark:text-white focus:outline-none focus:border-[#285EE8] cursor-pointer"
-                    >
-                      {stages.map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <div className="text-xs text-amber-700 dark:text-amber-400">No opportunity record is attached.</div>
-                  )}
-                </div>
                 </div>
               </details>,
               profileDetailsHost,
@@ -3343,7 +3302,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
          className="profile-mobile-dock fixed bottom-0 left-0 right-0 z-40 border-t border-[#DFE6EF] bg-white/95 px-2.5 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md transition-all dark:border-[#1E2D42] dark:bg-[#111C2D]/95 print:hidden sm:left-64 sm:px-6 sm:py-2.5 lg:hidden"
       >
         <div className="mx-auto flex max-w-[1600px] flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:overflow-x-auto sm:no-scrollbar">
-          {/* Left: Department Identity & Quick Pipeline Stage Switcher */}
           <div className="hidden min-w-0 items-center gap-3 sm:flex">
             <div className="min-w-0">
               <div className="text-xs font-bold text-[#14283F] dark:text-white truncate max-w-[240px] lg:max-w-[360px]">
@@ -3354,19 +3312,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               </div>
             </div>
 
-            {hasWorkspaceAccess && <div className="flex items-center gap-1.5">
-              <span className="text-[10px] uppercase font-bold text-[#53657B] dark:text-slate-400 hidden xl:inline">Stage:</span>
-              <select
-                value={agency.zollOpportunity.salesStage}
-                onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
-                className="h-10 bg-[#F5F7FA] dark:bg-[#16243A] border border-[#DFE6EF] dark:border-[#1E2D42] rounded-lg px-3 text-xs font-bold text-[#14283F] dark:text-white focus:outline-none focus:border-[#285EE8] cursor-pointer"
-                title="Update CRM Sales Pipeline Stage"
-              >
-                {stages.map(s => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </div>}
           </div>
 
           {/* The phone has one focused action dock. The full set of account tools

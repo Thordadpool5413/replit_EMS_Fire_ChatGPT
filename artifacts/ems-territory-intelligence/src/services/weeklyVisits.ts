@@ -33,9 +33,7 @@ export type VisitAction = {
 const names = new Map([...reviewLinks, ...researchDirectory].map((x) => [x.route, x.name]));
 function withContext(item: Omit<VisitAction, 'search' | 'products'>, model = ''): VisitAction {
   const notes = accountNotes(item.route, item.name);
-  const products = reviewProducts(
-    [model, ...notes.filter((n) => n.label === 'CRM history').map((n) => n.detail)].join(' '),
-  )
+  const products = reviewProducts(model)
     .map((p) => p.label)
     .join(', ');
   return {

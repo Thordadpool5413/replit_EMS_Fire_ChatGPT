@@ -21,9 +21,9 @@ const holds = researchDirectory.filter((r) => {
 });
 const queues = [
   { label: 'Leadership conflicts in Ohio', records: holds },
-  { label: 'Original follow-up list', records: reviewLinks },
-  { label: 'Research and CRM profiles', records: researchDirectory },
-  { label: 'Unassigned CRM and purchase records', records: remainingReviews },
+  { label: 'Provider verification list', records: reviewLinks },
+  { label: 'Provider research', records: researchDirectory },
+  { label: 'Unassigned public purchases', records: remainingReviews },
   { label: 'Ohio state directory and awards', records: ohioSourceNotes() },
   { label: "Municipal references · original rows", records: municipalReferences },
 ];
@@ -91,11 +91,11 @@ function Directory() {
         </select>
       </label>
       <label>
-        Find an account or CRM record
+        Find a provider or source
         <input
           type="search"
           value={query}
-          placeholder="Name, profile ID or CRM model"
+          placeholder="Provider name, profile ID or document"
           onChange={(e) => {
             search(e.currentTarget.value);
             show(20);
@@ -148,7 +148,7 @@ export function TopicHistory({notes,section}:{notes:AccountNote[];section:string
   return <div className="research-body">
     {groups.map(([heading,items])=><details key={heading}>
       <summary>{heading} ({items.length})</summary>
-      <p>Review the source and agency match. These records also appear in account notes. Keep each period and population separate.</p>
+      <p>Review the source and agency match. These records also appear in public evidence. Keep each period and population separate.</p>
       <ul className="research-list">{items.map((note,i)=><Note key={i} note={note}/>)}</ul>
     </details>)}
   </div>;
@@ -168,15 +168,9 @@ export function VisitResearch({ plan }: { plan: VisitPlan }) {
             {comparison
               ? 'Check the agency identity'
               : follow
-                ? 'Account follow-up'
+                ? 'Provider research'
                 : 'Service and operations'}
           </h5>
-          {follow?.crmRow && (
-            <p>
-              Ohio CRM row {follow.crmRow} · Confirm the account name and service identifier before using this
-              history.
-            </p>
-          )}
           {comparison && (
             <p>
               <ProfileLink route={comparison} title={'Compare ' + comparison} /> · Separate profile. Ask for
@@ -210,7 +204,7 @@ export function VisitResearch({ plan }: { plan: VisitPlan }) {
       {!!notes.length && (
         <details data-testid="account-notes" className="research-section">
           <summary>
-            <span>CRM and account notes</span>
+            <span>Public evidence and studies</span>
             <small>{notes.length} to review</small>
           </summary>
           <div className="research-body">
@@ -232,7 +226,7 @@ export function VisitResearch({ plan }: { plan: VisitPlan }) {
         onToggle={(e) => setOpen(e.currentTarget.open)}
       >
         <summary>
-          <span>Find other accounts and notes</span>
+          <span>Explore provider research</span>
         </summary>
         {open && <Directory />}
       </details>

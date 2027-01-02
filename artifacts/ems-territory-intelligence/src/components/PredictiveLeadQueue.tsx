@@ -12,7 +12,7 @@ import { useSessionState } from '../hooks/useSessionState';
  */
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Agency, LeadStage, ZollProductLine, PredictiveWeights } from '../types';
+import { Agency, ZollProductLine, PredictiveWeights } from '../types';
 import { AgencyCompareButton } from './AgencyCompareButton';
 import { 
   Search, 
@@ -43,7 +43,6 @@ import {
   Scale,
   ShieldCheck,
   Sliders,
-  Columns3,
   ArrowRight,
   HelpCircle
 } from 'lucide-react';
@@ -83,7 +82,6 @@ interface PredictiveLeadQueueProps {
   onPreviewAgency?: (agency: Agency) => void;
   onToggleRoute?: (agencyId: string) => void;
   onToggleBookmark?: (agencyId: string) => void;
-  onUpdateStage?: (agencyId: string, stage: LeadStage) => void;
   onOpenRfpGenerator?: (agency: Agency) => void;
   onOpenDataLineage?: (agency: Agency) => void;
   onAddAgency?: (agency: Agency) => void|Promise<void>;
@@ -125,7 +123,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
   onPreviewAgency,
   onToggleRoute,
   onToggleBookmark,
-  onUpdateStage,
   onOpenRfpGenerator,
   onOpenDataLineage,
   onAddAgency,
@@ -157,21 +154,20 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
   const [zipFilter, setZipFilter] = useSessionState<string>('queue-zipFilter','');
   const [selectedJurisdiction, setSelectedJurisdiction] = useSessionState<string>('queue-selectedJurisdiction','all');
   const [selectedProduct, setSelectedProduct] = useSessionState<string>('queue-selectedProduct','all');
-  const [selectedStage, setSelectedStage] = useSessionState<string>('queue-selectedStage','all');
   const [selectedType, setSelectedType] = useSessionState<string>('queue-selectedType','all');
   const [quickSegment, setQuickSegment] = useSessionState<'all' | 'high_priority' | 'afg' | 'bookmarked'>('queue-quickSegment', 'all');
 
-  const [viewMode, setViewModeState] = useState<'cards' | 'table' | 'kanban'>(() => {
+  const [viewMode, setViewModeState] = useState<'cards' | 'table'>(() => {
     try {
       const saved = localStorage.getItem('nicks_agency_view_mode');
-      if (saved === 'cards' || saved === 'table' || saved === 'kanban') return saved;
+      if (saved === 'cards' || saved === 'table') return saved;
     } catch {
       // ignore
     }
     return 'cards';
   });
 
-  const setViewMode = (mode: 'cards' | 'table' | 'kanban') => {
+  const setViewMode = (mode: 'cards' | 'table') => {
     setViewModeState(mode);
     try {
       localStorage.setItem('nicks_agency_view_mode', mode);
@@ -198,7 +194,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
   const activeFilterCount =
     (selectedCategory !== 'all' ? 1 : 0) +
     (selectedProduct !== 'all' ? 1 : 0) +
-    (selectedStage !== 'all' ? 1 : 0) +
     (selectedState !== 'all' ? 1 : 0) +
     (selectedCounty !== 'all' ? 1 : 0) +
     (selectedCity !== 'all' ? 1 : 0) +
@@ -318,12 +313,11 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
       if (zipClean && !providerDisplayZip(agency).startsWith(zipClean)) return false;
       if (selectedJurisdiction !== 'all' && agency.jurisdictionLevel !== selectedJurisdiction) return false;
       if (selectedProduct !== 'all' && agency.zollOpportunity.primaryTargetProduct !== selectedProduct) return false;
-      if (selectedStage !== 'all' && agency.zollOpportunity.salesStage !== selectedStage) return false;
       if (selectedType !== 'all' && agency.agencyType !== selectedType) return false;
 
       return true;
     });
-  }, [agencies, debouncedSearchTerm, selectedState, selectedCounty, selectedCity, zipFilter, selectedJurisdiction, selectedProduct, selectedStage, selectedType, availableCounties]);
+  }, [agencies, debouncedSearchTerm, selectedState, selectedCounty, selectedCity, zipFilter, selectedJurisdiction, selectedProduct, selectedType, availableCounties]);
 
   const { ems: emsCount, fire: fireCount } = useMemo(() => agencyScopeCounts(geographicScopePool), [geographicScopePool]);
 
@@ -377,14 +371,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
     return Math.max(1, Math.ceil(filteredAgencies.length / pageSize));
   }, [filteredAgencies.length, pageSize]);
 
-  const stages: LeadStage[] = [
-    'Target Lead',
-    'Contacted / Intro',
-    'Demo Scheduled',
-    'Clinical Evaluation Trial',
-    'RFP / Quoting',
-    'Contract Won'
-  ];
 
   return (
     <div className="workspace-section-grid lead-queue-workspace" data-testid="workspace-lead-queue">
@@ -458,7 +444,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               onOpenChange={setMobileControlsOpen}
               extraContext={[
                 ...(sortBy !== 'pulseIq' ? [`Sort: ${({ fleetAge: 'oldest fleet', calls: 'call volume', value: 'project value', claimEvidence: 'claim summary' } as const)[sortBy]}`] : []),
-                ...(viewMode !== 'cards' ? [`${viewMode === 'kanban' ? 'Board' : 'Table'} view`] : []),
+                ...(viewMode !== 'cards' ? ['Table view'] : []),
               ]}
               filters={[
                 { label: selectedCategory === 'ems' ? 'EMS' : 'Fire', active: selectedCategory !== 'all' },
@@ -470,7 +456,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                 { label: selectedType, active: selectedType !== 'all' },
                 { label: quickSegment === 'high_priority' ? 'Priority' : quickSegment === 'afg' ? 'AFG grant' : 'Saved', active: quickSegment !== 'all' },
                 { label: selectedProduct, active: selectedProduct !== 'all' },
-                { label: selectedStage, active: selectedStage !== 'all' },
               ]}
             >
             {/* Provider Discipline Switcher (All / EMS / Fire) */}
@@ -625,7 +610,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                   setSelectedCity('all');
                   setSelectedCategory('all');
                   setSelectedProduct('all');
-                  setSelectedStage('all');
                   setQuickSegment('all');
                   setSearchTerm('');
                   setCurrentPage(1);
@@ -666,19 +650,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                 <span>Table</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setViewMode('kanban')}
-                className={`h-7 px-2.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  viewMode === 'kanban' 
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs' 
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title="Kanban Deal Pipeline Board View"
-              >
-                <Columns3 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Board</span>
-              </button>
             </div>
           </div>
         </div>
@@ -739,18 +710,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                 <option value="ZOLL RescueNet ePCR">RescueNet ePCR Suite</option>
               </select>
 
-              {/* Stage filter */}
-              <select
-                value={selectedStage}
-                onChange={(e) => {
-                  setSelectedStage(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="h-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-800 dark:text-slate-200 font-medium focus:outline-none focus:border-[#1E3A8A]"
-              >
-                <option value="all">All Sales Stages</option>
-                {stages.map(s => <option key={s} value={s}>{s}</option>)}
-              </select>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -1129,20 +1088,11 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                   </div>
                 </div>
 
-                {/* TIER 3: BOTTOM ACTION SHELF — STAGE SELECT + CLEAN TEXT ACTIONS */}
+                {/* TIER 3: BOTTOM ACTION SHELF — CLEAN TEXT ACTIONS */}
                 <div 
                   className="agency-card-actions pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {/* Sales Stage Select */}
-                  {onUpdateStage && <select
-                    value={agency.zollOpportunity.salesStage}
-                    title={agency.zollOpportunity.salesStage}
-                    onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
-                    className="h-8 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:border-[#1E3A8A] cursor-pointer"
-                  >
-                    {stages.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>}
 
                   {/* Action Group */}
                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 justify-end">
@@ -1200,150 +1150,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
             );
           })}
         </div>
-      ) : viewMode === 'kanban' ? (
-        /* Interactive 6-Stage Kanban Deal Pipeline Board */
-        <div className="space-y-3">
-          <p className="lead-pipeline-hint text-xs font-medium text-slate-600 dark:text-slate-300 md:hidden">
-            {stages.length} lead stages · planning models are not qualified pipeline · swipe to move between stages
-          </p>
-          <div
-            className="lead-pipeline-board flex overflow-x-auto gap-3.5 items-start pb-4 max-w-full snap-x snap-proximity"
-            role="region"
-            aria-label="Lead stages, scrolls horizontally"
-            tabIndex={0}
-          >
-            {stages.map((stage, stageIdx) => {
-              const stageAgencies = selectedTerritoryAccounts(filteredAgencies).filter(a => a.zollOpportunity.salesStage === stage);
-              const stageModel = summarizeKnownNumbers(stageAgencies.map(documentedPlanningEstimate));
-              const nextStage = stageIdx < stages.length - 1 ? stages[stageIdx + 1] : null;
-              const visibleDeals = stageAgencies.slice(0, 18);
-
-              return (
-                <div
-                  key={stage}
-                  className="lead-pipeline-column w-[min(280px,84vw)] shrink-0 snap-start bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col gap-2.5"
-                >
-                  {/* Column Header */}
-                  <div className="pb-2.5 border-b border-slate-200 dark:border-slate-800">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{stage}</span>
-                      <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 pi-data-number text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                        {stageAgencies.length}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] pi-data-inline">
-                      <span className="text-slate-600 dark:text-slate-300">
-                        Model: <strong className="text-slate-900 dark:text-white pi-data-number">{formatCurrency(stageModel.value, {fallback:'Unknown'})}</strong>
-                      </span>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold pi-data-number">
-                        {stageModel.knownCount}/{stageModel.totalCount} modeled
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Column Deal Cards */}
-                  <div className="space-y-2 max-h-[680px] overflow-y-auto pr-0.5">
-                    {visibleDeals.map((agency) => {
-                      const activePulseIqScore = availableTerritoryScore(agency, weights);
-                      return (
-                        <div
-                          key={agency.id}
-                          onClick={() => onSelectAgency(agency)}
-                          className={`p-3 rounded-lg bg-white dark:bg-slate-800 border transition-all cursor-pointer space-y-2 shadow-2xs ${
-                            activeAccount?.id === agency.id
-                              ? 'border-2 border-[#1E3A8A]'
-                              : 'border-slate-200 dark:border-slate-700 hover:border-blue-600'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                                {agency.city}, {agency.stateCode} · {savedDirectoryLabel(agency)}
-                              </div>
-                              <div className="text-xs font-semibold text-slate-900 dark:text-white leading-snug tracking-[-0.01em] whitespace-normal mt-0.5">
-                                {agency.name}
-                              </div>
-                            </div>
-                            <div className="shrink-0 text-right">
-                              <div className="text-xs font-semibold text-slate-900 dark:text-white tabular-nums">
-                                {activePulseIqScore ?? '—'}<span className="text-[10px] text-slate-400 font-normal">/100</span>
-                              </div>
-                              <div className="w-10 h-[2px] bg-slate-200 dark:bg-slate-700 overflow-hidden mt-0.5 ml-auto rounded-full">
-                                <div
-                                  className="h-full bg-[#1E3A8A] dark:bg-blue-400"
-                                  style={{ width: `${activePulseIqScore ?? 0}%` }}
-                                />
-                              </div>
-                              <PulseIqEstimateLabel className="mt-1 block text-[9px] text-slate-500 dark:text-slate-400" />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-px bg-slate-200 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] tabular-nums rounded-md overflow-hidden">
-                            <div className="bg-white dark:bg-slate-800 p-1.5">
-                              <span className="text-slate-500 dark:text-slate-400 block text-[10px] font-medium">Planning model</span>
-                              <strong className="text-slate-900 dark:text-white tabular-nums">
-                                {formatCurrency(documentedPlanningEstimate(agency), {fallback:'Unknown'})}
-                              </strong>
-                            </div>
-                            <div className="bg-white dark:bg-slate-800 p-1.5 text-right">
-                              <span className="text-slate-500 dark:text-slate-400 block text-[10px] font-medium">Rival fleet</span>
-                              <span className="text-amber-700 dark:text-amber-400 font-semibold tabular-nums">
-                                {fleetText(agency)}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                            Target: <strong className="text-slate-700 dark:text-slate-200">{agency.zollOpportunity.primaryTargetProduct}</strong>
-                          </div>
-
-                          {/* Private stage controls are not rendered in public browsing. */}
-                          {onUpdateStage && <div
-                            className="pt-1.5 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-1.5"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <select
-                              value={agency.zollOpportunity.salesStage}
-                              onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
-                              aria-label={`Sales stage for ${agency.name}`}
-                              className="lead-stage-select h-7 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded px-1.5 text-[10px] font-medium text-slate-700 dark:text-slate-200 focus:outline-none max-w-[125px] truncate"
-                            >
-                              {stages.map(s => <option key={s} value={s}>{s}</option>)}
-                            </select>
-
-                            {nextStage && (
-                              <button
-                                type="button"
-                                onClick={() => onUpdateStage(agency.id, nextStage)}
-                                className="h-7 px-2 rounded bg-[#1E3A8A] hover:bg-[#172554] text-white text-[10px] font-semibold inline-flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
-                                title={`Advance deal to ${nextStage}`}
-                              >
-                                <span>Advance</span>
-                                <ArrowRight className="w-2.5 h-2.5" />
-                              </button>
-                            )}
-                          </div>}
-                        </div>
-                      );
-                    })}
-
-                    {stageAgencies.length === 0 && (
-                      <div className="p-6 text-center text-xs text-slate-400 dark:text-slate-500 border border-dashed border-slate-200 dark:border-slate-800 rounded-lg">
-                        No accounts in {stage}
-                      </div>
-                    )}
-
-                    {stageAgencies.length > visibleDeals.length && (
-                      <div className="text-center py-1.5 text-[11px] pi-data-inline text-slate-500">
-                        +{(stageAgencies.length - visibleDeals.length).toLocaleString()} more in stage
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
       ) : (
         /* High-Density Clinical Executive Table View */
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
@@ -1372,11 +1178,10 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                   <th
                     onClick={() => setSortBy('value')}
                     className="py-2.5 px-3 text-right hidden sm:table-cell cursor-pointer hover:text-[#1E3A8A]"
-                    title="Sort by Projected Pipeline Value"
+                    title="Sort by planning estimate"
                   >
                     Planning model {sortBy === 'value' ? '↓' : ''}
                   </th>
-                  <th className="py-2.5 px-3 hidden md:table-cell">Pipeline stage</th>
                   <th className="py-2.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -1505,16 +1310,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                         </div>
                       </td>
 
-                      {/* Stage Dropdown */}
-                      <td className="py-2.5 px-3 hidden md:table-cell" onClick={(e) => e.stopPropagation()}>
-                        {onUpdateStage && <select
-                          value={agency.zollOpportunity.salesStage}
-                          onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
-                          className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-900 dark:text-white focus:outline-none focus:border-[#1E3A8A] font-medium cursor-pointer"
-                        >
-                          {stages.map(s => <option key={s} value={s}>{s}</option>)}
-                        </select>}
-                      </td>
 
                       {/* Row Actions */}
                       <td className="py-2.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
@@ -1641,7 +1436,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
             onClick={() => {
               setSelectedState('all'); setSelectedCounty('all'); setSelectedCity('all'); setZipFilter('');
               setSelectedJurisdiction('all'); setSelectedCategory('all'); setQuickSegment('all');
-              setSelectedProduct('all'); setSelectedStage('all'); setSelectedType('all'); setCurrentPage(1);
+              setSelectedProduct('all'); setSelectedType('all'); setCurrentPage(1);
             }}
           >
             Clear saved-account geography filters
@@ -1682,7 +1477,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               onClick={() => {
                 setSelectedState('all'); setSelectedCounty('all'); setSelectedCity('all'); setZipFilter('');
                 setSelectedJurisdiction('all'); setSelectedCategory('all'); setQuickSegment('all');
-                setSelectedProduct('all'); setSelectedStage('all'); setSelectedType('all'); setCurrentPage(1);
+                setSelectedProduct('all'); setSelectedType('all'); setCurrentPage(1);
               }}
             >
               Search all agencies
@@ -1693,7 +1488,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                 setSearchTerm('');
                 setSelectedState('all'); setSelectedCounty('all'); setSelectedCity('all'); setZipFilter('');
                 setSelectedJurisdiction('all'); setSelectedCategory('all'); setQuickSegment('all');
-                setSelectedProduct('all'); setSelectedStage('all'); setSelectedType('all'); setCurrentPage(1);
+                setSelectedProduct('all'); setSelectedType('all'); setCurrentPage(1);
               }}
               className="workspace-button"
             >

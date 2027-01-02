@@ -1,3 +1,4 @@
+import {reviewGroups} from '../services/visitEvidence';
 import { useState } from 'react';
 import {
   accountNotes,
@@ -136,6 +137,18 @@ function Directory() {
       )}
     </div>
   );
+}
+
+export function TopicHistory({notes,section}:{notes:AccountNote[];section:string}) {
+  const groups=reviewGroups(notes,section);
+  if (!groups.length) return null;
+  return <div className="research-body">
+    {groups.map(([heading,items])=><details key={heading}>
+      <summary>{heading} ({items.length})</summary>
+      <p>Review the source and agency match. These records also appear in account notes. Keep each period and population separate.</p>
+      <ul className="research-list">{items.map((note,i)=><Note key={i} note={note}/>)}</ul>
+    </details>)}
+  </div>;
 }
 
 export function VisitResearch({ plan }: { plan: VisitPlan }) {

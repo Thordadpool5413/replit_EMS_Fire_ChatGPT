@@ -242,7 +242,10 @@ test('Coral Springs report v82 separates its historical associate, review worklo
   const report = readFileSync(new URL('../../../../research/sources/followup-coral.md',import.meta.url),'utf8').replace(/\s+/g,' ');
   const {ref,e,checks,facts,measures} = fixture('FL','usfa:FL:10151');
   const edition = checks.filter(c => c.source.url.includes('/v/82/'));
-  assert.equal(edition.length,6);
+  assert.equal(edition.length,7);
+  assert.match(report,/Strengthened pediatric readiness initiatives/);
+  assert.match(report,/Expanded airway management training with advanced devices and real-time feedback/);
+  assert.ok(edition.some(c=>c.topic==='Clinical process' && c.value.includes('no pediatric outcome rate')));
   assert.ok(edition.every(c => report.includes(c.source.url) && c.source.date.includes('FY2025')));
   assert.match(report,/In 2024, CSPFD welcomed Dr. Charlie Ingram as Associate Medical Director/);
   assert.match(report,/910 total reviews that included 17 Drug Facilitated Intubations RSI\/DSI and 90 Reports review for billing compliance/);

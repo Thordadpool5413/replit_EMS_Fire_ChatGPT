@@ -1,3 +1,4 @@
+import {deviceHistory} from './visitEvidence';
 import {accountResearch,strokeIndex} from './accountResearch';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 import type {ProviderEvidenceSource} from '../data/providerProfileEvidence';
@@ -72,6 +73,9 @@ function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[
   outcome?.question??process?.question??'Who tracks cardiac arrest outcomes? Can we review the last complete period, eligible cases and results, with pediatric cases separate?',
   [...report('Clinical outcome'),...match('Clinical process','Clinical workload').map(c=>entry(join(c.topic,c.value),c.source))]);
  const device=(a:typeof assets[number])=>join(providerEquipmentLabels[a.category],a.manufacturer||a.brand,a.model);
+ const details=assets.map(a=>({source:a.source,...deviceHistory(a,device(a))}));
+ const detailRows=(kind:'deployment'|'purchasing'|'dates')=>details.flatMap(d=>d[kind].map(text=>entry(text,d.source)));
+ const placements=detailRows('deployment'),transactions=detailRows('purchasing');
  const installed=assets.filter(a=>a.status==='In service reported').map(a=>entry(join(device(a),a.deployment,a.status,a.owner&&'Listed owner '+a.owner),a.source));
  const history=facts('fleet.deployment','fleet.owner');
  const equipment=match('Equipment');
@@ -82,8 +86,8 @@ function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[
  const units=unit?[entry(unit.counts.unit_count+' registered units of all types. Confirm which carry medical equipment.',unit.source)]:[];
  const deviceAsk=unit?'Which of the '+unit.counts.unit_count+' registered units carry monitors or AEDs today? Who has the current inventory by unit?':
   'Which monitors, AEDs and CPR devices are in service at each base? Who owns them and tracks serial numbers?';
- topic('Installed equipment',installed.length?'Dated service record':history.length?'Historical record':equipment.length?'Verify use':'Unit list only',
-  equipment[0]?.question??deviceAsk,[...installed,...history,...report('Equipment'),...units]);
+ topic('Installed equipment',installed.length?'Dated service record':history.length?'Historical record':equipment.length||placements.length?'Verify use':'Unit list only',
+  equipment[0]?.question??deviceAsk,[...installed,...history,...report('Equipment'),...placements,...units]);
  const competing=facts('fleet.competitor');
  for(const a of assets){
   const project=a.assetContext?.capitalProject;
@@ -101,9 +105,9 @@ function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[
  const procure=(e?.procurement??[]).map(p=>entry(join(p.title,p.status,p.eventDate,p.supplier,p.amountBasis+
   ' '+p.amount.toLocaleString('en-US',{style:'currency',currency:'USD'}),p.details),p.source));
  const spending=equipment.filter(c=>c.value.includes('reported expenditure')).map(c=>entry(c.value,c.source));
- topic('Purchasing history',orders.length?'Transaction record':spending.length?'Expenditure':purchases.length||procure.length?'Decision or agreement':'Grant only',
+ topic('Purchasing history',orders.length?'Transaction record':spending.length?'Expenditure':purchases.length||procure.length||transactions.length?'Decision or agreement':'Grant only',
    grant&&!orders.length?grant.question:'Who approved the last order? Can we compare the signed order, invoice and delivery record by model?',
-   [...purchases,...procure,...spending,...(grant?[entry(grant.value,grant.source)]:[])]);
+   [...purchases,...procure,...transactions,...spending,...(grant?[entry(grant.value,grant.source)]:[])]);
  const timing:Entry[]=[];
  for(const a of assets){
   const p=a.assetContext?.capitalProject;
@@ -115,6 +119,7 @@ function buildVisit(ref:ProviderProfileRef,b:CallBrief,depth:readonly DepthFact[
   if(a.serviceEnds||a.warrantyEnds)timing.push(entry(join(device(a),a.serviceEnds&&'Service end '+a.serviceEnds,
    a.warrantyEnds&&'Warranty end '+a.warrantyEnds,'Confirm any renewal separately.'),a.source));
  }
+ timing.push(...detailRows('dates'));
  const anchor=assets.find(a=>a.assetContext?.events?.some(e=>e.kind.startsWith('replacement-'))||a.warrantyEnds||a.serviceEnds);
  topic('Replacement timing','Check the plan',anchor?deviceReview(anchor).timing:
    'When is the next budget review? Which units have a funded replacement year, and who can share the approved plan?',timing);

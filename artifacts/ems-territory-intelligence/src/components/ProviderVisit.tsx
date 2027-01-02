@@ -1,3 +1,4 @@
+import { parseProviderProfileRef, providerProfileHref } from '../navigation/providerProfileUrl';
 import { reviewSection } from '../services/visitEvidence';
 import { evidenceRequests, rosterReview } from '../services/retainedTrace';
 import { WeeklyVisits } from './WeeklyVisits';
@@ -22,6 +23,7 @@ export function ProviderVisit({ plan, partial }: { plan: VisitPlan; partial: boo
   const [copy, setCopy] = useState<'idle' | 'done' | 'manual'>('idle');
   const history = useChecks(plan.route, plan.name);
   const hold = rosterReview(plan.route);
+  const counterpart = hold && parseProviderProfileRef(hold.counterpart);
   const tasks = tasksFor(plan.route, plan.name);
   const text = () =>
     [
@@ -89,6 +91,8 @@ export function ProviderVisit({ plan, partial }: { plan: VisitPlan; partial: boo
         <strong>Medical direction pending verification</strong>
         <p>OhioHealth roster · December 2, 2026 · County FIPS {hold.pair.county}. Keep both records separate.</p>
         {!tasks.some(t => t.question === hold.question) && <p>{hold.question}</p>}
+        {counterpart && <p><a href={providerProfileHref(counterpart)} target="_blank" rel="noreferrer">
+          Compare {hold.counterpart}</a></p>}
         <a href="https://ohiohealthems.com/medical-command/medical-direction" target="_blank" rel="noreferrer">Review the roster</a>
       </aside>}
       <details className="visit-tasks">

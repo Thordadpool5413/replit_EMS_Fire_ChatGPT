@@ -6,6 +6,10 @@ export function rosterReview(route: string) {
   const pair = pairs.find(p => p.ems === route || p.other === route);
   if (!pair) return;
   const code = pair.ems.split('/').pop();
+  const counterpart = pair.ems === route ? pair.other : pair.ems;
+  const role = pair.primary === 2 ? 'Two primary listings' :
+    pair.deputy ? (code === '25-117' ? 'Primary and associate' : 'Primary and assistant') : 'One primary listing';
+  const summary = role + ' · Agency name, city and county align across both profiles after standardizing abbreviations. Current appointment unverified.';
   const evidence = pair.other.includes('nppes:')
     ? 'The billing NPI cannot establish clinical authority.'
     : 'The fire registry and EMS codes share digits, but do not establish clinical authority.';
@@ -16,7 +20,7 @@ export function rosterReview(route: string) {
     : pair.deputy
     ? 'Which signed appointment names the primary director, separates the deputy role and lists covered bases and dates?'
     : 'Which signed appointment lists the protocol signatory, covered bases and dates?';
-  return {pair, question: 'For Ohio EMS ' + code + ' and ' + pair.identifier + ', ask the clinical coordinator. ' + question + ' ' + evidence};
+  return {pair, counterpart, summary, question: summary + ' For Ohio EMS ' + code + ' and ' + pair.identifier + ', ask the clinical coordinator. ' + question + ' ' + evidence};
 }
 
 export const evidenceRequests = [

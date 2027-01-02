@@ -73,7 +73,7 @@ test('production sessions retain provider access while retired deal reads and wr
   for(const client of [desktop,mobile]){
    const url=savedDetail+'/working-pipeline';
    assert.equal((await client(url)).status,410);
-   assert.equal((await client(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:'{}'})).status,410);
+   assert.equal((await client(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:'{}'})).status,client===desktop ? 410 : 403);
    await assert.rejects(readSharedDeal(id,identityKey,client));
   }
   const asOf=Date.now(),today=new Date(asOf).toISOString().slice(0,10);

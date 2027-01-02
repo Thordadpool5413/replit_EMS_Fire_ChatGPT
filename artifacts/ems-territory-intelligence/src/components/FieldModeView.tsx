@@ -203,7 +203,7 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {isOnline 
-                ? 'All field changes (visit notes, stage updates, day routes) sync directly to central records.' 
+                ? 'All field changes (visit notes and day routes) sync directly to central records.' 
                 : 'Full account data and playbooks remain available. Outbox transactions will auto-sync upon reconnection.'}
             </p>
           </div>

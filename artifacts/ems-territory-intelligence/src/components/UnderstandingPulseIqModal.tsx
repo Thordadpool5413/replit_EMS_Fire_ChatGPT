@@ -229,7 +229,7 @@ export const UnderstandingPulseIqModal: React.FC<UnderstandingPulseIqModalProps>
                         60 – 74 PTS
                       </span>
                       <span className="text-xs font-semibold text-blue-300 uppercase tracking-wider">
-                        Medium Pipeline (Tier 3)
+                        Research priority (Tier 3)
                       </span>
                     </div>
                     <div className="font-semibold text-white text-sm mb-1">
@@ -353,10 +353,10 @@ export const UnderstandingPulseIqModal: React.FC<UnderstandingPulseIqModalProps>
                   </div>
                   <div>
                     <h5 className="text-xs font-bold text-white uppercase tracking-wider mb-1">
-                      Log Field Visit & Generate Brief
+                      Prepare a provider brief
                     </h5>
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      Before walking into headquarters, generate the 1-Page Account Dossier directly from Account 360. Log meeting notes, competitive equipment serial numbers, and update the Sales Stage to &ldquo;Evaluation / Demo Scheduled&rdquo;.
+                      Open the provider brief and check the source dates. Confirm equipment models, deployment and replacement plans with the agency.
                     </p>
                   </div>
                 </div>

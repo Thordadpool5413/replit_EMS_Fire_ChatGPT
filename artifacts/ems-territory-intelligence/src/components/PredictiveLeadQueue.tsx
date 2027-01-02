@@ -43,7 +43,6 @@ import {
   Scale,
   ShieldCheck,
   Sliders,
-  Columns3,
   ArrowRight,
   HelpCircle
 } from 'lucide-react';

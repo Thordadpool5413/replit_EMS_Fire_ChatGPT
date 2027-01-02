@@ -1,10 +1,11 @@
+import { reviewSection } from '../services/visitEvidence';
 import { evidenceRequests, rosterReview } from '../services/retainedTrace';
 import { WeeklyVisits } from './WeeklyVisits';
 import { tasksFor } from '../services/weeklyVisits';
 import { CheckHistory, useChecks } from './PublicChecks';
 import { VisitDecisions } from './VisitDecisions';
 import { visitDecisionText } from '../services/visitDecisions';
-import { VisitResearch } from './AccountResearch';
+import { TopicHistory, VisitResearch } from './AccountResearch';
 import { VisitCheck } from './VisitCheck';
 import { useState } from 'react';
 import { visitPlanText, type VisitPlan } from '../services/providerVisitPlan';
@@ -115,7 +116,7 @@ export function ProviderVisit({ plan, partial }: { plan: VisitPlan; partial: boo
           <details key={t.label}>
             <summary>
               <span>{t.label}</span>
-              <small className={t.records.length ? 'visit-reported' : ''}>{t.status}</small>
+              <small className={t.records.length ? 'visit-reported' : ''}>{t.status === 'Ask' && plan.research.notes.some(n => reviewSection(n)[0] === t.label) ? 'Review history' : t.status}</small>
             </summary>
             {t.records.map((r, i) => (
               <div className="visit-item" key={i}>
@@ -123,6 +124,7 @@ export function ProviderVisit({ plan, partial }: { plan: VisitPlan; partial: boo
                 <Citation source={r.source} />
               </div>
             ))}
+            <TopicHistory notes={plan.research.notes} section={t.label}/>
             <p className="visit-ask">{t.ask}</p>
           </details>
         ))}
